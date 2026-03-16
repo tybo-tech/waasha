@@ -1,6 +1,6 @@
 import { CollectionNames } from './ICollection';
 
-export type UserRole = 'client' | 'service_provider' | 'admin';
+export type UserRole = 'client' | 'service_provider' | 'admin' | 'super';
 
 
 /** Single place for all flexible data */

@@ -3,9 +3,10 @@
 export const Constants = {
   LocalUser: 'currentUser',
   Roles: {
-    Admin: 'Admin',
-    Client: 'Client',
-    Super: 'Super',
+    Admin: 'admin',
+    Super: 'super',
+    Provider: 'service_provider',
+    Client: 'client',
   },
   ApiBase: 'https://waasha.tybo.co.za/api/api',
   // ApiBase: 'http://localhost:8080/api',

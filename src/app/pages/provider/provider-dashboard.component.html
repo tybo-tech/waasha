@@ -1,0 +1,328 @@
+<div class="flex h-screen overflow-hidden" style="background-color:#0B0F14">
+
+  @if (sidebarOpen) {
+    <div class="fixed inset-0 z-40 bg-black/60 lg:hidden" (click)="sidebarOpen = false"></div>
+  }
+
+  <!-- Sidebar -->
+  <aside class="fixed inset-y-0 left-0 z-50 flex flex-col w-64 border-r border-white/5 transition-transform duration-200 lg:static lg:translate-x-0"
+         style="background-color:#121821"
+         [ngClass]="sidebarOpen ? 'translate-x-0' : '-translate-x-full'">
+    <div class="flex items-center gap-3 px-5 h-16 border-b border-white/5 flex-shrink-0">
+      <a routerLink="/"><img src="/logo.png" alt="Waasha" class="h-8 w-auto object-contain"></a>
+      <span class="text-[10px] font-semibold tracking-widest text-white/30 uppercase mt-0.5">Provider</span>
+    </div>
+    <nav class="flex-1 overflow-y-auto px-3 py-4 space-y-0.5">
+      @for (item of navItems; track item.id) {
+        <button (click)="setView(item.id)"
+                class="w-full flex items-center gap-3 px-3 py-2.5 rounded-xl text-sm font-medium transition-all duration-150 cursor-pointer"
+                [ngClass]="activeView() === item.id
+                  ? 'bg-[#14F1C6]/10 text-[#14F1C6] border border-[#14F1C6]/20'
+                  : 'text-white/50 hover:text-white/80 hover:bg-white/4'">
+          <lucide-icon [img]="item.icon" [size]="17" class="flex-shrink-0"></lucide-icon>
+          {{ item.label }}
+        </button>
+      }
+    </nav>
+    <div class="border-t border-white/5 p-4 space-y-1 flex-shrink-0">
+      <div class="flex items-center gap-3 px-2 py-2 rounded-xl">
+        <div class="w-8 h-8 rounded-full bg-gradient-to-br from-[#14F1C6] to-[#3B82F6] flex items-center justify-center text-xs font-bold text-white flex-shrink-0">P</div>
+        <div class="min-w-0">
+          <p class="text-white/80 text-sm font-medium truncate">My Business</p>
+          <p class="text-white/30 text-xs truncate">Service Provider</p>
+        </div>
+      </div>
+      <button (click)="logout()" class="w-full flex items-center gap-3 px-3 py-2 rounded-xl text-sm text-white/40 hover:text-red-400 hover:bg-red-500/8 transition cursor-pointer">
+        <lucide-icon [img]="LogOut" [size]="15"></lucide-icon> Sign out
+      </button>
+    </div>
+  </aside>
+
+  <!-- Main -->
+  <div class="flex-1 flex flex-col overflow-hidden">
+    <header class="flex items-center gap-4 px-4 sm:px-6 h-16 border-b border-white/5 flex-shrink-0" style="background-color:#121821">
+      <button (click)="sidebarOpen = true" class="lg:hidden p-2 rounded-xl text-white/40 hover:text-white/70 hover:bg-white/5 transition cursor-pointer">
+        <lucide-icon [img]="Menu" [size]="20"></lucide-icon>
+      </button>
+      <h1 class="text-white/80 font-semibold text-base flex-1">
+        @switch (activeView()) {
+          @case ('overview')  { Overview }
+          @case ('services')  { My Services }
+          @case ('bookings')  { Bookings }
+          @case ('reviews')   { Reviews }
+          @case ('analytics') { Analytics }
+        }
+      </h1>
+      <button class="relative p-2 rounded-xl text-white/40 hover:text-white/70 hover:bg-white/5 transition cursor-pointer">
+        <lucide-icon [img]="Bell" [size]="18"></lucide-icon>
+        <span class="absolute top-1.5 right-1.5 w-1.5 h-1.5 rounded-full bg-[#3B82F6]"></span>
+      </button>
+    </header>
+
+    <main class="flex-1 overflow-y-auto p-4 sm:p-6">
+
+      @switch (activeView()) {
+
+        @case ('overview') {
+          <!-- Stats -->
+          <div class="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4 mb-6">
+            @for (s of stats; track s.label) {
+              <div class="rounded-2xl p-4 sm:p-5 border border-white/5 flex flex-col gap-3" style="background-color:#121821">
+                <div class="flex items-start justify-between">
+                  <div>
+                    <p class="text-white/40 text-xs mb-1">{{ s.label }}</p>
+                    <p class="text-white font-bold text-2xl leading-tight" style="font-family:'Sora',sans-serif">{{ s.value }}</p>
+                  </div>
+                  <div class="w-10 h-10 rounded-xl flex items-center justify-center flex-shrink-0" [style.background]="s.bg">
+                    <lucide-icon [img]="s.icon" [size]="18" [style.color]="s.color"></lucide-icon>
+                  </div>
+                </div>
+                <p class="text-xs flex items-center gap-1" [ngClass]="s.up ? 'text-emerald-400' : 'text-red-400'">
+                  <lucide-icon [img]="s.up ? TrendingUp : TrendingDown" [size]="11"></lucide-icon>
+                  {{ s.trend }}
+                </p>
+              </div>
+            }
+          </div>
+
+          <div class="grid lg:grid-cols-2 gap-4 sm:gap-6">
+            <!-- Upcoming Appointments -->
+            <div class="rounded-2xl border border-white/5 overflow-hidden" style="background-color:#121821">
+              <div class="flex items-center justify-between px-5 py-4 border-b border-white/5">
+                <h2 class="text-white/80 font-semibold text-sm">Upcoming Appointments</h2>
+                <button (click)="setView('bookings')" class="text-[#14F1C6] text-xs font-medium hover:text-teal-300 transition cursor-pointer">View all</button>
+              </div>
+              <div class="divide-y divide-white/4">
+                @for (b of upcomingBookings; track b.id) {
+                  <div class="flex items-center gap-3 px-5 py-3.5">
+                    <div class="w-9 h-9 rounded-full bg-gradient-to-br flex items-center justify-center text-xs font-bold text-white flex-shrink-0" [ngClass]="b.avatarColor">{{ b.avatar }}</div>
+                    <div class="flex-1 min-w-0">
+                      <p class="text-white/80 text-sm font-medium truncate">{{ b.customer }}</p>
+                      <p class="text-white/30 text-xs">{{ b.service }}</p>
+                    </div>
+                    <div class="text-right flex-shrink-0">
+                      <p class="text-white/60 text-xs font-medium">{{ b.date }}</p>
+                      <p class="text-white/30 text-xs">{{ b.time }}</p>
+                    </div>
+                    <span class="text-xs px-2 py-0.5 rounded-full border font-medium flex-shrink-0" [ngClass]="statusConfig[b.status]?.cls">
+                      {{ statusConfig[b.status]?.label }}
+                    </span>
+                  </div>
+                }
+              </div>
+            </div>
+
+            <!-- Recent Reviews -->
+            <div class="rounded-2xl border border-white/5 overflow-hidden" style="background-color:#121821">
+              <div class="flex items-center justify-between px-5 py-4 border-b border-white/5">
+                <h2 class="text-white/80 font-semibold text-sm">Recent Reviews</h2>
+                <button (click)="setView('reviews')" class="text-[#14F1C6] text-xs font-medium hover:text-teal-300 transition cursor-pointer">View all</button>
+              </div>
+              <div class="divide-y divide-white/4">
+                @for (r of reviews; track r.id) {
+                  <div class="px-5 py-4">
+                    <div class="flex items-center gap-3 mb-2">
+                      <div class="w-8 h-8 rounded-full bg-gradient-to-br flex items-center justify-center text-xs font-bold text-white flex-shrink-0" [ngClass]="r.avatarColor">{{ r.avatar }}</div>
+                      <div class="flex-1 min-w-0">
+                        <p class="text-white/80 text-sm font-medium">{{ r.customer }}</p>
+                        <p class="text-white/30 text-xs">{{ r.service }}</p>
+                      </div>
+                      <div class="flex items-center gap-0.5 flex-shrink-0">
+                        @for (i of [1,2,3,4,5]; track i) {
+                          <lucide-icon [img]="Star" [size]="11" [ngClass]="i <= r.rating ? 'text-[#F59E0B]' : 'text-white/15'"></lucide-icon>
+                        }
+                      </div>
+                    </div>
+                    <p class="text-white/40 text-xs leading-relaxed line-clamp-2">{{ r.comment }}</p>
+                  </div>
+                }
+              </div>
+            </div>
+          </div>
+        }
+
+        @case ('services') {
+          <div class="flex items-center justify-between mb-4">
+            <h2 class="text-white/80 font-semibold">My Services</h2>
+            <button class="flex items-center gap-2 px-4 py-2 rounded-xl text-xs font-semibold text-white transition cursor-pointer"
+                    style="background: linear-gradient(135deg,#14F1C6,#3B82F6)">
+              <lucide-icon [img]="Plus" [size]="13"></lucide-icon> Add Service
+            </button>
+          </div>
+          <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-2 xl:grid-cols-3 gap-4">
+            @for (s of services; track s.id) {
+              <div class="rounded-2xl border border-white/5 p-5 group hover:border-white/10 transition" style="background-color:#121821">
+                <div class="flex items-start justify-between mb-4">
+                  <div class="w-10 h-10 rounded-xl flex items-center justify-center" style="background:rgba(20,241,198,0.1)">
+                    <lucide-icon [img]="Briefcase" [size]="18" style="color:#14F1C6"></lucide-icon>
+                  </div>
+                  <div class="flex items-center gap-1.5">
+                    <span class="text-xs px-2 py-0.5 rounded-full border font-medium"
+                          [ngClass]="s.active ? 'bg-emerald-500/10 text-emerald-400 border-emerald-500/20' : 'bg-white/5 text-white/30 border-white/8'">
+                      {{ s.active ? 'Active' : 'Paused' }}
+                    </span>
+                  </div>
+                </div>
+                <h3 class="text-white/80 font-semibold mb-1" style="font-family:'Sora',sans-serif">{{ s.title }}</h3>
+                <p class="text-white/30 text-xs mb-3">{{ s.category }} · {{ s.duration }} min</p>
+                <div class="flex items-center gap-3 mb-4">
+                  <div class="flex items-center gap-1">
+                    <lucide-icon [img]="Star" [size]="12" class="text-[#F59E0B]"></lucide-icon>
+                    <span class="text-white/60 text-xs">{{ s.rating }}</span>
+                  </div>
+                  <span class="text-white/20">·</span>
+                  <span class="text-white/40 text-xs">{{ s.bookings }} bookings</span>
+                </div>
+                <div class="flex items-center justify-between">
+                  <span class="text-white font-bold text-lg" style="font-family:'Sora',sans-serif">R {{ s.price }}</span>
+                  <div class="flex items-center gap-1.5">
+                    <button class="p-1.5 rounded-lg text-white/30 hover:text-amber-400 hover:bg-amber-500/10 transition cursor-pointer">
+                      <lucide-icon [img]="Edit" [size]="14"></lucide-icon>
+                    </button>
+                    <button class="p-1.5 rounded-lg text-white/30 hover:text-red-400 hover:bg-red-500/10 transition cursor-pointer">
+                      <lucide-icon [img]="Trash2" [size]="14"></lucide-icon>
+                    </button>
+                  </div>
+                </div>
+              </div>
+            }
+          </div>
+        }
+
+        @case ('bookings') {
+          <div class="rounded-2xl border border-white/5 overflow-hidden" style="background-color:#121821">
+            <div class="px-5 py-4 border-b border-white/5">
+              <h2 class="text-white/80 font-semibold text-sm">All Appointments</h2>
+            </div>
+            <!-- Mobile -->
+            <div class="sm:hidden divide-y divide-white/4">
+              @for (b of allBookings; track b.id) {
+                <div class="px-4 py-4">
+                  <div class="flex items-start justify-between mb-1">
+                    <p class="text-white/80 text-sm font-medium">{{ b.customer }}</p>
+                    <span class="text-xs px-2 py-0.5 rounded-full border font-medium ml-2 flex-shrink-0" [ngClass]="statusConfig[b.status]?.cls">{{ statusConfig[b.status]?.label }}</span>
+                  </div>
+                  <p class="text-white/40 text-xs">{{ b.service }}</p>
+                  <div class="flex items-center justify-between mt-2">
+                    <p class="text-white/25 text-xs">{{ b.date }}</p>
+                    <p class="text-white/60 text-sm font-semibold">R {{ b.price }}</p>
+                  </div>
+                </div>
+              }
+            </div>
+            <!-- Desktop -->
+            <div class="hidden sm:block overflow-x-auto">
+              <table class="w-full text-sm">
+                <thead>
+                  <tr class="border-b border-white/5">
+                    <th class="text-left text-white/30 text-xs font-medium px-5 py-3">Customer</th>
+                    <th class="text-left text-white/30 text-xs font-medium px-4 py-3">Service</th>
+                    <th class="text-left text-white/30 text-xs font-medium px-4 py-3">Date & Time</th>
+                    <th class="text-left text-white/30 text-xs font-medium px-4 py-3">Status</th>
+                    <th class="text-right text-white/30 text-xs font-medium px-5 py-3">Amount</th>
+                  </tr>
+                </thead>
+                <tbody class="divide-y divide-white/4">
+                  @for (b of allBookings; track b.id) {
+                    <tr class="hover:bg-white/2 transition">
+                      <td class="px-5 py-3.5 text-white/80 text-sm font-medium">{{ b.customer }}</td>
+                      <td class="px-4 py-3.5 text-white/50 text-sm">{{ b.service }}</td>
+                      <td class="px-4 py-3.5 text-white/40 text-xs">{{ b.date }}</td>
+                      <td class="px-4 py-3.5">
+                        <span class="text-xs px-2 py-0.5 rounded-full border font-medium" [ngClass]="statusConfig[b.status]?.cls">{{ statusConfig[b.status]?.label }}</span>
+                      </td>
+                      <td class="px-5 py-3.5 text-right text-white/70 font-semibold text-sm">R {{ b.price }}</td>
+                    </tr>
+                  }
+                </tbody>
+              </table>
+            </div>
+          </div>
+        }
+
+        @case ('reviews') {
+          <div class="space-y-4">
+            <div class="rounded-2xl border border-white/5 p-5 flex flex-col sm:flex-row sm:items-center gap-4" style="background-color:#121821">
+              <div class="flex items-center gap-5">
+                <div class="text-center">
+                  <p class="text-5xl font-bold text-white" style="font-family:'Sora',sans-serif">4.8</p>
+                  <div class="flex gap-0.5 mt-1 justify-center">
+                    @for (i of [1,2,3,4,5]; track i) {
+                      <lucide-icon [img]="Star" [size]="14" class="text-[#F59E0B]"></lucide-icon>
+                    }
+                  </div>
+                  <p class="text-white/30 text-xs mt-1">94 reviews</p>
+                </div>
+                <div class="flex-1 space-y-1.5 min-w-[140px]">
+                  @for (bar of [5,4,3,2,1]; track bar) {
+                    <div class="flex items-center gap-2">
+                      <span class="text-white/30 text-xs w-3">{{ bar }}</span>
+                      <div class="flex-1 h-1.5 bg-white/5 rounded-full overflow-hidden">
+                        <div class="h-full rounded-full bg-[#F59E0B]"
+                             [style.width]="bar === 5 ? '72%' : bar === 4 ? '18%' : bar === 3 ? '7%' : '2%'"></div>
+                      </div>
+                    </div>
+                  }
+                </div>
+              </div>
+            </div>
+            @for (r of reviews; track r.id) {
+              <div class="rounded-2xl border border-white/5 p-5" style="background-color:#121821">
+                <div class="flex items-start gap-4">
+                  <div class="w-10 h-10 rounded-full bg-gradient-to-br flex items-center justify-center text-sm font-bold text-white flex-shrink-0" [ngClass]="r.avatarColor">{{ r.avatar }}</div>
+                  <div class="flex-1 min-w-0">
+                    <div class="flex items-center justify-between mb-1">
+                      <p class="text-white/80 font-semibold text-sm">{{ r.customer }}</p>
+                      <p class="text-white/25 text-xs">{{ r.date }}</p>
+                    </div>
+                    <p class="text-white/30 text-xs mb-2">{{ r.service }}</p>
+                    <div class="flex gap-0.5 mb-3">
+                      @for (i of [1,2,3,4,5]; track i) {
+                        <lucide-icon [img]="Star" [size]="12" [ngClass]="i <= r.rating ? 'text-[#F59E0B]' : 'text-white/15'"></lucide-icon>
+                      }
+                    </div>
+                    <p class="text-white/50 text-sm leading-relaxed">{{ r.comment }}</p>
+                  </div>
+                </div>
+              </div>
+            }
+          </div>
+        }
+
+        @case ('analytics') {
+          <div class="grid sm:grid-cols-2 gap-4 mb-6">
+            @for (s of stats; track s.label) {
+              <div class="rounded-2xl p-5 border border-white/5 flex items-center gap-4" style="background-color:#121821">
+                <div class="w-12 h-12 rounded-2xl flex items-center justify-center flex-shrink-0" [style.background]="s.bg">
+                  <lucide-icon [img]="s.icon" [size]="22" [style.color]="s.color"></lucide-icon>
+                </div>
+                <div>
+                  <p class="text-white/40 text-xs mb-0.5">{{ s.label }}</p>
+                  <p class="text-white font-bold text-xl" style="font-family:'Sora',sans-serif">{{ s.value }}</p>
+                  <p class="text-xs mt-0.5" [ngClass]="s.up ? 'text-emerald-400' : 'text-red-400'">{{ s.trend }}</p>
+                </div>
+              </div>
+            }
+          </div>
+          <!-- Revenue chart -->
+          <div class="rounded-2xl border border-white/5 p-5" style="background-color:#121821">
+            <h2 class="text-white/80 font-semibold text-sm mb-5">Monthly Revenue</h2>
+            <div class="flex items-end gap-2 h-32">
+              @for (m of monthlyRevenue; track m.month) {
+                <div class="flex-1 flex flex-col items-center gap-1">
+                  <span class="text-white/40 text-[10px]">R {{ (m.value / 1000).toFixed(1) }}k</span>
+                  <div class="w-full rounded-t-lg transition-all"
+                       [style.height]="((m.value / maxRevenue) * 80) + 'px'"
+                       [style.background]="m.month === 'Mar' ? 'linear-gradient(to top,#14F1C6,#3B82F6)' : 'rgba(255,255,255,0.08)'">
+                  </div>
+                  <span class="text-white/30 text-[10px]">{{ m.month }}</span>
+                </div>
+              }
+            </div>
+          </div>
+        }
+
+      }
+    </main>
+  </div>
+</div>

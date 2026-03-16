@@ -1,0 +1,223 @@
+<div class="flex h-screen overflow-hidden" style="background-color:#0B0F14">
+
+  @if (sidebarOpen) {
+    <div class="fixed inset-0 z-40 bg-black/60 lg:hidden" (click)="sidebarOpen = false"></div>
+  }
+
+  <!-- Sidebar -->
+  <aside class="fixed inset-y-0 left-0 z-50 flex flex-col w-64 border-r border-white/5 transition-transform duration-200 lg:static lg:translate-x-0"
+         style="background-color:#121821"
+         [ngClass]="sidebarOpen ? 'translate-x-0' : '-translate-x-full'">
+    <div class="flex items-center gap-3 px-5 h-16 border-b border-white/5 flex-shrink-0">
+      <a routerLink="/"><img src="/logo.png" alt="Waasha" class="h-8 w-auto object-contain"></a>
+    </div>
+    <nav class="flex-1 overflow-y-auto px-3 py-4 space-y-0.5">
+      @for (item of navItems; track item.id) {
+        <button (click)="setView(item.id)"
+                class="w-full flex items-center gap-3 px-3 py-2.5 rounded-xl text-sm font-medium transition-all duration-150 cursor-pointer"
+                [ngClass]="activeView() === item.id
+                  ? 'bg-[#7C5CFF]/10 text-[#7C5CFF] border border-[#7C5CFF]/20'
+                  : 'text-white/50 hover:text-white/80 hover:bg-white/4'">
+          <lucide-icon [img]="item.icon" [size]="17" class="flex-shrink-0"></lucide-icon>
+          {{ item.label }}
+        </button>
+      }
+    </nav>
+    <div class="border-t border-white/5 p-4 space-y-1 flex-shrink-0">
+      <div class="flex items-center gap-3 px-2 py-2 rounded-xl">
+        <div class="w-8 h-8 rounded-full bg-gradient-to-br from-[#7C5CFF] to-[#3B82F6] flex items-center justify-center text-xs font-bold text-white flex-shrink-0">C</div>
+        <div class="min-w-0">
+          <p class="text-white/80 text-sm font-medium truncate">My Account</p>
+          <p class="text-white/30 text-xs truncate">Customer</p>
+        </div>
+      </div>
+      <button (click)="logout()" class="w-full flex items-center gap-3 px-3 py-2 rounded-xl text-sm text-white/40 hover:text-red-400 hover:bg-red-500/8 transition cursor-pointer">
+        <lucide-icon [img]="LogOut" [size]="15"></lucide-icon> Sign out
+      </button>
+    </div>
+  </aside>
+
+  <!-- Main -->
+  <div class="flex-1 flex flex-col overflow-hidden">
+    <header class="flex items-center gap-4 px-4 sm:px-6 h-16 border-b border-white/5 flex-shrink-0" style="background-color:#121821">
+      <button (click)="sidebarOpen = true" class="lg:hidden p-2 rounded-xl text-white/40 hover:text-white/70 hover:bg-white/5 transition cursor-pointer">
+        <lucide-icon [img]="Menu" [size]="20"></lucide-icon>
+      </button>
+      <h1 class="text-white/80 font-semibold text-base flex-1">
+        @switch (activeView()) {
+          @case ('discover') { Discover Services }
+          @case ('bookings') { My Bookings }
+          @case ('reviews')  { My Reviews }
+          @case ('profile')  { My Profile }
+        }
+      </h1>
+      <button class="relative p-2 rounded-xl text-white/40 hover:text-white/70 hover:bg-white/5 transition cursor-pointer">
+        <lucide-icon [img]="Bell" [size]="18"></lucide-icon>
+        <span class="absolute top-1.5 right-1.5 w-1.5 h-1.5 rounded-full bg-[#7C5CFF]"></span>
+      </button>
+    </header>
+
+    <main class="flex-1 overflow-y-auto p-4 sm:p-6">
+
+      @switch (activeView()) {
+
+        @case ('discover') {
+          <!-- Stats bar -->
+          <div class="grid grid-cols-3 gap-3 sm:gap-4 mb-6">
+            @for (s of stats; track s.label) {
+              <div class="rounded-2xl p-4 border border-white/5 flex flex-col sm:flex-row sm:items-center gap-2 sm:gap-3" style="background-color:#121821">
+                <div class="w-9 h-9 rounded-xl flex items-center justify-center flex-shrink-0" [style.background]="s.bg">
+                  <lucide-icon [img]="s.icon" [size]="16" [style.color]="s.color"></lucide-icon>
+                </div>
+                <div>
+                  <p class="text-white/40 text-[11px] leading-tight">{{ s.label }}</p>
+                  <p class="text-white font-bold text-lg leading-tight" style="font-family:'Sora',sans-serif">{{ s.value }}</p>
+                </div>
+              </div>
+            }
+          </div>
+
+          <!-- Search -->
+          <div class="relative mb-6">
+            <lucide-icon [img]="Search" [size]="17" class="absolute left-4 top-1/2 -translate-y-1/2 text-white/30 pointer-events-none"></lucide-icon>
+            <input [(ngModel)]="searchQuery"
+                   placeholder="Search for services — cleaning, plumbing, haircut…"
+                   class="w-full bg-[#121821] border border-white/8 rounded-2xl pl-11 pr-4 py-3.5 text-white/70 text-sm placeholder-white/25 outline-none focus:border-[#7C5CFF]/50 transition">
+          </div>
+
+          <!-- Categories -->
+          <h2 class="text-white/60 text-xs font-semibold tracking-widest uppercase mb-4">Browse Categories</h2>
+          <div class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 xl:grid-cols-6 gap-3">
+            @for (cat of categories; track cat.name) {
+              <div class="rounded-2xl border border-white/5 p-4 flex flex-col items-center gap-2.5 hover:border-white/10 cursor-pointer transition group" style="background-color:#121821">
+                <div class="w-11 h-11 rounded-xl flex items-center justify-center" [style.background]="cat.bg">
+                  <lucide-icon [img]="cat.icon" [size]="20" [style.color]="cat.color"></lucide-icon>
+                </div>
+                <p class="text-white/70 text-xs font-medium text-center leading-tight group-hover:text-white/90 transition">{{ cat.name }}</p>
+                <p class="text-white/25 text-[11px]">{{ cat.count }} pros</p>
+              </div>
+            }
+          </div>
+        }
+
+        @case ('bookings') {
+          <!-- Active Bookings -->
+          @if (upcomingBookings.length > 0) {
+            <div class="mb-6">
+              <h2 class="text-white/60 text-xs font-semibold tracking-widest uppercase mb-3">Upcoming</h2>
+              <div class="space-y-3">
+                @for (b of upcomingBookings; track b.id) {
+                  <div class="rounded-2xl border border-white/5 p-5" style="background-color:#121821">
+                    <div class="flex items-start gap-4">
+                      <div class="w-11 h-11 rounded-xl bg-gradient-to-br flex items-center justify-center text-sm font-bold text-white flex-shrink-0" [ngClass]="b.avatarColor">{{ b.avatar }}</div>
+                      <div class="flex-1 min-w-0">
+                        <div class="flex items-center justify-between mb-1">
+                          <p class="text-white/80 font-semibold text-sm">{{ b.service }}</p>
+                          <span class="text-xs px-2 py-0.5 rounded-full border font-medium ml-2 flex-shrink-0" [ngClass]="statusConfig[b.status]?.cls">{{ statusConfig[b.status]?.label }}</span>
+                        </div>
+                        <p class="text-white/40 text-xs mb-2">{{ b.provider }}</p>
+                        <div class="flex items-center gap-4">
+                          <div class="flex items-center gap-1.5 text-white/40 text-xs">
+                            <lucide-icon [img]="Calendar" [size]="12"></lucide-icon>
+                            {{ b.date }}, {{ b.time }}
+                          </div>
+                          <span class="text-white/20">·</span>
+                          <p class="text-white/60 text-sm font-semibold">R {{ b.price }}</p>
+                        </div>
+                      </div>
+                    </div>
+                  </div>
+                }
+              </div>
+            </div>
+          }
+
+          <!-- History -->
+          <div>
+            <h2 class="text-white/60 text-xs font-semibold tracking-widest uppercase mb-3">Past Bookings</h2>
+            <div class="rounded-2xl border border-white/5 overflow-hidden" style="background-color:#121821">
+              <div class="divide-y divide-white/4">
+                @for (b of bookingHistory; track b.id) {
+                  <div class="flex items-center gap-4 px-5 py-4">
+                    <div class="flex-1 min-w-0">
+                      <p class="text-white/70 text-sm font-medium">{{ b.service }}</p>
+                      <p class="text-white/30 text-xs">{{ b.provider }} · {{ b.date }}</p>
+                    </div>
+                    <div class="flex items-center gap-3 flex-shrink-0">
+                      <div class="flex items-center gap-0.5">
+                        @for (i of [1,2,3,4,5]; track i) {
+                          <lucide-icon [img]="Star" [size]="11" [ngClass]="i <= b.rating ? 'text-[#F59E0B]' : 'text-white/15'"></lucide-icon>
+                        }
+                      </div>
+                      <p class="text-white/50 text-sm font-semibold">R {{ b.price }}</p>
+                    </div>
+                  </div>
+                }
+              </div>
+            </div>
+          </div>
+        }
+
+        @case ('reviews') {
+          <div class="space-y-4">
+            @for (r of myReviews; track r.id) {
+              <div class="rounded-2xl border border-white/5 p-5" style="background-color:#121821">
+                <div class="flex items-start gap-4">
+                  <div class="w-11 h-11 rounded-xl bg-gradient-to-br flex items-center justify-center text-sm font-bold text-white flex-shrink-0" [ngClass]="r.avatarColor">{{ r.avatar }}</div>
+                  <div class="flex-1 min-w-0">
+                    <div class="flex items-center justify-between mb-1">
+                      <div>
+                        <p class="text-white/80 font-semibold text-sm">{{ r.provider }}</p>
+                        <p class="text-white/30 text-xs">{{ r.service }}</p>
+                      </div>
+                      <p class="text-white/25 text-xs">{{ r.date }}</p>
+                    </div>
+                    <div class="flex gap-0.5 my-2">
+                      @for (i of [1,2,3,4,5]; track i) {
+                        <lucide-icon [img]="Star" [size]="13" [ngClass]="i <= r.rating ? 'text-[#F59E0B]' : 'text-white/15'"></lucide-icon>
+                      }
+                    </div>
+                    <p class="text-white/50 text-sm leading-relaxed">{{ r.comment }}</p>
+                  </div>
+                </div>
+              </div>
+            }
+          </div>
+        }
+
+        @case ('profile') {
+          <div class="max-w-lg space-y-4">
+            <div class="rounded-2xl border border-white/5 p-6" style="background-color:#121821">
+              <div class="flex items-center gap-4 mb-6">
+                <div class="w-16 h-16 rounded-2xl bg-gradient-to-br from-[#7C5CFF] to-[#3B82F6] flex items-center justify-center text-xl font-bold text-white">C</div>
+                <div>
+                  <p class="text-white/80 font-semibold text-lg" style="font-family:'Sora',sans-serif">Welcome back!</p>
+                  <p class="text-white/30 text-sm">Waasha Customer</p>
+                </div>
+              </div>
+              <div class="space-y-4">
+                @for (field of [
+                  {label:'Full Name', placeholder:'Your full name'},
+                  {label:'Email', placeholder:'your@email.com'},
+                  {label:'Phone', placeholder:'+27 XX XXX XXXX'},
+                  {label:'Location', placeholder:'Your city / neighbourhood'}
+                ]; track field.label) {
+                  <div>
+                    <label class="text-white/40 text-xs font-medium block mb-1.5">{{ field.label }}</label>
+                    <input [placeholder]="field.placeholder"
+                           class="w-full bg-[#0B0F14] border border-white/8 rounded-xl px-4 py-2.5 text-white/70 text-sm placeholder-white/20 outline-none focus:border-[#7C5CFF]/40 transition">
+                  </div>
+                }
+              </div>
+              <button class="mt-5 w-full py-3 rounded-xl text-white text-sm font-semibold transition cursor-pointer"
+                      style="background: linear-gradient(135deg,#7C5CFF,#3B82F6)">
+                Save Changes
+              </button>
+            </div>
+          </div>
+        }
+
+      }
+    </main>
+  </div>
+</div>

@@ -19,6 +19,7 @@ export class AuthNavigationService {
 
     switch (user.role) {
       case 'admin':
+      case 'super':
         this.router.navigate(['/admin']);
         break;
       case 'service_provider':

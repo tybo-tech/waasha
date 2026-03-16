@@ -1,0 +1,414 @@
+<div class="flex h-screen overflow-hidden" style="background-color:#0B0F14">
+
+  <!-- Mobile overlay -->
+  @if (sidebarOpen) {
+    <div class="fixed inset-0 z-40 bg-black/60 lg:hidden" (click)="sidebarOpen = false"></div>
+  }
+
+  <!-- Sidebar -->
+  <aside class="fixed inset-y-0 left-0 z-50 flex flex-col w-64 border-r border-white/5 transition-transform duration-200 lg:static lg:translate-x-0"
+         [style.background-color]="'#121821'"
+         [ngClass]="sidebarOpen ? 'translate-x-0' : '-translate-x-full'">
+
+    <!-- Logo -->
+    <div class="flex items-center gap-3 px-5 h-16 border-b border-white/5 flex-shrink-0">
+      <a routerLink="/">
+        <img src="/logo.png" alt="Waasha" class="h-8 w-auto object-contain">
+      </a>
+      <span class="text-[10px] font-semibold tracking-widest text-white/30 uppercase mt-0.5">Admin</span>
+    </div>
+
+    <!-- Nav -->
+    <nav class="flex-1 overflow-y-auto px-3 py-4 space-y-0.5">
+      @for (item of navItems; track item.id) {
+        <button (click)="setView(item.id)"
+                class="w-full flex items-center gap-3 px-3 py-2.5 rounded-xl text-sm font-medium transition-all duration-150 cursor-pointer"
+                [ngClass]="activeView() === item.id
+                  ? 'bg-[#3B82F6]/10 text-[#3B82F6] border border-[#3B82F6]/20'
+                  : 'text-white/50 hover:text-white/80 hover:bg-white/4'">
+          <lucide-icon [img]="item.icon" [size]="17" class="flex-shrink-0"></lucide-icon>
+          {{ item.label }}
+        </button>
+      }
+    </nav>
+
+    <!-- User + Logout -->
+    <div class="border-t border-white/5 p-4 space-y-1 flex-shrink-0">
+      <div class="flex items-center gap-3 px-2 py-2 rounded-xl">
+        <div class="w-8 h-8 rounded-full bg-gradient-to-br from-[#3B82F6] to-[#7C5CFF] flex items-center justify-center text-xs font-bold text-white flex-shrink-0">A</div>
+        <div class="min-w-0">
+          <p class="text-white/80 text-sm font-medium truncate">Admin</p>
+          <p class="text-white/30 text-xs truncate">Platform Admin</p>
+        </div>
+      </div>
+      <button (click)="logout()"
+              class="w-full flex items-center gap-3 px-3 py-2 rounded-xl text-sm text-white/40 hover:text-red-400 hover:bg-red-500/8 transition cursor-pointer">
+        <lucide-icon [img]="LogOut" [size]="15"></lucide-icon>
+        Sign out
+      </button>
+    </div>
+  </aside>
+
+  <!-- Main -->
+  <div class="flex-1 flex flex-col overflow-hidden">
+
+    <!-- Topbar -->
+    <header class="flex items-center gap-4 px-4 sm:px-6 h-16 border-b border-white/5 flex-shrink-0" style="background-color:#121821">
+      <button (click)="sidebarOpen = true"
+              class="lg:hidden p-2 rounded-xl text-white/40 hover:text-white/70 hover:bg-white/5 transition cursor-pointer">
+        <lucide-icon [img]="Menu" [size]="20"></lucide-icon>
+      </button>
+      <h1 class="text-white/80 font-semibold text-base flex-1">
+        @switch (activeView()) {
+          @case ('overview')   { Overview }
+          @case ('users')      { User Management }
+          @case ('providers')  { Provider Verification }
+          @case ('categories') { Categories }
+          @case ('bookings')   { Bookings }
+        }
+      </h1>
+      <div class="flex items-center gap-2">
+        <button class="relative p-2 rounded-xl text-white/40 hover:text-white/70 hover:bg-white/5 transition cursor-pointer">
+          <lucide-icon [img]="Bell" [size]="18"></lucide-icon>
+          <span class="absolute top-1.5 right-1.5 w-1.5 h-1.5 rounded-full bg-[#EF4444]"></span>
+        </button>
+      </div>
+    </header>
+
+    <!-- Scrollable content -->
+    <main class="flex-1 overflow-y-auto p-4 sm:p-6">
+
+      @switch (activeView()) {
+
+        <!-- ── OVERVIEW ── -->
+        @case ('overview') {
+          <!-- Stats -->
+          <div class="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4 mb-6">
+            @for (s of stats; track s.label) {
+              <div class="rounded-2xl p-4 sm:p-5 border border-white/5 flex flex-col gap-3" style="background-color:#121821">
+                <div class="flex items-start justify-between">
+                  <div>
+                    <p class="text-white/40 text-xs mb-1">{{ s.label }}</p>
+                    <p class="text-white font-bold text-2xl leading-tight" style="font-family:'Sora',sans-serif">{{ s.value }}</p>
+                  </div>
+                  <div class="w-10 h-10 rounded-xl flex items-center justify-center flex-shrink-0"
+                       [style.background]="s.bg">
+                    <lucide-icon [img]="s.icon" [size]="18" [style.color]="s.color"></lucide-icon>
+                  </div>
+                </div>
+                <p class="text-xs flex items-center gap-1" [ngClass]="s.up ? 'text-emerald-400' : 'text-red-400'">
+                  <lucide-icon [img]="s.up ? TrendingUp : TrendingDown" [size]="11"></lucide-icon>
+                  {{ s.trend }}
+                </p>
+              </div>
+            }
+          </div>
+
+          <div class="grid lg:grid-cols-2 gap-4 sm:gap-6">
+            <!-- Provider Verification Queue -->
+            <div class="rounded-2xl border border-white/5 overflow-hidden" style="background-color:#121821">
+              <div class="flex items-center justify-between px-5 py-4 border-b border-white/5">
+                <h2 class="text-white/80 font-semibold text-sm">Pending Verification</h2>
+                <span class="text-xs text-white/30 bg-white/5 px-2 py-0.5 rounded-full">{{ pendingProviders.length }} pending</span>
+              </div>
+              <div class="divide-y divide-white/4">
+                @for (p of pendingProviders; track p.id) {
+                  <div class="flex items-center gap-3 px-5 py-3.5">
+                    <div class="w-9 h-9 rounded-xl bg-gradient-to-br flex items-center justify-center text-xs font-bold text-white flex-shrink-0"
+                         [ngClass]="p.avatarColor">{{ p.avatar }}</div>
+                    <div class="flex-1 min-w-0">
+                      <p class="text-white/80 text-sm font-medium truncate">{{ p.name }}</p>
+                      <p class="text-white/30 text-xs">{{ p.category }} · {{ p.submitted }}</p>
+                    </div>
+                    <div class="flex items-center gap-1.5 flex-shrink-0">
+                      <button class="p-1.5 rounded-lg bg-emerald-500/10 text-emerald-400 hover:bg-emerald-500/20 transition cursor-pointer" title="Approve">
+                        <lucide-icon [img]="CheckCircle" [size]="14"></lucide-icon>
+                      </button>
+                      <button class="p-1.5 rounded-lg bg-red-500/10 text-red-400 hover:bg-red-500/20 transition cursor-pointer" title="Reject">
+                        <lucide-icon [img]="XCircle" [size]="14"></lucide-icon>
+                      </button>
+                    </div>
+                  </div>
+                }
+              </div>
+              <div class="px-5 py-3 border-t border-white/5">
+                <button (click)="setView('providers')" class="text-[#3B82F6] text-xs font-medium hover:text-blue-300 transition flex items-center gap-1 cursor-pointer">
+                  View all providers <lucide-icon [img]="ChevronRight" [size]="12"></lucide-icon>
+                </button>
+              </div>
+            </div>
+
+            <!-- Recent Bookings -->
+            <div class="rounded-2xl border border-white/5 overflow-hidden" style="background-color:#121821">
+              <div class="flex items-center justify-between px-5 py-4 border-b border-white/5">
+                <h2 class="text-white/80 font-semibold text-sm">Recent Bookings</h2>
+                <button (click)="setView('bookings')" class="text-[#3B82F6] text-xs font-medium hover:text-blue-300 transition cursor-pointer">View all</button>
+              </div>
+              <div class="divide-y divide-white/4">
+                @for (b of mockBookings; track b.id) {
+                  <div class="flex items-center gap-3 px-5 py-3">
+                    <div class="flex-1 min-w-0">
+                      <p class="text-white/80 text-sm font-medium truncate">{{ b.service }}</p>
+                      <p class="text-white/30 text-xs truncate">{{ b.customer }} · {{ b.provider }}</p>
+                    </div>
+                    <div class="flex flex-col items-end gap-1 flex-shrink-0">
+                      <span class="text-xs px-2 py-0.5 rounded-full border font-medium"
+                            [ngClass]="statusConfig[b.status]?.cls">
+                        {{ statusConfig[b.status]?.label }}
+                      </span>
+                      <span class="text-white/30 text-xs">R {{ b.price }}</span>
+                    </div>
+                  </div>
+                }
+              </div>
+            </div>
+          </div>
+        }
+
+        <!-- ── USERS ── -->
+        @case ('users') {
+          <div class="rounded-2xl border border-white/5 overflow-hidden" style="background-color:#121821">
+            <div class="flex flex-col sm:flex-row sm:items-center gap-3 px-5 py-4 border-b border-white/5">
+              <h2 class="text-white/80 font-semibold text-sm flex-1">All Users</h2>
+              <div class="flex items-center gap-2 bg-white/4 border border-white/8 rounded-xl px-3 py-2">
+                <lucide-icon [img]="Search" [size]="14" class="text-white/30"></lucide-icon>
+                <input [(ngModel)]="searchQuery" placeholder="Search users…"
+                       class="bg-transparent text-white/70 text-sm outline-none placeholder-white/25 w-40">
+              </div>
+              <button class="flex items-center gap-2 px-3 py-2 rounded-xl bg-[#3B82F6] text-white text-xs font-semibold hover:bg-blue-500 transition cursor-pointer">
+                <lucide-icon [img]="Plus" [size]="13"></lucide-icon> Invite User
+              </button>
+            </div>
+            <!-- Mobile cards -->
+            <div class="sm:hidden divide-y divide-white/4">
+              @for (u of mockUsers; track u.id) {
+                <div class="flex items-center gap-3 px-4 py-3.5">
+                  <div class="w-9 h-9 rounded-full bg-gradient-to-br flex items-center justify-center text-xs font-bold text-white flex-shrink-0"
+                       [ngClass]="u.avatarColor">{{ u.avatar }}</div>
+                  <div class="flex-1 min-w-0">
+                    <p class="text-white/80 text-sm font-medium">{{ u.name }}</p>
+                    <p class="text-white/30 text-xs">{{ u.email }}</p>
+                    <div class="flex items-center gap-2 mt-1">
+                      <span class="text-xs px-1.5 py-0.5 rounded-md border"
+                            [ngClass]="u.role === 'service_provider' ? 'bg-[#14F1C6]/10 text-[#14F1C6] border-[#14F1C6]/20' : 'bg-[#3B82F6]/10 text-[#3B82F6] border-[#3B82F6]/20'">
+                        {{ u.role === 'service_provider' ? 'Provider' : 'Client' }}
+                      </span>
+                      <span class="text-xs px-1.5 py-0.5 rounded-md border" [ngClass]="statusConfig[u.status]?.cls">
+                        {{ statusConfig[u.status]?.label }}
+                      </span>
+                    </div>
+                  </div>
+                  <button class="p-1.5 text-white/30 hover:text-white/60 transition cursor-pointer">
+                    <lucide-icon [img]="MoreHorizontal" [size]="16"></lucide-icon>
+                  </button>
+                </div>
+              }
+            </div>
+            <!-- Desktop table -->
+            <div class="hidden sm:block overflow-x-auto">
+              <table class="w-full text-sm">
+                <thead>
+                  <tr class="border-b border-white/5">
+                    <th class="text-left text-white/30 text-xs font-medium px-5 py-3">User</th>
+                    <th class="text-left text-white/30 text-xs font-medium px-4 py-3">Role</th>
+                    <th class="text-left text-white/30 text-xs font-medium px-4 py-3">Status</th>
+                    <th class="text-left text-white/30 text-xs font-medium px-4 py-3">Joined</th>
+                    <th class="text-right text-white/30 text-xs font-medium px-5 py-3">Actions</th>
+                  </tr>
+                </thead>
+                <tbody class="divide-y divide-white/4">
+                  @for (u of mockUsers; track u.id) {
+                    <tr class="hover:bg-white/2 transition">
+                      <td class="px-5 py-3.5">
+                        <div class="flex items-center gap-3">
+                          <div class="w-8 h-8 rounded-full bg-gradient-to-br flex items-center justify-center text-xs font-bold text-white flex-shrink-0"
+                               [ngClass]="u.avatarColor">{{ u.avatar }}</div>
+                          <div>
+                            <p class="text-white/80 font-medium">{{ u.name }}</p>
+                            <p class="text-white/30 text-xs">{{ u.email }}</p>
+                          </div>
+                        </div>
+                      </td>
+                      <td class="px-4 py-3.5">
+                        <span class="text-xs px-2 py-0.5 rounded-md border"
+                              [ngClass]="u.role === 'service_provider' ? 'bg-[#14F1C6]/10 text-[#14F1C6] border-[#14F1C6]/20' : 'bg-[#3B82F6]/10 text-[#3B82F6] border-[#3B82F6]/20'">
+                          {{ u.role === 'service_provider' ? 'Provider' : 'Client' }}
+                        </span>
+                      </td>
+                      <td class="px-4 py-3.5">
+                        <span class="text-xs px-2 py-0.5 rounded-md border" [ngClass]="statusConfig[u.status]?.cls">
+                          {{ statusConfig[u.status]?.label }}
+                        </span>
+                      </td>
+                      <td class="px-4 py-3.5 text-white/40 text-xs">{{ u.joined }}</td>
+                      <td class="px-5 py-3.5 text-right">
+                        <div class="flex items-center justify-end gap-1.5">
+                          <button class="p-1.5 rounded-lg text-white/30 hover:text-blue-400 hover:bg-blue-500/10 transition cursor-pointer" title="View">
+                            <lucide-icon [img]="Eye" [size]="13"></lucide-icon>
+                          </button>
+                          <button class="p-1.5 rounded-lg text-white/30 hover:text-amber-400 hover:bg-amber-500/10 transition cursor-pointer" title="Edit">
+                            <lucide-icon [img]="Edit" [size]="13"></lucide-icon>
+                          </button>
+                          <button class="p-1.5 rounded-lg text-white/30 hover:text-red-400 hover:bg-red-500/10 transition cursor-pointer" title="Delete">
+                            <lucide-icon [img]="Trash2" [size]="13"></lucide-icon>
+                          </button>
+                        </div>
+                      </td>
+                    </tr>
+                  }
+                </tbody>
+              </table>
+            </div>
+            <div class="px-5 py-3 border-t border-white/5 flex items-center justify-between">
+              <p class="text-white/30 text-xs">Showing {{ mockUsers.length }} of 2,341 users</p>
+              <div class="flex gap-1.5">
+                <button class="px-3 py-1 rounded-lg border border-white/8 text-white/40 text-xs hover:bg-white/4 transition cursor-pointer">Prev</button>
+                <button class="px-3 py-1 rounded-lg bg-[#3B82F6] text-white text-xs font-semibold cursor-pointer">1</button>
+                <button class="px-3 py-1 rounded-lg border border-white/8 text-white/40 text-xs hover:bg-white/4 transition cursor-pointer">Next</button>
+              </div>
+            </div>
+          </div>
+        }
+
+        <!-- ── PROVIDERS ── -->
+        @case ('providers') {
+          <div class="rounded-2xl border border-white/5 overflow-hidden" style="background-color:#121821">
+            <div class="flex flex-col sm:flex-row sm:items-center gap-3 px-5 py-4 border-b border-white/5">
+              <h2 class="text-white/80 font-semibold text-sm flex-1">Provider Verification</h2>
+              <span class="text-xs text-amber-400 bg-amber-500/10 border border-amber-500/20 px-2.5 py-1 rounded-full">
+                {{ pendingProviders.length }} awaiting review
+              </span>
+            </div>
+            <div class="divide-y divide-white/4">
+              @for (p of pendingProviders; track p.id) {
+                <div class="flex flex-col sm:flex-row sm:items-center gap-4 px-5 py-4">
+                  <div class="flex items-center gap-4 flex-1 min-w-0">
+                    <div class="w-12 h-12 rounded-2xl bg-gradient-to-br flex items-center justify-center text-sm font-bold text-white flex-shrink-0"
+                         [ngClass]="p.avatarColor">{{ p.avatar }}</div>
+                    <div class="min-w-0">
+                      <p class="text-white/80 font-semibold">{{ p.name }}</p>
+                      <p class="text-white/40 text-sm">{{ p.category }}</p>
+                      <p class="text-white/25 text-xs mt-0.5">{{ p.phone }} · Submitted {{ p.submitted }}</p>
+                    </div>
+                  </div>
+                  <div class="flex items-center gap-2 flex-shrink-0">
+                    <button class="flex items-center gap-2 px-4 py-2 rounded-xl bg-emerald-500/10 text-emerald-400 border border-emerald-500/20 text-xs font-semibold hover:bg-emerald-500/20 transition cursor-pointer">
+                      <lucide-icon [img]="CheckCircle" [size]="13"></lucide-icon> Approve
+                    </button>
+                    <button class="flex items-center gap-2 px-4 py-2 rounded-xl bg-red-500/10 text-red-400 border border-red-500/20 text-xs font-semibold hover:bg-red-500/20 transition cursor-pointer">
+                      <lucide-icon [img]="XCircle" [size]="13"></lucide-icon> Reject
+                    </button>
+                    <button class="p-2 rounded-xl text-white/30 hover:text-white/60 hover:bg-white/5 transition cursor-pointer">
+                      <lucide-icon [img]="Eye" [size]="15"></lucide-icon>
+                    </button>
+                  </div>
+                </div>
+              }
+            </div>
+          </div>
+          <p class="text-center text-white/20 text-sm mt-8">All other providers have been reviewed.</p>
+        }
+
+        <!-- ── CATEGORIES ── -->
+        @case ('categories') {
+          <div class="flex items-center justify-between mb-4">
+            <h2 class="text-white/80 font-semibold">Service Categories</h2>
+            <button class="flex items-center gap-2 px-4 py-2 rounded-xl bg-[#3B82F6] text-white text-xs font-semibold hover:bg-blue-500 transition cursor-pointer">
+              <lucide-icon [img]="Plus" [size]="13"></lucide-icon> Add Category
+            </button>
+          </div>
+          <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
+            @for (cat of categories; track cat.name) {
+              <div class="rounded-2xl border border-white/5 p-5 flex items-center gap-4 group hover:border-white/10 transition" style="background-color:#121821">
+                <div class="w-12 h-12 rounded-xl flex items-center justify-center flex-shrink-0" [style.background]="cat.bg">
+                  <lucide-icon [img]="cat.icon" [size]="22" [style.color]="cat.color"></lucide-icon>
+                </div>
+                <div class="flex-1 min-w-0">
+                  <p class="text-white/80 font-semibold text-sm">{{ cat.name }}</p>
+                  <p class="text-white/30 text-xs mt-0.5">{{ cat.services }} services</p>
+                </div>
+                <div class="flex items-center gap-1.5 opacity-0 group-hover:opacity-100 transition">
+                  <button class="p-1.5 rounded-lg text-white/30 hover:text-amber-400 hover:bg-amber-500/10 transition cursor-pointer">
+                    <lucide-icon [img]="Edit" [size]="13"></lucide-icon>
+                  </button>
+                  <button class="p-1.5 rounded-lg text-white/30 hover:text-red-400 hover:bg-red-500/10 transition cursor-pointer">
+                    <lucide-icon [img]="Trash2" [size]="13"></lucide-icon>
+                  </button>
+                </div>
+              </div>
+            }
+          </div>
+        }
+
+        <!-- ── BOOKINGS ── -->
+        @case ('bookings') {
+          <div class="rounded-2xl border border-white/5 overflow-hidden" style="background-color:#121821">
+            <div class="flex flex-col sm:flex-row sm:items-center gap-3 px-5 py-4 border-b border-white/5">
+              <h2 class="text-white/80 font-semibold text-sm flex-1">All Bookings</h2>
+              <div class="flex items-center gap-2 flex-wrap">
+                @for (st of ['all','pending','accepted','in_progress','completed','cancelled']; track st) {
+                  <button class="px-2.5 py-1 rounded-lg text-xs border border-white/8 text-white/40 hover:bg-white/5 hover:text-white/60 transition cursor-pointer">
+                    {{ st === 'all' ? 'All' : statusConfig[st]?.label }}
+                  </button>
+                }
+              </div>
+            </div>
+            <!-- Mobile cards -->
+            <div class="sm:hidden divide-y divide-white/4">
+              @for (b of mockBookings; track b.id) {
+                <div class="px-4 py-4">
+                  <div class="flex items-start justify-between mb-1">
+                    <p class="text-white/80 text-sm font-medium">{{ b.service }}</p>
+                    <span class="text-xs px-2 py-0.5 rounded-full border font-medium ml-2 flex-shrink-0" [ngClass]="statusConfig[b.status]?.cls">
+                      {{ statusConfig[b.status]?.label }}
+                    </span>
+                  </div>
+                  <p class="text-white/40 text-xs">{{ b.customer }} → {{ b.provider }}</p>
+                  <div class="flex items-center justify-between mt-2">
+                    <p class="text-white/25 text-xs">{{ b.date }}</p>
+                    <p class="text-white/60 text-sm font-semibold">R {{ b.price }}</p>
+                  </div>
+                </div>
+              }
+            </div>
+            <!-- Desktop table -->
+            <div class="hidden sm:block overflow-x-auto">
+              <table class="w-full text-sm">
+                <thead>
+                  <tr class="border-b border-white/5">
+                    <th class="text-left text-white/30 text-xs font-medium px-5 py-3">Booking ID</th>
+                    <th class="text-left text-white/30 text-xs font-medium px-4 py-3">Service</th>
+                    <th class="text-left text-white/30 text-xs font-medium px-4 py-3">Customer</th>
+                    <th class="text-left text-white/30 text-xs font-medium px-4 py-3">Date</th>
+                    <th class="text-left text-white/30 text-xs font-medium px-4 py-3">Status</th>
+                    <th class="text-right text-white/30 text-xs font-medium px-5 py-3">Amount</th>
+                  </tr>
+                </thead>
+                <tbody class="divide-y divide-white/4">
+                  @for (b of mockBookings; track b.id) {
+                    <tr class="hover:bg-white/2 transition">
+                      <td class="px-5 py-3.5 text-white/40 text-xs font-mono">{{ b.id }}</td>
+                      <td class="px-4 py-3.5">
+                        <p class="text-white/80 font-medium text-sm">{{ b.service }}</p>
+                        <p class="text-white/30 text-xs">{{ b.provider }}</p>
+                      </td>
+                      <td class="px-4 py-3.5 text-white/60 text-sm">{{ b.customer }}</td>
+                      <td class="px-4 py-3.5 text-white/40 text-xs">{{ b.date }}</td>
+                      <td class="px-4 py-3.5">
+                        <span class="text-xs px-2 py-0.5 rounded-full border font-medium" [ngClass]="statusConfig[b.status]?.cls">
+                          {{ statusConfig[b.status]?.label }}
+                        </span>
+                      </td>
+                      <td class="px-5 py-3.5 text-right text-white/70 font-semibold text-sm">R {{ b.price }}</td>
+                    </tr>
+                  }
+                </tbody>
+              </table>
+            </div>
+          </div>
+        }
+
+      }
+    </main>
+  </div>
+</div>
