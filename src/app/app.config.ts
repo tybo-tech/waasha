@@ -1,6 +1,7 @@
 import { ApplicationConfig, provideBrowserGlobalErrorListeners, provideZoneChangeDetection } from '@angular/core';
 import { provideRouter, withInMemoryScrolling } from '@angular/router';
 import { provideHttpClient, withFetch } from '@angular/common/http';
+import { provideAnimations } from '@angular/platform-browser/animations';
 import { LUCIDE_ICONS, LucideIconProvider } from 'lucide-angular';
 import {
   AlertCircle, ArrowLeft, ArrowRight, Building2, Check, CheckCircle, CheckCircle2,
@@ -20,6 +21,7 @@ export const appConfig: ApplicationConfig = {
     provideZoneChangeDetection({ eventCoalescing: true }),
     provideRouter(routes, withInMemoryScrolling({ scrollPositionRestoration: 'top' })),
     provideHttpClient(withFetch()),
+    provideAnimations(),
     {
       provide: LUCIDE_ICONS,
       multi: true,
