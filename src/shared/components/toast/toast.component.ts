@@ -59,14 +59,14 @@ export class ToastComponent {
   }
 
   containerClass(toast: Toast): string {
-    return toast.type === 'success' ? 'bg-green-50  border border-green-200  text-green-800'
-         : toast.type === 'error'   ? 'bg-red-50    border border-red-200    text-red-800'
-         :                            'bg-blue-50   border border-blue-200   text-blue-800';
+    return toast.type === 'success' ? 'bg-[#0D2318] border border-waasha-green/30 text-waasha-green'
+         : toast.type === 'error'   ? 'bg-[#200D0D] border border-waasha-red/30  text-red-400'
+         :                            'bg-waasha-surface border border-waasha-blue/30 text-waasha-text';
   }
 
   iconClass(toast: Toast): string {
-    return toast.type === 'success' ? 'text-green-500'
-         : toast.type === 'error'   ? 'text-red-500'
-         :                            'text-blue-500';
+    return toast.type === 'success' ? 'text-waasha-green'
+         : toast.type === 'error'   ? 'text-waasha-red'
+         :                            'text-waasha-blue';
   }
 }

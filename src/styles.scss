@@ -1,18 +1,56 @@
 @forward "tailwindcss";
+
+@theme {
+  --color-waasha-bg: #0B0F14;
+  --color-waasha-surface: #121821;
+  --color-waasha-surface-2: #1A2332;
+  --color-waasha-blue: #3B82F6;
+  --color-waasha-teal: #14F1C6;
+  --color-waasha-purple: #7C5CFF;
+  --color-waasha-green: #22C55E;
+  --color-waasha-red: #EF4444;
+  --color-waasha-text: #F3F4F6;
+  --color-waasha-muted: #9CA3AF;
+  --color-waasha-dim: #6B7280;
+  --font-inter: 'Inter', sans-serif;
+  --font-sora: 'Sora', sans-serif;
+}
+
 :root {
-  --primary-color: #034a9a;
-  --secondary-color: #6c757d;
-  --background-color: #f8f9fa;
-  --text-color: #212529;
-  --accent-yellow: #fdd835;
-  --accent-yellow-hover: #fbc02d;
+  --primary-color: #3B82F6;
+  --secondary-color: #14F1C6;
+  --background-color: #0B0F14;
+  --text-color: #F3F4F6;
+  --accent-purple: #7C5CFF;
+  --accent-teal: #14F1C6;
+}
+
+html, body {
+  background-color: #0B0F14;
+  color: #F3F4F6;
+  font-family: 'Inter', sans-serif;
 }
 
 input,
 textarea,
 select {
   &::placeholder {
-    color: var(--text-color) !important;
-    opacity: 0.3 !important;
+    color: #6B7280 !important;
+    opacity: 1 !important;
   }
+}
+
+/* Glow utilities */
+.glow-blue  { box-shadow: 0 0 32px rgba(59,130,246,0.25); }
+.glow-teal  { box-shadow: 0 0 32px rgba(20,241,198,0.2); }
+.glow-purple{ box-shadow: 0 0 32px rgba(124,92,255,0.2); }
+
+@keyframes slideUp {
+  from { opacity: 0; transform: translateY(12px); }
+  to   { opacity: 1; transform: translateY(0); }
+}
+
+@keyframes fadeIn {
+  from { opacity: 0; }
+  to   { opacity: 1; }
 }
