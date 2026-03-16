@@ -33,6 +33,11 @@ export interface ICollectionData<T = any, J = any> {
 export type CollectionIds =
   | 'products'
   | 'categories'
+  | 'services'
+  | 'bookings'
+  | 'provider_availability'
+  | 'reviews'
+  | 'provider_settings'
   | 'example'
   | 'contact_details';
 
@@ -41,5 +46,10 @@ export enum CollectionNames {
   Example = 'example',
   ExampleSubCollection = 'example_subcollection',
   Categories = 'categories',
+  Services = 'services',
+  Bookings = 'bookings',
+  ProviderAvailability = 'provider_availability',
+  Reviews = 'reviews',
+  ProviderSettings = 'provider_settings',
   ContactDetails = 'contact_details',
 }

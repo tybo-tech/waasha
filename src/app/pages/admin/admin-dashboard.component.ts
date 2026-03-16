@@ -9,8 +9,12 @@ import {
   CheckCircle, XCircle, Clock, ChevronRight, Shield, UserCheck,
   DollarSign, MoreHorizontal, Edit, Trash2, Eye,
   Scissors, Wrench, Sparkles, Dumbbell, Zap, Car,
+  Home, Heart, Camera, Music, Briefcase, Truck, AlertTriangle,
 } from 'lucide-angular';
 import { UserService } from '../../../services/user.service';
+import { CollectionDataService } from '../../../services/collection.data.service';
+import { CollectionNames, ICollectionData } from '../../../models/ICollection';
+import { CategoryData } from '../../../models/category.model';
 
 @Component({
   selector: 'app-admin-dashboard',
@@ -21,6 +25,7 @@ import { UserService } from '../../../services/user.service';
 export class AdminDashboardComponent {
   private userService = inject(UserService);
   private router = inject(Router);
+  private categoryService = inject(CollectionDataService<CategoryData>);
 
   // Icons
   readonly LayoutDashboard = LayoutDashboard; readonly Users = Users;
@@ -33,10 +38,142 @@ export class AdminDashboardComponent {
   readonly ChevronRight = ChevronRight; readonly Shield = Shield; readonly UserCheck = UserCheck;
   readonly DollarSign = DollarSign; readonly MoreHorizontal = MoreHorizontal;
   readonly Edit = Edit; readonly Trash2 = Trash2; readonly Eye = Eye;
+  readonly AlertTriangle = AlertTriangle;
 
   sidebarOpen = false;
   activeView = signal<string>('overview');
   searchQuery = '';
+
+  // ── Categories ──────────────────────────────────────────────────────────────
+  realCategories: ICollectionData<CategoryData>[] = [];
+  categoriesLoading = false;
+  showCategoryModal = false;
+  savingCategory = false;
+  editingCategory: ICollectionData<CategoryData> | null = null;
+
+  categoryFormData = {
+    name: '',
+    slug: '',
+    icon: 'tag',
+    description: '',
+    color: '#3B82F6',
+    parent_id: 0,
+  };
+
+  readonly iconOptions = [
+    { key: 'scissors',  icon: Scissors  },
+    { key: 'wrench',    icon: Wrench    },
+    { key: 'sparkles',  icon: Sparkles  },
+    { key: 'dumbbell',  icon: Dumbbell  },
+    { key: 'car',       icon: Car       },
+    { key: 'zap',       icon: Zap       },
+    { key: 'tag',       icon: Tag       },
+    { key: 'home',      icon: Home      },
+    { key: 'heart',     icon: Heart     },
+    { key: 'camera',    icon: Camera    },
+    { key: 'music',     icon: Music     },
+    { key: 'briefcase', icon: Briefcase },
+    { key: 'truck',     icon: Truck     },
+    { key: 'star',      icon: Star      },
+  ];
+
+  readonly iconMap: Record<string, any> = Object.fromEntries(
+    this.iconOptions.map(o => [o.key, o.icon])
+  );
+
+  readonly colorOptions = [
+    '#3B82F6', '#14F1C6', '#7C5CFF', '#22C55E',
+    '#EF4444', '#F59E0B', '#EC4899', '#FBBF24',
+  ];
+
+  hexToRgba(hex: string, alpha: number): string {
+    const r = parseInt(hex.slice(1, 3), 16);
+    const g = parseInt(hex.slice(3, 5), 16);
+    const b = parseInt(hex.slice(5, 7), 16);
+    return `rgba(${r},${g},${b},${alpha})`;
+  }
+
+  loadCategories() {
+    this.categoriesLoading = true;
+    this.categoryService.getDataByCollectionId(CollectionNames.Categories).subscribe({
+      next: data => {
+        this.realCategories = data;
+        this.categoriesLoading = false;
+      },
+      error: () => { this.categoriesLoading = false; },
+    });
+  }
+
+  openAddCategory() {
+    this.editingCategory = null;
+    this.categoryFormData = { name: '', slug: '', icon: 'tag', description: '', color: '#3B82F6', parent_id: 0 };
+    this.showCategoryModal = true;
+  }
+
+  openEditCategory(cat: ICollectionData<CategoryData>) {
+    this.editingCategory = cat;
+    this.categoryFormData = {
+      name: cat.data.name,
+      slug: cat.data.slug,
+      icon: cat.data.icon,
+      description: cat.data.description,
+      color: cat.data.color,
+      parent_id: cat.parent_id,
+    };
+    this.showCategoryModal = true;
+  }
+
+  closeModal() {
+    this.showCategoryModal = false;
+    this.editingCategory = null;
+  }
+
+  onNameInput() {
+    this.categoryFormData.slug = this.categoryFormData.name
+      .toLowerCase()
+      .trim()
+      .replace(/[^a-z0-9]+/g, '-')
+      .replace(/^-|-$/g, '');
+  }
+
+  saveCategory() {
+    if (!this.categoryFormData.name) return;
+    this.savingCategory = true;
+
+    const payload: ICollectionData<CategoryData> = {
+      id: this.editingCategory?.id ?? 0,
+      parent_id: this.categoryFormData.parent_id,
+      website_id: CollectionNames.WebsiteId,
+      collection_id: CollectionNames.Categories,
+      data: {
+        name: this.categoryFormData.name,
+        slug: this.categoryFormData.slug,
+        icon: this.categoryFormData.icon,
+        description: this.categoryFormData.description,
+        color: this.categoryFormData.color,
+      },
+    };
+
+    const request$ = this.editingCategory
+      ? this.categoryService.updateData(payload)
+      : this.categoryService.addData(payload);
+
+    request$.subscribe({
+      next: () => {
+        this.savingCategory = false;
+        this.closeModal();
+        this.loadCategories();
+      },
+      error: () => { this.savingCategory = false; },
+    });
+  }
+
+  deleteCategory(id: number) {
+    if (!confirm('Delete this category?')) return;
+    this.categoryService.deleteData(id).subscribe(() => this.loadCategories());
+  }
+
+  // ── End Categories ───────────────────────────────────────────────────────────
 
   get currentUser() { return this.userService.getUser; }
 
@@ -100,6 +237,9 @@ export class AdminDashboardComponent {
   setView(id: string) {
     this.activeView.set(id);
     this.sidebarOpen = false;
+    if (id === 'categories' && this.realCategories.length === 0) {
+      this.loadCategories();
+    }
   }
 
   logout() {

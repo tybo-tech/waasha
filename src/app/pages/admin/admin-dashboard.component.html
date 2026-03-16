@@ -313,31 +313,52 @@
         @case ('categories') {
           <div class="flex items-center justify-between mb-4">
             <h2 class="text-white/80 font-semibold">Service Categories</h2>
-            <button class="flex items-center gap-2 px-4 py-2 rounded-xl bg-[#3B82F6] text-white text-xs font-semibold hover:bg-blue-500 transition cursor-pointer">
+            <button (click)="openAddCategory()"
+                    class="flex items-center gap-2 px-4 py-2 rounded-xl bg-[#3B82F6] text-white text-xs font-semibold hover:bg-blue-500 transition cursor-pointer">
               <lucide-icon [img]="Plus" [size]="13"></lucide-icon> Add Category
             </button>
           </div>
-          <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
-            @for (cat of categories; track cat.name) {
-              <div class="rounded-2xl border border-white/5 p-5 flex items-center gap-4 group hover:border-white/10 transition" style="background-color:#121821">
-                <div class="w-12 h-12 rounded-xl flex items-center justify-center flex-shrink-0" [style.background]="cat.bg">
-                  <lucide-icon [img]="cat.icon" [size]="22" [style.color]="cat.color"></lucide-icon>
+
+          @if (categoriesLoading) {
+            <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
+              @for (_ of [1,2,3,4,5,6]; track $index) {
+                <div class="rounded-2xl border border-white/5 p-5 h-20 animate-pulse" style="background-color:#121821"></div>
+              }
+            </div>
+          } @else if (realCategories.length === 0) {
+            <div class="flex flex-col items-center justify-center py-20 text-white/20">
+              <lucide-icon [img]="Tag" [size]="44" class="mb-3 opacity-20"></lucide-icon>
+              <p class="text-sm">No categories yet. Add your first one.</p>
+            </div>
+          } @else {
+            <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
+              @for (cat of realCategories; track cat.id) {
+                <div class="rounded-2xl border border-white/5 p-5 flex items-center gap-4 group hover:border-white/10 transition" style="background-color:#121821">
+                  <div class="w-12 h-12 rounded-xl flex items-center justify-center flex-shrink-0"
+                       [style.background]="hexToRgba(cat.data.color, 0.12)">
+                    <lucide-icon [img]="iconMap[cat.data.icon] || Tag" [size]="22" [style.color]="cat.data.color"></lucide-icon>
+                  </div>
+                  <div class="flex-1 min-w-0">
+                    <div class="flex items-center gap-2">
+                      <p class="text-white/80 font-semibold text-sm truncate">{{ cat.data.name }}</p>
+                      @if (cat.parent_id) {
+                        <span class="text-[10px] text-white/30 bg-white/5 px-1.5 py-0.5 rounded-full flex-shrink-0">sub</span>
+                      }
+                    </div>
+                    <p class="text-white/30 text-xs mt-0.5 truncate">{{ cat.data.description || 'No description' }}</p>
+                  </div>
+                  <div class="flex items-center gap-1.5 opacity-0 group-hover:opacity-100 transition">
+                    <button (click)="openEditCategory(cat)" class="p-1.5 rounded-lg text-white/30 hover:text-amber-400 hover:bg-amber-500/10 transition cursor-pointer">
+                      <lucide-icon [img]="Edit" [size]="13"></lucide-icon>
+                    </button>
+                    <button (click)="deleteCategory(cat.id)" class="p-1.5 rounded-lg text-white/30 hover:text-red-400 hover:bg-red-500/10 transition cursor-pointer">
+                      <lucide-icon [img]="Trash2" [size]="13"></lucide-icon>
+                    </button>
+                  </div>
                 </div>
-                <div class="flex-1 min-w-0">
-                  <p class="text-white/80 font-semibold text-sm">{{ cat.name }}</p>
-                  <p class="text-white/30 text-xs mt-0.5">{{ cat.services }} services</p>
-                </div>
-                <div class="flex items-center gap-1.5 opacity-0 group-hover:opacity-100 transition">
-                  <button class="p-1.5 rounded-lg text-white/30 hover:text-amber-400 hover:bg-amber-500/10 transition cursor-pointer">
-                    <lucide-icon [img]="Edit" [size]="13"></lucide-icon>
-                  </button>
-                  <button class="p-1.5 rounded-lg text-white/30 hover:text-red-400 hover:bg-red-500/10 transition cursor-pointer">
-                    <lucide-icon [img]="Trash2" [size]="13"></lucide-icon>
-                  </button>
-                </div>
-              </div>
-            }
-          </div>
+              }
+            </div>
+          }
         }
 
         <!-- ── BOOKINGS ── -->
@@ -412,3 +433,118 @@
     </main>
   </div>
 </div>
+
+<!-- ── Category Modal ─────────────────────────────────────────────────────── -->
+@if (showCategoryModal) {
+  <div class="fixed inset-0 z-50 flex items-center justify-center p-4" style="background:rgba(0,0,0,0.75)" (click)="closeModal()">
+    <div class="w-full max-w-md rounded-2xl border border-white/10 p-6 overflow-y-auto max-h-[90vh]" style="background-color:#121821" (click)="$event.stopPropagation()">
+
+      <!-- Header -->
+      <div class="flex items-center justify-between mb-5">
+        <h3 class="text-white/80 font-semibold text-base">
+          {{ editingCategory ? 'Edit Category' : 'New Category' }}
+        </h3>
+        <button (click)="closeModal()" class="p-1.5 rounded-lg text-white/30 hover:text-white/60 hover:bg-white/5 transition cursor-pointer">
+          <lucide-icon [img]="X" [size]="16"></lucide-icon>
+        </button>
+      </div>
+
+      <div class="space-y-4">
+
+        <!-- Name -->
+        <div>
+          <label class="text-white/50 text-xs mb-1.5 block">Category Name <span class="text-red-400">*</span></label>
+          <input [(ngModel)]="categoryFormData.name" (input)="onNameInput()" placeholder="e.g. Hair & Beauty"
+                 class="w-full bg-white/5 border border-white/10 rounded-xl px-3 py-2.5 text-white/80 text-sm outline-none focus:border-[#3B82F6]/50 transition">
+        </div>
+
+        <!-- Slug -->
+        <div>
+          <label class="text-white/50 text-xs mb-1.5 block">Slug</label>
+          <input [(ngModel)]="categoryFormData.slug" placeholder="hair-beauty"
+                 class="w-full bg-white/5 border border-white/10 rounded-xl px-3 py-2.5 text-white/40 text-sm outline-none focus:border-[#3B82F6]/50 transition font-mono">
+        </div>
+
+        <!-- Description -->
+        <div>
+          <label class="text-white/50 text-xs mb-1.5 block">Description</label>
+          <textarea [(ngModel)]="categoryFormData.description" rows="2" placeholder="Brief description of this category…"
+                    class="w-full bg-white/5 border border-white/10 rounded-xl px-3 py-2.5 text-white/80 text-sm outline-none focus:border-[#3B82F6]/50 transition resize-none"></textarea>
+        </div>
+
+        <!-- Icon -->
+        <div>
+          <label class="text-white/50 text-xs mb-1.5 block">Icon</label>
+          <div class="flex flex-wrap gap-2">
+            @for (opt of iconOptions; track opt.key) {
+              <button type="button" (click)="categoryFormData.icon = opt.key"
+                      class="p-2.5 rounded-xl border transition cursor-pointer"
+                      [ngClass]="categoryFormData.icon === opt.key
+                        ? 'border-[#3B82F6]/60 bg-[#3B82F6]/10'
+                        : 'border-white/8 bg-white/4 hover:bg-white/8 hover:border-white/15'">
+                <lucide-icon [img]="opt.icon" [size]="16"
+                             [style.color]="categoryFormData.icon === opt.key ? '#3B82F6' : '#6B7280'"></lucide-icon>
+              </button>
+            }
+          </div>
+        </div>
+
+        <!-- Color -->
+        <div>
+          <label class="text-white/50 text-xs mb-1.5 block">Colour</label>
+          <div class="flex gap-2.5 flex-wrap">
+            @for (c of colorOptions; track c) {
+              <button type="button" (click)="categoryFormData.color = c"
+                      class="w-7 h-7 rounded-full border-2 transition-all cursor-pointer"
+                      [style.background]="c"
+                      [ngClass]="categoryFormData.color === c ? 'border-white/80 scale-110' : 'border-transparent hover:scale-105'">
+              </button>
+            }
+          </div>
+        </div>
+
+        <!-- Parent Category -->
+        <div>
+          <label class="text-white/50 text-xs mb-1.5 block">
+            Parent Category <span class="text-white/20">(optional — for subcategories)</span>
+          </label>
+          <select [(ngModel)]="categoryFormData.parent_id"
+                  class="w-full bg-[#0B0F14] border border-white/10 rounded-xl px-3 py-2.5 text-white/70 text-sm outline-none focus:border-[#3B82F6]/50 transition cursor-pointer">
+            <option [ngValue]="0">None (top-level)</option>
+            @for (cat of realCategories; track cat.id) {
+              @if (!editingCategory || cat.id !== editingCategory.id) {
+                <option [ngValue]="cat.id">{{ cat.data.name }}</option>
+              }
+            }
+          </select>
+        </div>
+
+        <!-- Preview -->
+        <div class="rounded-xl border border-white/5 p-3 flex items-center gap-3" style="background-color:#0B0F14">
+          <div class="w-10 h-10 rounded-lg flex items-center justify-center flex-shrink-0"
+               [style.background]="hexToRgba(categoryFormData.color, 0.14)">
+            <lucide-icon [img]="iconMap[categoryFormData.icon] || Tag" [size]="18" [style.color]="categoryFormData.color"></lucide-icon>
+          </div>
+          <div>
+            <p class="text-white/70 text-sm font-medium">{{ categoryFormData.name || 'Category Name' }}</p>
+            <p class="text-white/30 text-xs">{{ categoryFormData.description || 'Description' }}</p>
+          </div>
+        </div>
+
+      </div>
+
+      <!-- Actions -->
+      <div class="flex gap-2.5 mt-6">
+        <button (click)="closeModal()"
+                class="flex-1 px-4 py-2.5 rounded-xl border border-white/10 text-white/50 text-sm hover:bg-white/5 transition cursor-pointer">
+          Cancel
+        </button>
+        <button (click)="saveCategory()" [disabled]="!categoryFormData.name || savingCategory"
+                class="flex-1 px-4 py-2.5 rounded-xl bg-[#3B82F6] text-white text-sm font-semibold hover:bg-blue-500 transition disabled:opacity-40 disabled:cursor-not-allowed cursor-pointer">
+          {{ savingCategory ? 'Saving…' : (editingCategory ? 'Update Category' : 'Add Category') }}
+        </button>
+      </div>
+
+    </div>
+  </div>
+}
