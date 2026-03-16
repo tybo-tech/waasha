@@ -8,11 +8,12 @@ import {
   ChevronRight, DollarSign, MapPin, MoreHorizontal, TrendingDown, BarChart2,
 } from 'lucide-angular';
 import { UserService } from '../../../services/user.service';
+import { ProviderServicesComponent } from './services/provider-services.component';
 
 @Component({
   selector: 'app-provider-dashboard',
   standalone: true,
-  imports: [CommonModule, RouterLink, LucideAngularModule],
+  imports: [CommonModule, RouterLink, LucideAngularModule, ProviderServicesComponent],
   templateUrl: './provider-dashboard.component.html',
 })
 export class ProviderDashboardComponent {

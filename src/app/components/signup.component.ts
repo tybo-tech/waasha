@@ -11,6 +11,7 @@ import { UserService } from '../../services/user.service';
 import { AuthUiService } from '../../services/auth-ui.service';
 import { User, UserRole, initUser } from '../../models/User';
 import { CollectionNames } from '../../models/ICollection';
+import { Constants } from '../../Constants';
 import { AuthNavigationService } from '../../services/auth-navigation.service';
 
 type SignupRole = 'client' | 'service_provider';
@@ -267,12 +268,14 @@ export class SignupComponent {
     newUser.password = this.password;
     newUser.role = this.selectedRole as UserRole;
     // Providers start as pending until admin approves them
-    newUser.statusId = this.selectedRole === 'service_provider' ? 3 : 1;
+    newUser.statusId = this.selectedRole === Constants.Roles.Provider
+      ? Constants.UserStatus.Pending
+      : Constants.UserStatus.Active;
 
     this.userService.save(newUser).subscribe({
       next: (user) => {
         if (user && user.id) {
-          if (this.selectedRole === 'service_provider') {
+          if (this.selectedRole === Constants.Roles.Provider) {
             // Provider accounts start pending — do not log in or navigate
             this.successMessage.set(
               'Application submitted! Our team will review your account and notify you once approved.'
