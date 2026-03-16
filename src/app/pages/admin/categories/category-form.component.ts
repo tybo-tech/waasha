@@ -4,10 +4,11 @@ import { FormsModule } from '@angular/forms';
 import {
   LucideAngularModule,
   Tag, Scissors, Wrench, Sparkles, Dumbbell, Zap, Car,
-  Home, Heart, Camera, Music, Briefcase, Truck, Star,
+  Home, Heart, Camera, Music, Briefcase, Truck, Star, Lightbulb,
 } from 'lucide-angular';
 import { ICollectionData } from '../../../../models/ICollection';
 import { CategoryData } from '../../../../models/category.model';
+import { CategorySuggestionsComponent, SuggestionPick } from './category-suggestions.component';
 
 // ── Shared exports (also consumed by the list component) ────────────────────
 
@@ -50,15 +51,34 @@ const EMPTY_FORM: CategoryFormValue = {
 @Component({
   selector: 'app-category-form',
   standalone: true,
-  imports: [CommonModule, FormsModule, LucideAngularModule],
+  host: { class: 'relative block' },
+  imports: [CommonModule, FormsModule, LucideAngularModule, CategorySuggestionsComponent],
   template: `
+    <!-- Suggestions panel (slides in over the form) -->
+    @if (showSuggestions) {
+      <div class="absolute inset-0 z-10 flex flex-col" style="background-color:#121821">
+        <app-category-suggestions
+          (selected)="applySuggestion($event)"
+          (closed)="showSuggestions = false">
+        </app-category-suggestions>
+      </div>
+    }
+
     <div class="p-5 sm:p-6 space-y-5">
 
       <!-- Name -->
       <div>
-        <label class="text-white/50 text-xs mb-1.5 block">
-          Category Name <span class="text-red-400">*</span>
-        </label>
+        <div class="flex items-center justify-between mb-1.5">
+          <label class="text-white/50 text-xs">
+            Category Name <span class="text-red-400">*</span>
+          </label>
+          <button type="button" (click)="showSuggestions = true"
+                  title="Browse category suggestions"
+                  class="flex items-center gap-1 px-2 py-1 rounded-lg text-[#14F1C6]/70 hover:text-[#14F1C6] hover:bg-[#14F1C6]/8 transition-all text-[11px] cursor-pointer">
+            <lucide-icon [img]="Lightbulb" [size]="12"></lucide-icon>
+            <span>Suggestions</span>
+          </button>
+        </div>
         <input [(ngModel)]="form.name" (input)="onNameInput()" placeholder="e.g. Hair & Beauty"
                class="w-full bg-white/5 border border-white/10 rounded-xl px-3 py-2.5 text-white/80 text-sm outline-none focus:border-[#3B82F6]/60 transition-colors">
       </div>
@@ -162,6 +182,9 @@ export class CategoryFormComponent implements OnChanges {
   form: CategoryFormValue = { ...EMPTY_FORM };
 
   readonly Tag = Tag;
+  readonly Lightbulb = Lightbulb;
+  showSuggestions = false;
+
   readonly iconOptions = CATEGORY_ICON_OPTIONS;
   readonly iconMap = CATEGORY_ICON_MAP;
   readonly colorOptions = [
@@ -183,6 +206,15 @@ export class CategoryFormComponent implements OnChanges {
           }
         : { ...EMPTY_FORM };
     }
+  }
+
+  applySuggestion(s: SuggestionPick) {
+    if (s.name)        this.form.name        = s.name;
+    if (s.slug)        this.form.slug        = s.slug;
+    if (s.icon)        this.form.icon        = s.icon;
+    if (s.color)       this.form.color       = s.color;
+    if (s.description) this.form.description = s.description;
+    this.showSuggestions = false;
   }
 
   onNameInput() {
