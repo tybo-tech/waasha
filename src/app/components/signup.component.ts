@@ -2,147 +2,206 @@ import { Component, inject, signal } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { Router } from '@angular/router';
-import { LucideAngularModule, Mail, Lock, User as UserIcon, Phone } from 'lucide-angular';
+import {
+  LucideAngularModule,
+  Mail, Lock, User as UserIcon, Phone,
+  Eye, EyeOff, ShoppingBag, Briefcase, CheckCircle,
+} from 'lucide-angular';
 import { UserService } from '../../services/user.service';
 import { AuthUiService } from '../../services/auth-ui.service';
-import { User, initUser } from '../../models/User';
+import { User, UserRole, initUser } from '../../models/User';
 import { CollectionNames } from '../../models/ICollection';
 import { AuthNavigationService } from '../../services/auth-navigation.service';
+
+type SignupRole = 'client' | 'service_provider';
 
 @Component({
   selector: 'app-signup',
   standalone: true,
   imports: [CommonModule, FormsModule, LucideAngularModule],
   template: `
-    <div class="space-y-4">
+    <div class="space-y-5">
 
-      <!-- Error Message -->
+      <!-- Error -->
       @if (errorMessage()) {
-        <div class="bg-red-50 border border-red-200 text-red-700 px-4 py-3 rounded-lg text-sm">
+        <div class="bg-[#200D0D] border border-red-500/30 text-red-400 px-4 py-3 rounded-xl text-sm">
           {{ errorMessage() }}
         </div>
       }
 
-      <!-- Success Message -->
+      <!-- Success -->
       @if (successMessage()) {
-        <div class="bg-green-50 border border-green-200 text-green-700 px-4 py-3 rounded-lg text-sm">
+        <div class="bg-[#0D2318] border border-emerald-500/30 text-emerald-400 px-4 py-3 rounded-xl text-sm">
           {{ successMessage() }}
         </div>
       }
 
-      <!-- Full Name -->
+      <!-- ── Role Picker ── -->
       <div>
-        <label class="block text-sm font-medium text-gray-700 mb-1">
-          Full Name
-        </label>
+        <p class="text-sm font-medium text-[#9CA3AF] mb-3">I want to join as…</p>
+        <div class="grid grid-cols-2 gap-3">
+
+          <!-- Client card -->
+          <button type="button"
+            (click)="selectedRole = 'client'"
+            [class]="selectedRole === 'client'
+              ? 'border-[#3B82F6] bg-[#3B82F6]/10'
+              : 'border-white/10 bg-[#0B0F14] hover:border-white/20'"
+            class="relative flex flex-col items-center gap-2.5 rounded-2xl border p-4 transition text-left group"
+          >
+            <div [class]="selectedRole === 'client' ? 'bg-[#3B82F6]/20' : 'bg-white/5 group-hover:bg-white/8'"
+                 class="w-11 h-11 rounded-xl flex items-center justify-center transition">
+              <lucide-icon [img]="ShoppingBag" [size]="20"
+                [class]="selectedRole === 'client' ? 'text-[#3B82F6]' : 'text-[#6B7280]'">
+              </lucide-icon>
+            </div>
+            <div class="w-full">
+              <p [class]="selectedRole === 'client' ? 'text-[#F3F4F6]' : 'text-[#9CA3AF]'"
+                 class="font-semibold text-sm transition">Client</p>
+              <p class="text-[#6B7280] text-xs mt-0.5 leading-snug">I'm looking for services</p>
+            </div>
+            @if (selectedRole === 'client') {
+              <lucide-icon [img]="CheckCircle" [size]="14"
+                class="absolute top-3 right-3 text-[#3B82F6]">
+              </lucide-icon>
+            }
+          </button>
+
+          <!-- Service Provider card -->
+          <button type="button"
+            (click)="selectedRole = 'service_provider'"
+            [class]="selectedRole === 'service_provider'
+              ? 'border-[#14F1C6] bg-[#14F1C6]/10'
+              : 'border-white/10 bg-[#0B0F14] hover:border-white/20'"
+            class="relative flex flex-col items-center gap-2.5 rounded-2xl border p-4 transition text-left group"
+          >
+            <div [class]="selectedRole === 'service_provider' ? 'bg-[#14F1C6]/15' : 'bg-white/5 group-hover:bg-white/8'"
+                 class="w-11 h-11 rounded-xl flex items-center justify-center transition">
+              <lucide-icon [img]="Briefcase" [size]="20"
+                [class]="selectedRole === 'service_provider' ? 'text-[#14F1C6]' : 'text-[#6B7280]'">
+              </lucide-icon>
+            </div>
+            <div class="w-full">
+              <p [class]="selectedRole === 'service_provider' ? 'text-[#F3F4F6]' : 'text-[#9CA3AF]'"
+                 class="font-semibold text-sm transition">Provider</p>
+              <p class="text-[#6B7280] text-xs mt-0.5 leading-snug">I offer services</p>
+            </div>
+            @if (selectedRole === 'service_provider') {
+              <lucide-icon [img]="CheckCircle" [size]="14"
+                class="absolute top-3 right-3 text-[#14F1C6]">
+              </lucide-icon>
+            }
+          </button>
+
+        </div>
+      </div>
+
+      <!-- ── Full Name ── -->
+      <div>
+        <label class="block text-sm font-medium text-[#9CA3AF] mb-1.5">Full Name</label>
         <div class="relative">
-          <div class="absolute left-3 top-1/2 -translate-y-1/2 text-gray-400">
-            <lucide-icon [img]="UserIcon" [size]="18"></lucide-icon>
-          </div>
+          <lucide-icon [img]="UserIcon" [size]="16"
+            class="absolute left-3.5 top-1/2 -translate-y-1/2 text-[#6B7280] pointer-events-none">
+          </lucide-icon>
           <input
             type="text"
             [(ngModel)]="fullName"
             placeholder="John Doe"
-            class="w-full pl-10 pr-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent" />
+            class="w-full bg-[#0B0F14] border border-white/10 rounded-xl pl-10 pr-4 py-3 text-[#F3F4F6] text-sm
+                   placeholder-[#6B7280] focus:outline-none focus:border-[#3B82F6] transition"
+          />
         </div>
       </div>
 
-      <!-- Email -->
+      <!-- ── Email ── -->
       <div>
-        <label class="block text-sm font-medium text-gray-700 mb-1">
-          Email Address
-        </label>
+        <label class="block text-sm font-medium text-[#9CA3AF] mb-1.5">Email Address</label>
         <div class="relative">
-          <div class="absolute left-3 top-1/2 -translate-y-1/2 text-gray-400">
-            <lucide-icon [img]="Mail" [size]="18"></lucide-icon>
-          </div>
+          <lucide-icon [img]="Mail" [size]="16"
+            class="absolute left-3.5 top-1/2 -translate-y-1/2 text-[#6B7280] pointer-events-none">
+          </lucide-icon>
           <input
             type="email"
             [(ngModel)]="email"
             placeholder="you@example.com"
-            class="w-full pl-10 pr-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent" />
+            class="w-full bg-[#0B0F14] border border-white/10 rounded-xl pl-10 pr-4 py-3 text-[#F3F4F6] text-sm
+                   placeholder-[#6B7280] focus:outline-none focus:border-[#3B82F6] transition"
+          />
         </div>
       </div>
 
-      <!-- Phone -->
+      <!-- ── Phone ── -->
       <div>
-        <label class="block text-sm font-medium text-gray-700 mb-1">
-          Phone Number
-        </label>
+        <label class="block text-sm font-medium text-[#9CA3AF] mb-1.5">Phone Number</label>
         <div class="relative">
-          <div class="absolute left-3 top-1/2 -translate-y-1/2 text-gray-400">
-            <lucide-icon [img]="Phone" [size]="18"></lucide-icon>
-          </div>
+          <lucide-icon [img]="Phone" [size]="16"
+            class="absolute left-3.5 top-1/2 -translate-y-1/2 text-[#6B7280] pointer-events-none">
+          </lucide-icon>
           <input
             type="tel"
             [(ngModel)]="phone"
             placeholder="+27 83 234 7160"
-            class="w-full pl-10 pr-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent" />
+            class="w-full bg-[#0B0F14] border border-white/10 rounded-xl pl-10 pr-4 py-3 text-[#F3F4F6] text-sm
+                   placeholder-[#6B7280] focus:outline-none focus:border-[#3B82F6] transition"
+          />
         </div>
       </div>
 
-      <!-- Password -->
+      <!-- ── Password ── -->
       <div>
-        <label class="block text-sm font-medium text-gray-700 mb-1">
-          Password
-        </label>
+        <label class="block text-sm font-medium text-[#9CA3AF] mb-1.5">Password</label>
         <div class="relative">
-          <div class="absolute left-3 top-1/2 -translate-y-1/2 text-gray-400">
-            <lucide-icon [img]="Lock" [size]="18"></lucide-icon>
-          </div>
+          <lucide-icon [img]="Lock" [size]="16"
+            class="absolute left-3.5 top-1/2 -translate-y-1/2 text-[#6B7280] pointer-events-none">
+          </lucide-icon>
           <input
-            type="password"
+            [type]="showPassword ? 'text' : 'password'"
             [(ngModel)]="password"
             placeholder="••••••••"
-            class="w-full pl-10 pr-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent" />
+            class="w-full bg-[#0B0F14] border border-white/10 rounded-xl pl-10 pr-11 py-3 text-[#F3F4F6] text-sm
+                   placeholder-[#6B7280] focus:outline-none focus:border-[#3B82F6] transition"
+          />
+          <button type="button" (click)="showPassword = !showPassword"
+            class="absolute right-3.5 top-1/2 -translate-y-1/2 text-[#6B7280] hover:text-[#9CA3AF] transition">
+            <lucide-icon [img]="showPassword ? EyeOff : Eye" [size]="15"></lucide-icon>
+          </button>
         </div>
       </div>
 
-      <!-- Terms -->
-      <div class="flex items-start gap-2">
+      <!-- ── Terms ── -->
+      <div class="flex items-start gap-2.5">
         <input
           type="checkbox"
           [(ngModel)]="agreedToTerms"
           id="terms"
-          class="mt-1" />
-        <label for="terms" class="text-sm text-gray-600">
-          I agree to the <a href="#" class="text-blue-600 hover:text-blue-700">Terms of Service</a> and <a href="#" class="text-blue-600 hover:text-blue-700">Privacy Policy</a>
+          class="mt-0.5 accent-[#3B82F6]"
+        />
+        <label for="terms" class="text-sm text-[#6B7280] leading-relaxed">
+          I agree to the
+          <a href="#" class="text-[#3B82F6] hover:text-[#60A5FA] transition">Terms of Service</a>
+          and
+          <a href="#" class="text-[#3B82F6] hover:text-[#60A5FA] transition">Privacy Policy</a>
         </label>
       </div>
 
-      <!-- Signup Button -->
+      <!-- ── Submit ── -->
       <button
         (click)="onSignup()"
         [disabled]="!agreedToTerms || !fullName || !email || !password || !phone || isLoading()"
-        class="w-full bg-[var(--primary-color)] hover:bg-blue-700 text-white font-bold py-3 rounded-lg transition disabled:bg-gray-300 disabled:cursor-not-allowed">
+        [class]="selectedRole === 'service_provider'
+          ? 'bg-gradient-to-r from-[#3B82F6] to-[#14F1C6] hover:opacity-90'
+          : 'bg-[#3B82F6] hover:bg-[#2563EB]'"
+        class="w-full disabled:opacity-40 disabled:cursor-not-allowed
+               text-white font-semibold py-3 rounded-xl transition text-sm"
+      >
         @if (isLoading()) {
-          <span>Creating Account...</span>
+          Creating Account…
+        } @else if (selectedRole === 'service_provider') {
+          Join as a Service Provider
         } @else {
-          <span>Create Account</span>
+          Create Account
         }
       </button>
-
-      <!-- Divider -->
-      <!-- <div class="relative py-4">
-        <div class="absolute inset-0 flex items-center">
-          <div class="w-full border-t border-gray-300"></div>
-        </div>
-        <div class="relative flex justify-center text-sm">
-          <span class="px-2 bg-white text-gray-500">Or sign up with</span>
-        </div>
-      </div> -->
-
-      <!-- Social Signup -->
-      <!-- <div class="grid grid-cols-2 gap-3">
-        <button class="flex items-center justify-center gap-2 py-2 px-4 border border-gray-300 rounded-lg hover:bg-gray-50 transition">
-          <img src="https://www.google.com/favicon.ico" alt="Google" class="w-5 h-5" />
-          <span class="text-sm font-medium">Google</span>
-        </button>
-        <button class="flex items-center justify-center gap-2 py-2 px-4 border border-gray-300 rounded-lg hover:bg-gray-50 transition">
-          <img src="https://www.facebook.com/favicon.ico" alt="Facebook" class="w-5 h-5" />
-          <span class="text-sm font-medium">Facebook</span>
-        </button>
-      </div> -->
 
     </div>
   `
@@ -152,6 +211,11 @@ export class SignupComponent {
   readonly Lock = Lock;
   readonly UserIcon = UserIcon;
   readonly Phone = Phone;
+  readonly Eye = Eye;
+  readonly EyeOff = EyeOff;
+  readonly ShoppingBag = ShoppingBag;
+  readonly Briefcase = Briefcase;
+  readonly CheckCircle = CheckCircle;
 
   userService = inject(UserService);
   authUi = inject(AuthUiService);
@@ -163,6 +227,8 @@ export class SignupComponent {
   phone = '';
   password = '';
   agreedToTerms = false;
+  showPassword = false;
+  selectedRole: SignupRole = 'client';
 
   isLoading = signal(false);
   errorMessage = signal('');
@@ -179,14 +245,12 @@ export class SignupComponent {
       return;
     }
 
-    // Validate email format
     const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
     if (!emailRegex.test(this.email)) {
       this.errorMessage.set('Please enter a valid email address');
       return;
     }
 
-    // Validate password strength (minimum 6 characters)
     if (this.password.length < 6) {
       this.errorMessage.set('Password must be at least 6 characters long');
       return;
@@ -196,26 +260,20 @@ export class SignupComponent {
     this.errorMessage.set('');
     this.successMessage.set('');
 
-    // Use initUser() to get properly initialized user object
     const newUser: User = initUser();
-
-    // Override with user input
     newUser.name = this.fullName;
     newUser.email = this.email;
     newUser.phone = this.phone;
     newUser.password = this.password;
-    newUser.role = 'client'; // Default role for new signups
-    newUser.statusId = 1; // Active status
+    newUser.role = this.selectedRole as UserRole;
+    newUser.statusId = 1;
 
     this.userService.save(newUser).subscribe({
       next: (user) => {
         if (user && user.id) {
           this.successMessage.set('Account created successfully!');
-
-          // Automatically log the user in after signup
           this.userService.updateUserState(user);
 
-          // Close the overlay and navigate
           setTimeout(() => {
             this.authUi.close();
             const returnUrl = this.authUi.returnUrl();
@@ -233,18 +291,14 @@ export class SignupComponent {
         }
       },
       error: (error) => {
-        console.error('Signup error:', error);
-
         let errorMsg = 'Registration failed. Please try again.';
 
-        // Handle specific error messages from backend
         if (error?.error?.message) {
           errorMsg = error.error.message;
         } else if (error?.message) {
           errorMsg = error.message;
         }
 
-        // Common error cases
         if (errorMsg.toLowerCase().includes('email') && errorMsg.toLowerCase().includes('exists')) {
           errorMsg = 'This email is already registered. Please login instead.';
         }
@@ -255,3 +309,4 @@ export class SignupComponent {
     });
   }
 }
+

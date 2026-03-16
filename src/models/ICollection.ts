@@ -33,17 +33,13 @@ export interface ICollectionData<T = any, J = any> {
 export type CollectionIds =
   | 'products'
   | 'categories'
-  | 'orders'
-  | 'orders_items'
-  | 'addresses'
+  | 'example'
   | 'contact_details';
 
 export enum CollectionNames {
-  WebsiteId = 'hot-gas',
-  Products = 'products',
+  WebsiteId = 'waasha',
+  Example = 'example',
+  ExampleSubCollection = 'example_subcollection',
   Categories = 'categories',
-  Orders = 'orders',
-  OrderItems = 'orders_items',
-  Addresses = 'addresses',
   ContactDetails = 'contact_details',
 }

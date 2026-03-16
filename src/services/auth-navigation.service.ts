@@ -21,6 +21,9 @@ export class AuthNavigationService {
       case 'admin':
         this.router.navigate(['/admin']);
         break;
+      case 'service_provider':
+        this.router.navigate(['/provider']);
+        break;
       case 'client':
         this.router.navigate(['/customer']);
         break;

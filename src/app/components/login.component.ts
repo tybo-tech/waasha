@@ -2,7 +2,7 @@ import { Component, inject, signal } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { Router } from '@angular/router';
-import { LucideAngularModule, Mail, Lock } from 'lucide-angular';
+import { LucideAngularModule, Mail, Lock, Eye, EyeOff } from 'lucide-angular';
 import { UserService } from '../../services/user.service';
 import { AuthUiService } from '../../services/auth-ui.service';
 import { AuthNavigationService } from '../../services/auth-navigation.service';
@@ -12,96 +12,74 @@ import { AuthNavigationService } from '../../services/auth-navigation.service';
   standalone: true,
   imports: [CommonModule, FormsModule, LucideAngularModule],
   template: `
-    <div class="space-y-4">
+    <div class="space-y-5">
 
-      <!-- Error Message -->
+      <!-- Error -->
       @if (errorMessage()) {
-        <div class="bg-red-50 border border-red-200 text-red-700 px-4 py-3 rounded-lg text-sm">
+        <div class="bg-[#200D0D] border border-red-500/30 text-red-400 px-4 py-3 rounded-xl text-sm">
           {{ errorMessage() }}
         </div>
       }
 
-      <!-- Success Message -->
+      <!-- Success -->
       @if (successMessage()) {
-        <div class="bg-green-50 border border-green-200 text-green-700 px-4 py-3 rounded-lg text-sm">
+        <div class="bg-[#0D2318] border border-emerald-500/30 text-emerald-400 px-4 py-3 rounded-xl text-sm">
           {{ successMessage() }}
         </div>
       }
 
       <!-- Email -->
       <div>
-        <label class="block text-sm font-medium text-gray-700 mb-1">
-          Email Address
-        </label>
+        <label class="block text-sm font-medium text-[#9CA3AF] mb-1.5">Email Address</label>
         <div class="relative">
-          <div class="absolute left-3 top-1/2 -translate-y-1/2 text-gray-400">
-            <lucide-icon [img]="Mail" [size]="18"></lucide-icon>
-          </div>
+          <lucide-icon [img]="Mail" [size]="16"
+            class="absolute left-3.5 top-1/2 -translate-y-1/2 text-[#6B7280] pointer-events-none">
+          </lucide-icon>
           <input
             type="email"
             [(ngModel)]="email"
             placeholder="you@example.com"
-            class="w-full pl-10 pr-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent" />
+            class="w-full bg-[#0B0F14] border border-white/10 rounded-xl pl-10 pr-4 py-3 text-[#F3F4F6] text-sm
+                   placeholder-[#6B7280] focus:outline-none focus:border-[#3B82F6] transition"
+          />
         </div>
       </div>
 
       <!-- Password -->
       <div>
-        <label class="block text-sm font-medium text-gray-700 mb-1">
-          Password
-        </label>
+        <label class="block text-sm font-medium text-[#9CA3AF] mb-1.5">Password</label>
         <div class="relative">
-          <div class="absolute left-3 top-1/2 -translate-y-1/2 text-gray-400">
-            <lucide-icon [img]="Lock" [size]="18"></lucide-icon>
-          </div>
+          <lucide-icon [img]="Lock" [size]="16"
+            class="absolute left-3.5 top-1/2 -translate-y-1/2 text-[#6B7280] pointer-events-none">
+          </lucide-icon>
           <input
-            type="password"
+            [type]="showPassword ? 'text' : 'password'"
             [(ngModel)]="password"
             placeholder="••••••••"
-            class="w-full pl-10 pr-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent" />
+            class="w-full bg-[#0B0F14] border border-white/10 rounded-xl pl-10 pr-11 py-3 text-[#F3F4F6] text-sm
+                   placeholder-[#6B7280] focus:outline-none focus:border-[#3B82F6] transition"
+          />
+          <button type="button" (click)="showPassword = !showPassword"
+            class="absolute right-3.5 top-1/2 -translate-y-1/2 text-[#6B7280] hover:text-[#9CA3AF] transition">
+            <lucide-icon [img]="showPassword ? EyeOff : Eye" [size]="15"></lucide-icon>
+          </button>
         </div>
       </div>
 
-      <!-- Forgot Password -->
-      <div class="text-right">
-        <a href="#" class="text-sm text-blue-600 hover:text-blue-700">
-          Forgot password?
-        </a>
+      <!-- Forgot -->
+      <div class="text-right -mt-2">
+        <a href="#" class="text-sm text-[#3B82F6] hover:text-[#60A5FA] transition">Forgot password?</a>
       </div>
 
-      <!-- Login Button -->
+      <!-- Submit -->
       <button
         (click)="onLogin()"
         [disabled]="isLoading() || !email || !password"
-        class="w-full bg-[var(--primary-color)] hover:bg-blue-700 text-white font-bold py-3 rounded-lg transition disabled:bg-gray-400 disabled:cursor-not-allowed">
-        @if (isLoading()) {
-          <span>Signing in...</span>
-        } @else {
-          <span>Sign In</span>
-        }
+        class="w-full bg-[#3B82F6] hover:bg-[#2563EB] disabled:opacity-40 disabled:cursor-not-allowed
+               text-white font-semibold py-3 rounded-xl transition text-sm"
+      >
+        @if (isLoading()) { Signing in… } @else { Sign In }
       </button>
-
-      <!-- Divider -->
-      <!-- <div class="relative py-4">
-        <div class="absolute inset-0 flex items-center">
-          <div class="w-full border-t border-gray-300"></div>
-        </div>
-        <div class="relative flex justify-center text-sm">
-          <span class="px-2 bg-white text-gray-500">Or continue with</span>
-        </div>
-      </div> -->
-
-      <!-- Social Login -->
-      <!-- <div class="grid grid-cols-2 gap-3">
-        <button class="flex items-center justify-center gap-2 py-2 px-4 border border-gray-300 rounded-lg hover:bg-gray-50 transition">
-          <img src="https://www.google.com/favicon.ico" alt="Google" class="w-5 h-5" />
-          <span class="text-sm font-medium">Google</span>
-        </button>
-        <button class="flex items-center justify-center gap-2 py-2 px-4 border border-gray-300 rounded-lg hover:bg-gray-50 transition">
-          <img src="https://www.facebook.com/favicon.ico" alt="Facebook" class="w-5 h-5" />
-          <span class="text-sm font-medium">Facebook</span>
-        </button>
-      </div> -->
 
     </div>
   `
@@ -109,6 +87,8 @@ import { AuthNavigationService } from '../../services/auth-navigation.service';
 export class LoginComponent {
   readonly Mail = Mail;
   readonly Lock = Lock;
+  readonly Eye = Eye;
+  readonly EyeOff = EyeOff;
 
   userService = inject(UserService);
   authUi = inject(AuthUiService);
@@ -117,6 +97,7 @@ export class LoginComponent {
 
   email = '';
   password = '';
+  showPassword = false;
   isLoading = signal(false);
   errorMessage = signal('');
   successMessage = signal('');
@@ -135,12 +116,9 @@ export class LoginComponent {
       .subscribe({
         next: (user) => {
           if (user && user.id) {
-            // Update user state and store in localStorage
             this.userService.updateUserState(user);
-
             this.successMessage.set('Login successful!');
 
-            // Close the overlay and navigate
             setTimeout(() => {
               this.authUi.close();
               const returnUrl = this.authUi.returnUrl();
@@ -158,7 +136,6 @@ export class LoginComponent {
           }
         },
         error: (error) => {
-          console.error('Login error:', error);
           this.errorMessage.set(
             error?.error?.message || 'Login failed. Please check your credentials.'
           );
@@ -167,3 +144,4 @@ export class LoginComponent {
       });
   }
 }
+
