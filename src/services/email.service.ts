@@ -27,12 +27,12 @@ export interface EmailResponse {
 })
 export class EmailService {
   private readonly EMAIL_API_URL = 'https://waasha.tybo.co.za/api/mail/send.php';
-  private readonly COMPANY_NAME  = 'HotGas';
-  private readonly COMPANY_EMAIL = 'hello@hotgas.co.za';
+  private readonly COMPANY_NAME  = 'waasha';
+  private readonly COMPANY_EMAIL = 'mxolisi@tybo.co.za';
 
   private settingsService = inject(CompanySettingsService);
   private get adminEmail(): string {
-    return this.settingsService.settings().adminEmail || 'admin@hotgas.co.za';
+    return this.settingsService.settings().adminEmail || 'mxolisi@tybo.co.za';
   }
 
   constructor(private http: HttpClient) { }
@@ -70,7 +70,7 @@ export class EmailService {
       sender_email:    this.COMPANY_EMAIL,
       recipient_name:  order.data.delivery.name,
       recipient_email: order.data.delivery.email,
-      subject:         `Order Confirmed - #${order.id} | HotGas`,
+      subject:         `Order Confirmed - #${order.id} | waasha`,
       message:         this.buildCustomerOrderEmail(order),
       reply_to:        this.COMPANY_EMAIL,
       reply_to_name:   this.COMPANY_NAME,
@@ -82,9 +82,9 @@ export class EmailService {
    */
   sendNewOrderNotificationToAdmin(order: ICollectionData<OrderPayload>): Observable<EmailResponse> {
     return this.sendEmail({
-      sender_name:     'HotGas System',
+      sender_name:     'waasha System',
       sender_email:    this.COMPANY_EMAIL,
-      recipient_name:  'HotGas Admin',
+      recipient_name:  'waasha Admin',
       recipient_email: this.adminEmail,
       subject:         `New Order #${order.id} - ${order.data.delivery.name} (R${order.data.total.toFixed(2)})`,
       message:         this.buildAdminOrderEmail(order),
@@ -102,7 +102,7 @@ export class EmailService {
       sender_email:    this.COMPANY_EMAIL,
       recipient_name:  order.data.delivery.name,
       recipient_email: order.data.delivery.email,
-      subject:         `Your Order #${order.id} is now ${this.statusLabel(newStatus)} | HotGas`,
+      subject:         `Your Order #${order.id} is now ${this.statusLabel(newStatus)} | waasha`,
       message:         this.buildStatusUpdateEmail(order, newStatus),
       reply_to:        this.COMPANY_EMAIL,
       reply_to_name:   this.COMPANY_NAME,
@@ -156,7 +156,7 @@ export class EmailService {
         <!-- Header -->
         <tr>
           <td style="background:#0f2744;padding:28px 36px;text-align:center;">
-            <p style="color:#f5a623;margin:0;font-size:26px;font-weight:800;letter-spacing:3px;text-transform:uppercase;">HOTGAS</p>
+            <p style="color:#f5a623;margin:0;font-size:26px;font-weight:800;letter-spacing:3px;text-transform:uppercase;">waasha</p>
             <p style="color:rgba(255,255,255,.6);margin:6px 0 0;font-size:11px;letter-spacing:2px;text-transform:uppercase;">Gas Delivery &amp; Exchange</p>
           </td>
         </tr>
@@ -167,7 +167,7 @@ export class EmailService {
         <!-- Footer -->
         <tr>
           <td style="background:#f8fafc;border-top:1px solid #e2e8f0;padding:18px 36px;text-align:center;">
-            <p style="color:#94a3b8;font-size:12px;margin:0 0 3px;font-weight:600;">HotGas &mdash; HotGas.co.za</p>
+            <p style="color:#94a3b8;font-size:12px;margin:0 0 3px;font-weight:600;">waasha &mdash; waasha.co.za</p>
             <p style="color:#cbd5e1;font-size:11px;margin:0;">This is an automated message. Please do not reply to this email.</p>
           </td>
         </tr>
@@ -297,7 +297,7 @@ export class EmailService {
   private footerCta(): string {
     return `<p style="color:#64748b;font-size:13px;line-height:1.8;margin:20px 0 0;text-align:center;">
       Questions? Call us on <strong style="color:#0f2744;">+27 83 234 7160</strong> &nbsp;|&nbsp;
-      <a href="https://hotgas.co.za/contact" style="color:#f5a623;font-weight:600;text-decoration:none;">hotgas.co.za/contact</a>
+      <a href="https://waasha.co.za/contact" style="color:#f5a623;font-weight:600;text-decoration:none;">waasha.co.za/contact</a>
     </p>`;
   }
 

@@ -9,9 +9,9 @@ use PHPMailer\PHPMailer\Exception;
 $mail = new PHPMailer(true);
 
 // Config data
-$username = 'no-reply@hotgas.co.za';
+$username = 'no-reply@waasha.co.za';
 $password = 'EL(jM##Tep7)p;13';
-$host = 'mail.hotgas.co.za';
+$host = 'mail.waasha.co.za';
 $port = 465;
 
 try {

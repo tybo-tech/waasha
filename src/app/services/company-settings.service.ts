@@ -43,13 +43,13 @@ export interface CompanySettings {
 }
 
 export const DEFAULT_SETTINGS: CompanySettings = {
-  companyName: 'HotGas',
+  companyName: 'waasha',
   tagline: 'Powering Homes & Industry',
   address: 'Unit 62, 26 Derrick Dr, Somerset West Business Park, Cape Town, 7130',
   primaryPhone: '+27 83 234 7160',
   primaryPhoneLabel: 'Call or WhatsApp us anytime for assistance',
   secondaryPhone: '+27 21 123 4567',
-  email: 'info@hotgas.co.za',
+  email: 'mxolisi@tybo.co.za',
   helpNote: 'Need help? Give us a call or visit our location for prompt assistance.',
   whatsappNumber: '27832347160',
   mapEmbedUrl: 'https://www.google.com/maps/embed?pb=!1m18!1m12!1m3!1d3310.0!2d18.852!3d-34.075!2m3!1f0!2f0!3f0!3m2!1i1024!2i768!4f13.1!3m3!1m2!1s0x1dcdb23c59e0fce5%3A0x25e97c0bca543b49!2sSomerset%20West%20Business%20Park!5e0!3m2!1sen!2sza!4v1709500000000',
@@ -68,7 +68,7 @@ export const DEFAULT_SETTINGS: CompanySettings = {
   enableCardOnDelivery: false,
   cardOnDeliveryMaxAmount: 0,
   // Notifications
-  adminEmail: 'admin@hotgas.co.za',
+  adminEmail: 'mxolisi@tybo.co.za',
   // Delivery zone — Somerset West Business Park
   deliveryAddress: 'Unit 62 Derrick Drive, Somerset West, Western Cape, South Africa',
   deliveryLat: -34.0793,
