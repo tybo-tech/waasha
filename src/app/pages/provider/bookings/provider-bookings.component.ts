@@ -1,0 +1,354 @@
+import { Component, inject, signal, OnInit } from '@angular/core';
+import { CommonModule } from '@angular/common';
+import { FormsModule } from '@angular/forms';
+import {
+  LucideAngularModule,
+  Calendar, Clock, DollarSign, User, ChevronDown,
+  CheckCircle, XCircle, PlayCircle, Check, X, MessageSquare,
+  AlertCircle,
+} from 'lucide-angular';
+import { CollectionDataService } from '../../../../services/collection.data.service';
+import { CollectionNames, ICollectionData, ICollectionFindParams } from '../../../../models/ICollection';
+import { BookingData, BookingStatus } from '../../../../models/booking.model';
+import { UserService } from '../../../../services/user.service';
+import { DrawerComponent } from '../../../../shared/components/drawer/drawer.component';
+
+@Component({
+  selector: 'app-provider-bookings',
+  standalone: true,
+  imports: [CommonModule, FormsModule, LucideAngularModule, DrawerComponent],
+  template: `
+<!-- Booking Detail Drawer -->
+<app-drawer [open]="drawerOpen" title="Booking Details" (closed)="closeDrawer()">
+  @if (selected) {
+    <div class="p-5 sm:p-6 space-y-5">
+
+      <!-- Status banner -->
+      <div class="flex items-center gap-2 px-4 py-3 rounded-xl border"
+           [ngClass]="statusConfig[selected.data.status]?.banner">
+        <span class="w-2 h-2 rounded-full flex-shrink-0" [ngClass]="statusConfig[selected.data.status]?.dot"></span>
+        <span class="text-sm font-semibold">{{ statusConfig[selected.data.status]?.label }}</span>
+      </div>
+
+      <!-- Info grid -->
+      <div class="rounded-2xl border border-white/5 divide-y divide-white/5" style="background-color:#0B0F14">
+        <div class="flex items-center justify-between px-4 py-3">
+          <span class="text-white/40 text-xs">Service</span>
+          <span class="text-white/80 text-sm font-medium">{{ selected.data.service_title ?? '—' }}</span>
+        </div>
+        <div class="flex items-center justify-between px-4 py-3">
+          <span class="text-white/40 text-xs">Customer</span>
+          <span class="text-white/80 text-sm font-medium">{{ selected.data.customer_name ?? '#' + selected.data.customer_id }}</span>
+        </div>
+        <div class="flex items-center justify-between px-4 py-3">
+          <span class="text-white/40 text-xs">Date & Time</span>
+          <span class="text-white/80 text-sm font-medium">{{ selected.data.booking_date }} at {{ selected.data.booking_time }}</span>
+        </div>
+        <div class="flex items-center justify-between px-4 py-3">
+          <span class="text-white/40 text-xs">Duration</span>
+          <span class="text-white/80 text-sm font-medium">{{ selected.data.duration_minutes }} min</span>
+        </div>
+        <div class="flex items-center justify-between px-4 py-3">
+          <span class="text-white/40 text-xs">Total Price</span>
+          <span class="text-[#14F1C6] font-bold text-base">R {{ selected.data.total_price | number:'1.0-0' }}</span>
+        </div>
+      </div>
+
+      <!-- Customer notes -->
+      @if (selected.data.customer_notes) {
+        <div class="rounded-xl bg-white/3 border border-white/5 px-4 py-3">
+          <p class="text-white/30 text-xs mb-1.5 uppercase tracking-wider font-medium">Customer Notes</p>
+          <p class="text-white/60 text-sm leading-relaxed">{{ selected.data.customer_notes }}</p>
+        </div>
+      }
+
+      <!-- Provider notes -->
+      <div class="space-y-2">
+        <label class="text-white/50 text-xs font-medium uppercase tracking-wider">Your Notes (optional)</label>
+        <textarea [(ngModel)]="providerNote" rows="3"
+                  placeholder="Note anything you want to record about this booking…"
+                  class="w-full px-4 py-2.5 rounded-xl border border-white/8 text-white/80 text-sm focus:outline-none focus:border-[#14F1C6]/40 transition placeholder-white/20 resize-none"
+                  style="background-color:#0B0F14"></textarea>
+      </div>
+
+      <!-- Action buttons -->
+      <div class="space-y-2.5">
+        @if (nextActions(selected.data.status).length) {
+          <p class="text-white/30 text-xs uppercase tracking-wider font-medium">Actions</p>
+        }
+        @for (action of nextActions(selected.data.status); track action.status) {
+          <button (click)="changeStatus(selected!, action.status)"
+                  [disabled]="updating()"
+                  class="w-full flex items-center justify-center gap-2 py-2.5 rounded-xl border text-sm font-semibold transition cursor-pointer disabled:opacity-50"
+                  [ngClass]="action.cls">
+            <lucide-icon [img]="action.icon" [size]="16"></lucide-icon>
+            {{ action.label }}
+          </button>
+        }
+        @if (selected.data.status === 'pending' || selected.data.status === 'accepted') {
+          <button (click)="changeStatus(selected!, 'cancelled')"
+                  [disabled]="updating()"
+                  class="w-full flex items-center justify-center gap-2 py-2.5 rounded-xl border border-red-500/20 bg-red-500/8 text-red-400 text-sm font-semibold transition cursor-pointer disabled:opacity-50 hover:bg-red-500/15">
+            <lucide-icon [img]="XCircle" [size]="16"></lucide-icon>
+            Cancel Booking
+          </button>
+        }
+      </div>
+
+      @if (actionError()) {
+        <p class="text-red-400 text-sm">{{ actionError() }}</p>
+      }
+    </div>
+  }
+</app-drawer>
+
+<div class="space-y-4">
+
+  <!-- Header + filter -->
+  <div class="flex flex-col sm:flex-row sm:items-center gap-3">
+    <div class="flex-1 min-w-0">
+      <h2 class="text-white/80 font-semibold">My Bookings</h2>
+      <p class="text-white/30 text-xs mt-0.5">{{ filtered().length }} booking{{ filtered().length === 1 ? '' : 's' }}</p>
+    </div>
+    <div class="flex items-center gap-1.5 flex-wrap">
+      @for (f of filterStates; track f.value) {
+        <button (click)="activeFilter.set(f.value)"
+                class="px-2.5 py-1.5 rounded-lg text-xs border transition cursor-pointer"
+                [ngClass]="activeFilter() === f.value
+                  ? 'border-[#14F1C6]/40 bg-[#14F1C6]/10 text-[#14F1C6]'
+                  : 'border-white/8 text-white/40 hover:bg-white/5 hover:text-white/60'">
+          {{ f.label }}
+        </button>
+      }
+    </div>
+  </div>
+
+  @if (loading()) {
+    <div class="flex items-center justify-center py-20">
+      <div class="w-6 h-6 border-2 border-[#14F1C6]/30 border-t-[#14F1C6] rounded-full animate-spin"></div>
+    </div>
+  }
+
+  @if (!loading() && filtered().length === 0) {
+    <div class="rounded-2xl border border-white/5 p-10 text-center" style="background-color:#121821">
+      <div class="w-14 h-14 rounded-2xl bg-[#14F1C6]/10 flex items-center justify-center mx-auto mb-4">
+        <lucide-icon [img]="Calendar" [size]="24" class="text-[#14F1C6]"></lucide-icon>
+      </div>
+      <p class="text-white/60 font-medium mb-1">No bookings yet</p>
+      <p class="text-white/30 text-sm">Bookings from customers will appear here</p>
+    </div>
+  }
+
+  @if (!loading() && filtered().length > 0) {
+    <div class="space-y-3">
+      @for (b of filtered(); track b.id) {
+        <div class="rounded-2xl border border-white/5 p-4 sm:p-5 cursor-pointer hover:border-white/10 transition group"
+             style="background-color:#121821"
+             (click)="openDetail(b)">
+
+          <div class="flex items-start gap-4">
+            <!-- Avatar / icon -->
+            <div class="w-10 h-10 rounded-xl flex items-center justify-center text-sm font-bold text-white flex-shrink-0 bg-gradient-to-br from-[#14F1C6]/60 to-[#3B82F6]/60">
+              {{ initials(b.data.customer_name) }}
+            </div>
+
+            <div class="flex-1 min-w-0">
+              <div class="flex items-center justify-between gap-2 mb-1">
+                <p class="text-white/80 font-semibold text-sm truncate">{{ b.data.service_title ?? 'Service' }}</p>
+                <span class="text-xs px-2 py-0.5 rounded-full border font-medium flex-shrink-0"
+                      [ngClass]="statusConfig[b.data.status]?.cls">
+                  {{ statusConfig[b.data.status]?.label }}
+                </span>
+              </div>
+              <p class="text-white/40 text-xs mb-2">{{ b.data.customer_name ?? 'Customer #' + b.data.customer_id }}</p>
+              <div class="flex items-center gap-3 flex-wrap">
+                <span class="flex items-center gap-1 text-white/30 text-xs">
+                  <lucide-icon [img]="Calendar" [size]="11"></lucide-icon>
+                  {{ b.data.booking_date }}
+                </span>
+                <span class="flex items-center gap-1 text-white/30 text-xs">
+                  <lucide-icon [img]="Clock" [size]="11"></lucide-icon>
+                  {{ b.data.booking_time }}
+                </span>
+                <span class="flex items-center gap-1 text-[#14F1C6] font-semibold text-sm ml-auto">
+                  R {{ b.data.total_price | number:'1.0-0' }}
+                </span>
+              </div>
+            </div>
+          </div>
+
+          <!-- Quick-action row (visible on hover for non-terminal states) -->
+          @if (b.data.status === 'pending') {
+            <div class="flex gap-2 mt-3 pt-3 border-t border-white/5" (click)="$event.stopPropagation()">
+              <button (click)="changeStatus(b, 'accepted')" [disabled]="updating()"
+                      class="flex-1 py-1.5 rounded-lg text-xs font-semibold border border-emerald-500/30 bg-emerald-500/8 text-emerald-400 hover:bg-emerald-500/15 transition cursor-pointer disabled:opacity-50">
+                Accept
+              </button>
+              <button (click)="changeStatus(b, 'cancelled')" [disabled]="updating()"
+                      class="flex-1 py-1.5 rounded-lg text-xs font-semibold border border-red-500/20 bg-red-500/8 text-red-400 hover:bg-red-500/15 transition cursor-pointer disabled:opacity-50">
+                Decline
+              </button>
+            </div>
+          }
+          @if (b.data.status === 'accepted') {
+            <div class="flex gap-2 mt-3 pt-3 border-t border-white/5" (click)="$event.stopPropagation()">
+              <button (click)="changeStatus(b, 'in_progress')" [disabled]="updating()"
+                      class="flex-1 py-1.5 rounded-lg text-xs font-semibold border border-[#7C5CFF]/30 bg-[#7C5CFF]/8 text-purple-400 hover:bg-[#7C5CFF]/15 transition cursor-pointer disabled:opacity-50">
+                Mark In Progress
+              </button>
+            </div>
+          }
+          @if (b.data.status === 'in_progress') {
+            <div class="flex gap-2 mt-3 pt-3 border-t border-white/5" (click)="$event.stopPropagation()">
+              <button (click)="changeStatus(b, 'completed')" [disabled]="updating()"
+                      class="flex-1 py-1.5 rounded-lg text-xs font-semibold border border-emerald-500/30 bg-emerald-500/8 text-emerald-400 hover:bg-emerald-500/15 transition cursor-pointer disabled:opacity-50">
+                Mark Completed
+              </button>
+            </div>
+          }
+
+        </div>
+      }
+    </div>
+  }
+
+</div>
+  `,
+})
+export class ProviderBookingsComponent implements OnInit {
+  private collectionService = inject(CollectionDataService);
+  private userService = inject(UserService);
+
+  readonly Calendar = Calendar;
+  readonly Clock = Clock;
+  readonly DollarSign = DollarSign;
+  readonly User = User;
+  readonly ChevronDown = ChevronDown;
+  readonly CheckCircle = CheckCircle;
+  readonly XCircle = XCircle;
+  readonly PlayCircle = PlayCircle;
+  readonly Check = Check;
+  readonly X = X;
+  readonly MessageSquare = MessageSquare;
+  readonly AlertCircle = AlertCircle;
+
+  loading = signal(true);
+  updating = signal(false);
+  actionError = signal('');
+  activeFilter = signal<string>('all');
+  bookings = signal<ICollectionData<BookingData>[]>([]);
+  drawerOpen = false;
+  selected: ICollectionData<BookingData> | null = null;
+  providerNote = '';
+
+  filterStates = [
+    { value: 'all',         label: 'All'         },
+    { value: 'pending',     label: 'Pending'     },
+    { value: 'accepted',    label: 'Accepted'    },
+    { value: 'in_progress', label: 'In Progress' },
+    { value: 'completed',   label: 'Completed'   },
+    { value: 'cancelled',   label: 'Cancelled'   },
+  ];
+
+  statusConfig: Record<string, { label: string; cls: string; banner: string; dot: string }> = {
+    pending:     { label: 'Pending',     cls: 'bg-amber-500/15 text-amber-400 border-amber-500/20',          banner: 'bg-amber-500/10 border-amber-500/20 text-amber-400',          dot: 'bg-amber-400'  },
+    accepted:    { label: 'Accepted',    cls: 'bg-[#3B82F6]/15 text-blue-400 border-blue-500/20',            banner: 'bg-[#3B82F6]/10 border-blue-500/20 text-blue-400',            dot: 'bg-blue-400'   },
+    in_progress: { label: 'In Progress', cls: 'bg-[#7C5CFF]/15 text-purple-400 border-purple-500/20',        banner: 'bg-[#7C5CFF]/10 border-purple-500/20 text-purple-400',        dot: 'bg-purple-400' },
+    completed:   { label: 'Completed',   cls: 'bg-emerald-500/15 text-emerald-400 border-emerald-500/20',    banner: 'bg-emerald-500/10 border-emerald-500/20 text-emerald-400',    dot: 'bg-emerald-400'},
+    cancelled:   { label: 'Cancelled',   cls: 'bg-red-500/15 text-red-400 border-red-500/20',                banner: 'bg-red-500/10 border-red-500/20 text-red-400',                dot: 'bg-red-400'    },
+  };
+
+  filtered = () => {
+    const f = this.activeFilter();
+    const list = this.bookings();
+    return f === 'all' ? list : list.filter(b => b.data.status === f);
+  };
+
+  ngOnInit() {
+    this.load();
+  }
+
+  load() {
+    const providerId = this.userService.getUser?.id;
+    if (!providerId) { this.loading.set(false); return; }
+
+    const params: ICollectionFindParams = {
+      collection_id: CollectionNames.Bookings,
+      website_id: CollectionNames.WebsiteId,
+      filters: [{ field: 'provider_id', operator: 'equals', value: providerId, type: 'number' }],
+      sortBy: 'id',
+      sortOrder: 'DESC',
+    };
+
+    this.collectionService.find<BookingData>(params).subscribe({
+      next: (data) => {
+        this.bookings.set(data as ICollectionData<BookingData>[]);
+        this.loading.set(false);
+      },
+      error: () => this.loading.set(false),
+    });
+  }
+
+  openDetail(b: ICollectionData<BookingData>) {
+    this.selected = b;
+    this.providerNote = b.data.provider_notes ?? '';
+    this.actionError.set('');
+    this.drawerOpen = true;
+  }
+
+  closeDrawer() {
+    this.drawerOpen = false;
+    this.selected = null;
+  }
+
+  changeStatus(b: ICollectionData<BookingData>, status: BookingStatus) {
+    this.updating.set(true);
+    this.actionError.set('');
+
+    const updated: ICollectionData<BookingData> = {
+      ...b,
+      data: {
+        ...b.data,
+        status,
+        provider_notes: this.selected?.id === b.id ? this.providerNote : b.data.provider_notes,
+      },
+    };
+
+    this.collectionService.updateData(updated).subscribe({
+      next: (saved) => {
+        this.bookings.update(list =>
+          list.map(x => x.id === saved.id ? saved as ICollectionData<BookingData> : x)
+        );
+        if (this.selected?.id === saved.id) {
+          this.selected = saved as ICollectionData<BookingData>;
+        }
+        this.updating.set(false);
+        if (status === 'completed' || status === 'cancelled') {
+          this.closeDrawer();
+        }
+      },
+      error: () => {
+        this.actionError.set('Failed to update status. Please try again.');
+        this.updating.set(false);
+      },
+    });
+  }
+
+  nextActions(status: BookingStatus): { status: BookingStatus; label: string; icon: any; cls: string }[] {
+    if (status === 'pending') {
+      return [{ status: 'accepted', label: 'Accept Booking', icon: CheckCircle, cls: 'border-emerald-500/30 bg-emerald-500/8 text-emerald-400 hover:bg-emerald-500/15' }];
+    }
+    if (status === 'accepted') {
+      return [{ status: 'in_progress', label: 'Mark as In Progress', icon: PlayCircle, cls: 'border-[#7C5CFF]/30 bg-[#7C5CFF]/8 text-purple-400 hover:bg-[#7C5CFF]/15' }];
+    }
+    if (status === 'in_progress') {
+      return [{ status: 'completed', label: 'Mark as Completed', icon: Check, cls: 'border-emerald-500/30 bg-emerald-500/15 text-emerald-400 hover:bg-emerald-500/20' }];
+    }
+    return [];
+  }
+
+  initials(name?: string): string {
+    if (!name) return '?';
+    return name.split(' ').map(w => w[0]).slice(0, 2).join('').toUpperCase();
+  }
+}

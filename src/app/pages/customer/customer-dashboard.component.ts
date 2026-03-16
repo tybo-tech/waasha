@@ -11,11 +11,12 @@ import {
   Camera, BookOpen, Truck, Home, Shield, Coffee,
 } from 'lucide-angular';
 import { UserService } from '../../../services/user.service';
+import { CustomerBookingsComponent } from './bookings/customer-bookings.component';
 
 @Component({
   selector: 'app-customer-dashboard',
   standalone: true,
-  imports: [CommonModule, FormsModule, RouterLink, LucideAngularModule],
+  imports: [CommonModule, FormsModule, RouterLink, LucideAngularModule, CustomerBookingsComponent],
   templateUrl: './customer-dashboard.component.html',
 })
 export class CustomerDashboardComponent {

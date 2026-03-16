@@ -13,11 +13,12 @@ import { UserService } from '../../../services/user.service';
 import { CategoriesListComponent } from './categories/categories-list.component';
 import { UsersListComponent } from './users/users-list.component';
 import { ProvidersListComponent } from './providers/providers-list.component';
+import { AdminBookingsComponent } from './bookings/admin-bookings.component';
 
 @Component({
   selector: 'app-admin-dashboard',
   standalone: true,
-  imports: [CommonModule, FormsModule, RouterLink, LucideAngularModule, CategoriesListComponent, UsersListComponent, ProvidersListComponent],
+  imports: [CommonModule, FormsModule, RouterLink, LucideAngularModule, CategoriesListComponent, UsersListComponent, ProvidersListComponent, AdminBookingsComponent],
   templateUrl: './admin-dashboard.component.html',
 })
 export class AdminDashboardComponent {

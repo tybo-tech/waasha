@@ -15,6 +15,7 @@ export interface BookingData {
   total_price: number;
   status: BookingStatus;
   customer_notes?: string;
+  provider_notes?: string;
   // Denormalised display fields (populated on fetch if available)
   service_title?: string;
   customer_name?: string;

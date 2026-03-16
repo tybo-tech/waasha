@@ -9,11 +9,13 @@ import {
 } from 'lucide-angular';
 import { UserService } from '../../../services/user.service';
 import { ProviderServicesComponent } from './services/provider-services.component';
+import { ProviderBookingsComponent } from './bookings/provider-bookings.component';
+import { ProviderSettingsComponent } from './settings/provider-settings.component';
 
 @Component({
   selector: 'app-provider-dashboard',
   standalone: true,
-  imports: [CommonModule, RouterLink, LucideAngularModule, ProviderServicesComponent],
+  imports: [CommonModule, RouterLink, LucideAngularModule, ProviderServicesComponent, ProviderBookingsComponent, ProviderSettingsComponent],
   templateUrl: './provider-dashboard.component.html',
 })
 export class ProviderDashboardComponent {
@@ -39,6 +41,7 @@ export class ProviderDashboardComponent {
     { id: 'bookings',  label: 'Bookings',      icon: Calendar        },
     { id: 'reviews',   label: 'Reviews',       icon: Star            },
     { id: 'analytics', label: 'Analytics',     icon: BarChart2       },
+    { id: 'settings',  label: 'Settings',      icon: Settings        },
   ];
 
   stats = [

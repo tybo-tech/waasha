@@ -51,6 +51,7 @@
           @case ('bookings')  { Bookings }
           @case ('reviews')   { Reviews }
           @case ('analytics') { Analytics }
+          @case ('settings')  { Settings }
         }
       </h1>
       <button class="relative p-2 rounded-xl text-white/40 hover:text-white/70 hover:bg-white/5 transition cursor-pointer">
@@ -146,54 +147,7 @@
         }
 
         @case ('bookings') {
-          <div class="rounded-2xl border border-white/5 overflow-hidden" style="background-color:#121821">
-            <div class="px-5 py-4 border-b border-white/5">
-              <h2 class="text-white/80 font-semibold text-sm">All Appointments</h2>
-            </div>
-            <!-- Mobile -->
-            <div class="sm:hidden divide-y divide-white/4">
-              @for (b of allBookings; track b.id) {
-                <div class="px-4 py-4">
-                  <div class="flex items-start justify-between mb-1">
-                    <p class="text-white/80 text-sm font-medium">{{ b.customer }}</p>
-                    <span class="text-xs px-2 py-0.5 rounded-full border font-medium ml-2 flex-shrink-0" [ngClass]="statusConfig[b.status]?.cls">{{ statusConfig[b.status]?.label }}</span>
-                  </div>
-                  <p class="text-white/40 text-xs">{{ b.service }}</p>
-                  <div class="flex items-center justify-between mt-2">
-                    <p class="text-white/25 text-xs">{{ b.date }}</p>
-                    <p class="text-white/60 text-sm font-semibold">R {{ b.price }}</p>
-                  </div>
-                </div>
-              }
-            </div>
-            <!-- Desktop -->
-            <div class="hidden sm:block overflow-x-auto">
-              <table class="w-full text-sm">
-                <thead>
-                  <tr class="border-b border-white/5">
-                    <th class="text-left text-white/30 text-xs font-medium px-5 py-3">Customer</th>
-                    <th class="text-left text-white/30 text-xs font-medium px-4 py-3">Service</th>
-                    <th class="text-left text-white/30 text-xs font-medium px-4 py-3">Date & Time</th>
-                    <th class="text-left text-white/30 text-xs font-medium px-4 py-3">Status</th>
-                    <th class="text-right text-white/30 text-xs font-medium px-5 py-3">Amount</th>
-                  </tr>
-                </thead>
-                <tbody class="divide-y divide-white/4">
-                  @for (b of allBookings; track b.id) {
-                    <tr class="hover:bg-white/2 transition">
-                      <td class="px-5 py-3.5 text-white/80 text-sm font-medium">{{ b.customer }}</td>
-                      <td class="px-4 py-3.5 text-white/50 text-sm">{{ b.service }}</td>
-                      <td class="px-4 py-3.5 text-white/40 text-xs">{{ b.date }}</td>
-                      <td class="px-4 py-3.5">
-                        <span class="text-xs px-2 py-0.5 rounded-full border font-medium" [ngClass]="statusConfig[b.status]?.cls">{{ statusConfig[b.status]?.label }}</span>
-                      </td>
-                      <td class="px-5 py-3.5 text-right text-white/70 font-semibold text-sm">R {{ b.price }}</td>
-                    </tr>
-                  }
-                </tbody>
-              </table>
-            </div>
-          </div>
+          <app-provider-bookings></app-provider-bookings>
         }
 
         @case ('reviews') {
@@ -276,6 +230,10 @@
               }
             </div>
           </div>
+        }
+
+        @case ('settings') {
+          <app-provider-settings></app-provider-settings>
         }
 
       }

@@ -101,61 +101,7 @@
         }
 
         @case ('bookings') {
-          <!-- Active Bookings -->
-          @if (upcomingBookings.length > 0) {
-            <div class="mb-6">
-              <h2 class="text-white/60 text-xs font-semibold tracking-widest uppercase mb-3">Upcoming</h2>
-              <div class="space-y-3">
-                @for (b of upcomingBookings; track b.id) {
-                  <div class="rounded-2xl border border-white/5 p-5" style="background-color:#121821">
-                    <div class="flex items-start gap-4">
-                      <div class="w-11 h-11 rounded-xl bg-gradient-to-br flex items-center justify-center text-sm font-bold text-white flex-shrink-0" [ngClass]="b.avatarColor">{{ b.avatar }}</div>
-                      <div class="flex-1 min-w-0">
-                        <div class="flex items-center justify-between mb-1">
-                          <p class="text-white/80 font-semibold text-sm">{{ b.service }}</p>
-                          <span class="text-xs px-2 py-0.5 rounded-full border font-medium ml-2 flex-shrink-0" [ngClass]="statusConfig[b.status]?.cls">{{ statusConfig[b.status]?.label }}</span>
-                        </div>
-                        <p class="text-white/40 text-xs mb-2">{{ b.provider }}</p>
-                        <div class="flex items-center gap-4">
-                          <div class="flex items-center gap-1.5 text-white/40 text-xs">
-                            <lucide-icon [img]="Calendar" [size]="12"></lucide-icon>
-                            {{ b.date }}, {{ b.time }}
-                          </div>
-                          <span class="text-white/20">·</span>
-                          <p class="text-white/60 text-sm font-semibold">R {{ b.price }}</p>
-                        </div>
-                      </div>
-                    </div>
-                  </div>
-                }
-              </div>
-            </div>
-          }
-
-          <!-- History -->
-          <div>
-            <h2 class="text-white/60 text-xs font-semibold tracking-widest uppercase mb-3">Past Bookings</h2>
-            <div class="rounded-2xl border border-white/5 overflow-hidden" style="background-color:#121821">
-              <div class="divide-y divide-white/4">
-                @for (b of bookingHistory; track b.id) {
-                  <div class="flex items-center gap-4 px-5 py-4">
-                    <div class="flex-1 min-w-0">
-                      <p class="text-white/70 text-sm font-medium">{{ b.service }}</p>
-                      <p class="text-white/30 text-xs">{{ b.provider }} · {{ b.date }}</p>
-                    </div>
-                    <div class="flex items-center gap-3 flex-shrink-0">
-                      <div class="flex items-center gap-0.5">
-                        @for (i of [1,2,3,4,5]; track i) {
-                          <lucide-icon [img]="Star" [size]="11" [ngClass]="i <= b.rating ? 'text-[#F59E0B]' : 'text-white/15'"></lucide-icon>
-                        }
-                      </div>
-                      <p class="text-white/50 text-sm font-semibold">R {{ b.price }}</p>
-                    </div>
-                  </div>
-                }
-              </div>
-            </div>
-          </div>
+          <app-customer-bookings></app-customer-bookings>
         }
 
         @case ('reviews') {
