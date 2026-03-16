@@ -1,0 +1,22 @@
+export type BookingStatus =
+  | 'pending'
+  | 'accepted'
+  | 'in_progress'
+  | 'completed'
+  | 'cancelled';
+
+export interface BookingData {
+  service_id: number;
+  provider_id: number;
+  customer_id: number;
+  booking_date: string;   // ISO date e.g. '2026-03-20'
+  booking_time: string;   // e.g. '14:00'
+  duration_minutes: number;
+  total_price: number;
+  status: BookingStatus;
+  customer_notes?: string;
+  // Denormalised display fields (populated on fetch if available)
+  service_title?: string;
+  customer_name?: string;
+  provider_name?: string;
+}

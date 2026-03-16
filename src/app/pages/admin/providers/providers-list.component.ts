@@ -1,9 +1,10 @@
 import { Component, inject, OnInit, signal, computed } from '@angular/core';
 import { CommonModule } from '@angular/common';
+import { Router, RouterLink } from '@angular/router';
 import {
   LucideAngularModule,
   CheckCircle, XCircle, Eye, Clock, Shield,
-  Mail, Phone, MapPin, Calendar, UserCheck,
+  Mail, Phone, MapPin, Calendar, UserCheck, ExternalLink,
 } from 'lucide-angular';
 import { UserService } from '../../../../services/user.service';
 import { User } from '../../../../models/User';
@@ -23,7 +24,7 @@ const AVATAR_GRADIENTS = [
 @Component({
   selector: 'app-providers-list',
   standalone: true,
-  imports: [CommonModule, LucideAngularModule, DrawerComponent],
+  imports: [CommonModule, RouterLink, LucideAngularModule, DrawerComponent],
   template: `
     <!-- Provider detail drawer -->
     <app-drawer [open]="drawerOpen" [title]="selectedProvider?.name || 'Provider'" (closed)="closeDrawer()">
@@ -91,6 +92,13 @@ const AVATAR_GRADIENTS = [
               </div>
             }
           </div>
+
+          <!-- View full profile -->
+          <a [routerLink]="['/admin/providers', selectedProvider.id]"
+             class="flex items-center justify-center gap-2 w-full py-2.5 rounded-xl border border-[#3B82F6]/25 bg-[#3B82F6]/10 text-[#3B82F6] text-sm font-medium hover:bg-[#3B82F6]/20 transition cursor-pointer">
+            <lucide-icon [img]="ExternalLink" [size]="14"></lucide-icon>
+            View Full Profile
+          </a>
 
           <!-- Verification actions -->
           @if (selectedProvider.statusId === 3) {
@@ -248,6 +256,7 @@ const AVATAR_GRADIENTS = [
 })
 export class ProvidersListComponent implements OnInit {
   private userService = inject(UserService);
+  private router = inject(Router);
 
   readonly CheckCircle = CheckCircle;
   readonly XCircle = XCircle;
@@ -259,6 +268,7 @@ export class ProvidersListComponent implements OnInit {
   readonly MapPin = MapPin;
   readonly Calendar = Calendar;
   readonly UserCheck = UserCheck;
+  readonly ExternalLink = ExternalLink;
 
   readonly tabs = [
     { id: 'pending'  as ProviderTab, label: 'Pending',  activeCls: 'bg-amber-500/15 text-amber-400 border border-amber-500/25'   },
