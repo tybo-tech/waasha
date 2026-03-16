@@ -1,0 +1,18 @@
+@forward "tailwindcss";
+:root {
+  --primary-color: #034a9a;
+  --secondary-color: #6c757d;
+  --background-color: #f8f9fa;
+  --text-color: #212529;
+  --accent-yellow: #fdd835;
+  --accent-yellow-hover: #fbc02d;
+}
+
+input,
+textarea,
+select {
+  &::placeholder {
+    color: var(--text-color) !important;
+    opacity: 0.3 !important;
+  }
+}
