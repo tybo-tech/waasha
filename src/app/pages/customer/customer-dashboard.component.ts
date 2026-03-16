@@ -1,4 +1,4 @@
-import { Component, inject, signal } from '@angular/core';
+import { Component, inject, signal, computed, OnInit } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { Router, RouterLink } from '@angular/router';
@@ -11,16 +11,21 @@ import {
   Camera, BookOpen, Truck, Home, Shield, Coffee,
 } from 'lucide-angular';
 import { UserService } from '../../../services/user.service';
+import { CollectionDataService } from '../../../services/collection.data.service';
+import { CollectionNames, ICollectionData } from '../../../models/ICollection';
+import { ServiceData } from '../../../models/service.model';
 import { CustomerBookingsComponent } from './bookings/customer-bookings.component';
+import { BookNowComponent } from './book-now/book-now.component';
 
 @Component({
   selector: 'app-customer-dashboard',
   standalone: true,
-  imports: [CommonModule, FormsModule, RouterLink, LucideAngularModule, CustomerBookingsComponent],
+  imports: [CommonModule, FormsModule, RouterLink, LucideAngularModule, CustomerBookingsComponent, BookNowComponent],
   templateUrl: './customer-dashboard.component.html',
 })
-export class CustomerDashboardComponent {
+export class CustomerDashboardComponent implements OnInit {
   private userService = inject(UserService);
+  private collectionService = inject(CollectionDataService);
   private router = inject(Router);
 
   readonly Search = Search; readonly Calendar = Calendar; readonly Star = Star;
@@ -37,7 +42,29 @@ export class CustomerDashboardComponent {
   activeView = signal<string>('discover');
   searchQuery = '';
 
+  // Services (loaded from API)
+  services = signal<ICollectionData<ServiceData>[]>([]);
+  servicesLoading = signal(true);
+  selectedCategory = signal('');
+
+  // Book-now drawer
+  bookNowOpen = signal(false);
+  selectedService = signal<ICollectionData<ServiceData> | null>(null);
+
   get currentUser() { return this.userService.getUser; }
+
+  filteredServices = computed(() => {
+    let list = this.services();
+    const cat = this.selectedCategory();
+    if (cat) list = list.filter(s => s.data.is_active);
+    const q = this.searchQuery.toLowerCase().trim();
+    if (q) list = list.filter(s =>
+      s.data.title.toLowerCase().includes(q) ||
+      (s.data.description?.toLowerCase().includes(q) ?? false) ||
+      (s.data.tags?.some(t => t.toLowerCase().includes(q)) ?? false)
+    );
+    return list;
+  });
 
   navItems = [
     { id: 'discover',  label: 'Discover',    icon: Search   },
@@ -46,36 +73,19 @@ export class CustomerDashboardComponent {
     { id: 'profile',   label: 'Profile',     icon: User     },
   ];
 
-  stats = [
-    { label: 'Active Bookings',     value: '2',        icon: Calendar,    color: '#3B82F6', bg: 'rgba(59,130,246,0.1)'  },
-    { label: 'Completed Services',  value: '14',       icon: CheckCircle, color: '#22C55E', bg: 'rgba(34,197,94,0.1)'   },
-    { label: 'Total Spent',         value: 'R 2,840',  icon: DollarSign,  color: '#7C5CFF', bg: 'rgba(124,92,255,0.1)' },
-  ];
-
   categories = [
-    { name: 'Beauty & Salons',  icon: Scissors,  color: '#7C5CFF', bg: 'rgba(124,92,255,0.12)', count: 124 },
-    { name: 'Home Repairs',     icon: Wrench,    color: '#3B82F6', bg: 'rgba(59,130,246,0.12)',  count: 87  },
-    { name: 'Cleaning',         icon: Sparkles,  color: '#14F1C6', bg: 'rgba(20,241,198,0.12)',  count: 63  },
-    { name: 'Fitness',          icon: Dumbbell,  color: '#22C55E', bg: 'rgba(34,197,94,0.12)',   count: 41  },
-    { name: 'Automotive',       icon: Car,       color: '#F59E0B', bg: 'rgba(245,158,11,0.12)',  count: 35  },
-    { name: 'Electrical',       icon: Zap,       color: '#FBBF24', bg: 'rgba(251,191,36,0.12)',  count: 28  },
-    { name: 'Photography',      icon: Camera,    color: '#EC4899', bg: 'rgba(236,72,153,0.12)',  count: 22  },
-    { name: 'Tutoring',         icon: BookOpen,  color: '#8B5CF6', bg: 'rgba(139,92,246,0.12)',  count: 19  },
-    { name: 'Moving & Delivery',icon: Truck,     color: '#14F1C6', bg: 'rgba(20,241,198,0.12)',  count: 17  },
-    { name: 'Security',         icon: Shield,    color: '#3B82F6', bg: 'rgba(59,130,246,0.12)',  count: 14  },
-    { name: 'Landscaping',      icon: Home,      color: '#22C55E', bg: 'rgba(34,197,94,0.12)',   count: 12  },
-    { name: 'Catering',         icon: Coffee,    color: '#EF4444', bg: 'rgba(239,68,68,0.12)',   count: 9   },
-  ];
-
-  upcomingBookings = [
-    { id: 'BK-021', service: "Women's Haircut",  provider: 'Glam Studio',      date: 'Tomorrow',  time: '2:00 PM',  status: 'accepted', price: 180, category: 'Beauty',  avatar: 'GS', avatarColor: 'from-[#7C5CFF] to-[#3B82F6]' },
-    { id: 'BK-022', service: 'Home Cleaning',    provider: 'CleanPro Services', date: 'Friday',    time: '9:00 AM',  status: 'pending',  price: 350, category: 'Cleaning', avatar: 'CP', avatarColor: 'from-[#14F1C6] to-[#22C55E]' },
-  ];
-
-  bookingHistory = [
-    { id: 'BK-018', service: 'Beard Trim',    provider: 'Elite Barbers', date: 'Mar 12', price: 80,   rating: 5 },
-    { id: 'BK-017', service: 'Plumbing Fix',  provider: 'QuickFix',      date: 'Mar 10', price: 450,  rating: 4 },
-    { id: 'BK-016', service: 'Photography',   provider: 'Snap Studio',   date: 'Mar 5',  price: 1200, rating: 5 },
+    { name: 'Beauty & Salons',  icon: Scissors,  color: '#7C5CFF', bg: 'rgba(124,92,255,0.12)' },
+    { name: 'Home Repairs',     icon: Wrench,    color: '#3B82F6', bg: 'rgba(59,130,246,0.12)'  },
+    { name: 'Cleaning',         icon: Sparkles,  color: '#14F1C6', bg: 'rgba(20,241,198,0.12)'  },
+    { name: 'Fitness',          icon: Dumbbell,  color: '#22C55E', bg: 'rgba(34,197,94,0.12)'   },
+    { name: 'Automotive',       icon: Car,       color: '#F59E0B', bg: 'rgba(245,158,11,0.12)'  },
+    { name: 'Electrical',       icon: Zap,       color: '#FBBF24', bg: 'rgba(251,191,36,0.12)'  },
+    { name: 'Photography',      icon: Camera,    color: '#EC4899', bg: 'rgba(236,72,153,0.12)'  },
+    { name: 'Tutoring',         icon: BookOpen,  color: '#8B5CF6', bg: 'rgba(139,92,246,0.12)'  },
+    { name: 'Moving & Delivery',icon: Truck,     color: '#14F1C6', bg: 'rgba(20,241,198,0.12)'  },
+    { name: 'Security',         icon: Shield,    color: '#3B82F6', bg: 'rgba(59,130,246,0.12)'  },
+    { name: 'Landscaping',      icon: Home,      color: '#22C55E', bg: 'rgba(34,197,94,0.12)'   },
+    { name: 'Catering',         icon: Coffee,    color: '#EF4444', bg: 'rgba(239,68,68,0.12)'   },
   ];
 
   myReviews = [
@@ -84,12 +94,42 @@ export class CustomerDashboardComponent {
     { id: 3, service: 'Photography',  provider: 'Snap Studio',   rating: 5, comment: 'Stunning photos! Raj captured every moment perfectly. The turnaround was fast and the quality superb.', date: 'Mar 5',  avatar: 'SS', avatarColor: 'from-[#EC4899] to-[#7C5CFF]' },
   ];
 
-  statusConfig: Record<string, { label: string; cls: string }> = {
-    accepted:  { label: 'Confirmed', cls: 'bg-[#3B82F6]/15 text-blue-400 border-blue-500/20' },
-    pending:   { label: 'Pending',   cls: 'bg-amber-500/15 text-amber-400 border-amber-500/20' },
-    completed: { label: 'Completed', cls: 'bg-emerald-500/15 text-emerald-400 border-emerald-500/20' },
-    cancelled: { label: 'Cancelled', cls: 'bg-red-500/15 text-red-400 border-red-500/20' },
-  };
+  ngOnInit() {
+    this.loadServices();
+  }
+
+  loadServices() {
+    this.collectionService.list<ServiceData>(CollectionNames.Services, {
+      sortBy: 'sort_order',
+      sortOrder: 'ASC',
+    }).subscribe({
+      next: (data) => {
+        this.services.set(data.filter(s => s.data.is_active !== false));
+        this.servicesLoading.set(false);
+      },
+      error: () => this.servicesLoading.set(false),
+    });
+  }
+
+  openBookNow(service: ICollectionData<ServiceData>) {
+    this.selectedService.set(service);
+    this.bookNowOpen.set(true);
+  }
+
+  onBooked() {
+    this.bookNowOpen.set(false);
+    this.selectedService.set(null);
+    this.setView('bookings');
+  }
+
+  onBookNowClosed() {
+    this.bookNowOpen.set(false);
+    this.selectedService.set(null);
+  }
+
+  filterByCategory(name: string) {
+    this.selectedCategory.set(this.selectedCategory() === name ? '' : name);
+  }
 
   setView(id: string) { this.activeView.set(id); this.sidebarOpen = false; }
 

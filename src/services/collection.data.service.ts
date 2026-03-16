@@ -12,6 +12,38 @@ export class CollectionDataService<T = any, J = any> {
 
   constructor(private http: HttpClient) {}
 
+  // ─── Unified list — supports all promoted column filters ─────────────────
+  list<R = T>(
+    collectionId: string,
+    options: {
+      parentId?: number;
+      childrenCollection?: string;
+      sortBy?: string;
+      sortOrder?: 'ASC' | 'DESC';
+      userRefId?: number;
+      ownerUserId?: number;
+      entityRefId?: number;
+      statusId?: number;
+      limit?: number;
+      offset?: number;
+    } = {}
+  ): Observable<ICollectionData<R>[]> {
+    const p = new URLSearchParams();
+    p.set('collectionId', collectionId);
+    p.set('websiteId', CollectionNames.WebsiteId);
+    if (options.parentId       != null) p.set('parent_id',       String(options.parentId));
+    if (options.childrenCollection)     p.set('childrenCollection', options.childrenCollection);
+    if (options.sortBy)                 p.set('sortBy',             options.sortBy);
+    if (options.sortOrder)              p.set('sortOrder',          options.sortOrder);
+    if (options.userRefId      != null) p.set('user_ref_id',       String(options.userRefId));
+    if (options.ownerUserId    != null) p.set('owner_user_id',     String(options.ownerUserId));
+    if (options.entityRefId    != null) p.set('entity_ref_id',     String(options.entityRefId));
+    if (options.statusId       != null) p.set('status_id',         String(options.statusId));
+    if (options.limit          != null) p.set('limit',             String(options.limit));
+    if (options.offset         != null) p.set('offset',            String(options.offset));
+    return this.http.get<ICollectionData<R>[]>(`${this.apiUrl}/list.php?${p}`);
+  }
+
   // Get all data entries for a specific collection
   /// @param collectionId The ID of the collection to retrieve data from
   /// @param childrenCollection Whether to include children collections example collectionId=variations&childrenCollection=variations_options
@@ -20,16 +52,14 @@ export class CollectionDataService<T = any, J = any> {
     collectionId: string,
     childrenCollection = ''
   ): Observable<ICollectionData<T, J>[]> {
-    const url = `${this.apiUrl}/list.php?collectionId=${collectionId}&childrenCollection=${childrenCollection}&websiteId=${CollectionNames.WebsiteId}`;
-    return this.http.get<ICollectionData<T, J>[]>(url);
+    return this.list(collectionId, { childrenCollection: childrenCollection || undefined });
   }
 
   getChildren(
     parentId: number,
     collectionId: string = ''
   ): Observable<ICollectionData<T, J>[]> {
-    const url = `${this.apiUrl}/get-children.php?parentId=${parentId}&collectionId=${collectionId}`;
-    return this.http.get<ICollectionData<T, J>[]>(url);
+    return this.list(collectionId, { parentId });
   }
   getWithChildren(parentId: number) {
     const url = `${this.apiUrl}/get-with-children.php?parentId=${parentId}`;
@@ -82,16 +112,23 @@ export class CollectionDataService<T = any, J = any> {
     return this.http.post<ICollectionData<R>[]>(`${this.apiUrl}/find.php`, params);
   }
 
+  // Save (create or update) — preferred over addData / updateData
+  save(data: ICollectionData<T, J>): Observable<ICollectionData<T, J>> {
+    return this.http.post<ICollectionData<T, J>>(`${this.apiUrl}/save.php`, data);
+  }
+
+  saveRange(items: ICollectionData<T, J>[]): Observable<ICollectionData<T, J>[]> {
+    return this.http.post<ICollectionData<T, J>[]>(`${this.apiUrl}/save-range.php`, items);
+  }
+
   // Add a new data entry
   addData(data: ICollectionData<T, J>): Observable<ICollectionData<T, J>> {
-    const url = `${this.apiUrl}/save.php`;
-    return this.http.post<ICollectionData<T, J>>(url, data);
+    return this.save(data);
   }
 
   // Update a data entry
   updateData(data: ICollectionData<T, J>): Observable<ICollectionData<T, J>> {
-    const url = `${this.apiUrl}/save.php`;
-    return this.http.put<ICollectionData<T, J>>(url, data);
+    return this.save(data);
   }
 
   // Delete a data entry by ID

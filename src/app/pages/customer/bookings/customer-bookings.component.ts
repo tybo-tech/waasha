@@ -207,11 +207,13 @@ export class CustomerBookingsComponent implements OnInit {
     const customerId = this.userService.getUser?.id;
     if (!customerId) { this.loading.set(false); return; }
 
-    this.collectionService.getChildren(customerId, CollectionNames.Bookings).subscribe({
+    this.collectionService.list<BookingData>(CollectionNames.Bookings, {
+      parentId: customerId,
+      sortBy: 'id',
+      sortOrder: 'DESC',
+    }).subscribe({
       next: (data) => {
-        // Sort newest first
-        const sorted = [...data as ICollectionData<BookingData>[]].sort((a, b) => b.id - a.id);
-        this.bookings.set(sorted);
+        this.bookings.set(data as ICollectionData<BookingData>[]);
         this.loading.set(false);
       },
       error: () => this.loading.set(false),

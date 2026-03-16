@@ -8,7 +8,7 @@ import {
   AlertCircle,
 } from 'lucide-angular';
 import { CollectionDataService } from '../../../../services/collection.data.service';
-import { CollectionNames, ICollectionData, ICollectionFindParams } from '../../../../models/ICollection';
+import { CollectionNames, ICollectionData } from '../../../../models/ICollection';
 import { BookingData, BookingStatus } from '../../../../models/booking.model';
 import { UserService } from '../../../../services/user.service';
 import { DrawerComponent } from '../../../../shared/components/drawer/drawer.component';
@@ -272,15 +272,11 @@ export class ProviderBookingsComponent implements OnInit {
     const providerId = this.userService.getUser?.id;
     if (!providerId) { this.loading.set(false); return; }
 
-    const params: ICollectionFindParams = {
-      collection_id: CollectionNames.Bookings,
-      website_id: CollectionNames.WebsiteId,
-      filters: [{ field: 'provider_id', operator: 'equals', value: providerId, type: 'number' }],
+    this.collectionService.list<BookingData>(CollectionNames.Bookings, {
+      userRefId: providerId,
       sortBy: 'id',
       sortOrder: 'DESC',
-    };
-
-    this.collectionService.find<BookingData>(params).subscribe({
+    }).subscribe({
       next: (data) => {
         this.bookings.set(data as ICollectionData<BookingData>[]);
         this.loading.set(false);

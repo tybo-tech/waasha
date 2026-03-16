@@ -11,6 +11,12 @@ export interface ICollectionFilter {
 export interface ICollectionFindParams {
   collection_id: string;
   website_id: string;
+  // Native column filters — indexed, fast
+  user_ref_id?: number;
+  owner_user_id?: number;
+  entity_ref_id?: number;
+  status_id?: number;
+  // JSON field filters — flexible
   filters?: ICollectionFilter[];
   sortBy?: string;
   sortOrder?: 'ASC' | 'DESC';
@@ -19,16 +25,25 @@ export interface ICollectionFindParams {
 }
 
 export interface ICollectionData<T = any, J = any> {
-  parent_id: number;
-  website_id: string;
   id: number;
   slug?: string;
-  collection_id: CollectionIds; // e.g., 'products', 'categories', etc.
-  data: T; // JSON data (inputs, styles, etc.)
+  collection_id: CollectionIds;
+  parent_id: number;
+  website_id: string;
+  company_id?: string;
+  // Promoted relational columns — use these for efficient querying
+  user_ref_id?: number | null;    // assigned user / provider user id
+  owner_user_id?: number | null;  // record owner
+  entity_ref_id?: number | null;  // related entity (e.g. service id)
+  status_id?: number | null;
+  sort_order?: number;
+  data: T;
   created_at?: string;
   updated_at?: string;
-  selected?: boolean; // Used for checkboxes
-  children?: ICollectionData<J>[]; // For hierarchical data
+  created_by?: number;
+  updated_by?: number;
+  selected?: boolean;
+  children?: ICollectionData<J>[];
 }
 export type CollectionIds =
   | 'products'
