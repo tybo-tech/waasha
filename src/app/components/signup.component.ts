@@ -266,25 +266,33 @@ export class SignupComponent {
     newUser.phone = this.phone;
     newUser.password = this.password;
     newUser.role = this.selectedRole as UserRole;
-    newUser.statusId = 1;
+    // Providers start as pending until admin approves them
+    newUser.statusId = this.selectedRole === 'service_provider' ? 3 : 1;
 
     this.userService.save(newUser).subscribe({
       next: (user) => {
         if (user && user.id) {
-          this.successMessage.set('Account created successfully!');
-          this.userService.updateUserState(user);
-
-          setTimeout(() => {
-            this.authUi.close();
-            const returnUrl = this.authUi.returnUrl();
-            this.authUi.returnUrl.set(null);
-            if (returnUrl) {
-              this.router.navigate([returnUrl]);
-            } else {
-              this.authNav.navigateToDashboard(user);
-            }
+          if (this.selectedRole === 'service_provider') {
+            // Provider accounts start pending — do not log in or navigate
+            this.successMessage.set(
+              'Application submitted! Our team will review your account and notify you once approved.'
+            );
             this.isLoading.set(false);
-          }, 1000);
+          } else {
+            this.successMessage.set('Account created successfully!');
+            this.userService.updateUserState(user);
+            setTimeout(() => {
+              this.authUi.close();
+              const returnUrl = this.authUi.returnUrl();
+              this.authUi.returnUrl.set(null);
+              if (returnUrl) {
+                this.router.navigate([returnUrl]);
+              } else {
+                this.authNav.navigateToDashboard(user);
+              }
+              this.isLoading.set(false);
+            }, 1000);
+          }
         } else {
           this.errorMessage.set('Registration failed. Please try again.');
           this.isLoading.set(false);

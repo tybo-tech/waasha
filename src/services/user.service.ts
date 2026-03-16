@@ -121,4 +121,19 @@ export class UserService {
       UpdatedBy: updatedBy,
     });
   }
+
+  /** Update a user's status (approve / reject / activate / deactivate) */
+  updateStatus(
+    userId: number,
+    statusId: number,
+    extra: { is_verified?: number; verified_at?: string } = {}
+  ): Observable<User> {
+    return this.http.post<User>(`${this.url}/update-status.php`, {
+      id: userId,
+      statusId,
+      website_id: CollectionNames.WebsiteId,
+      company_id: CollectionNames.WebsiteId,
+      ...extra,
+    });
+  }
 }

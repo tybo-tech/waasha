@@ -11,11 +11,13 @@ import {
 } from 'lucide-angular';
 import { UserService } from '../../../services/user.service';
 import { CategoriesListComponent } from './categories/categories-list.component';
+import { UsersListComponent } from './users/users-list.component';
+import { ProvidersListComponent } from './providers/providers-list.component';
 
 @Component({
   selector: 'app-admin-dashboard',
   standalone: true,
-  imports: [CommonModule, FormsModule, RouterLink, LucideAngularModule, CategoriesListComponent],
+  imports: [CommonModule, FormsModule, RouterLink, LucideAngularModule, CategoriesListComponent, UsersListComponent, ProvidersListComponent],
   templateUrl: './admin-dashboard.component.html',
 })
 export class AdminDashboardComponent {
