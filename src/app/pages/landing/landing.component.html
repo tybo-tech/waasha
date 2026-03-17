@@ -19,13 +19,15 @@
     <div class="relative z-10 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-24 w-full">
 
       <!-- Badge -->
-      <div class="inline-flex items-center gap-2 bg-waasha-surface border border-white/10 rounded-full px-4 py-2 mb-8">
-        <span class="w-2 h-2 rounded-full bg-waasha-teal animate-pulse"></span>
-        <span class="text-waasha-teal text-sm font-medium">{{ s().hero_badge_label }}</span>
+      <div class="flex justify-center sm:justify-start mb-8">
+        <div class="inline-flex items-center gap-2 bg-waasha-surface border border-white/10 rounded-full px-4 py-2">
+          <span class="w-2 h-2 rounded-full bg-waasha-teal animate-pulse"></span>
+          <span class="text-waasha-teal text-sm font-medium">{{ s().hero_badge_label }}</span>
+        </div>
       </div>
 
       <!-- Headline -->
-      <h1 class="text-5xl sm:text-6xl lg:text-7xl font-bold text-waasha-text leading-[1.1] mb-6 max-w-4xl"
+      <h1 class="text-5xl sm:text-6xl lg:text-7xl font-bold text-waasha-text leading-[1.1] mb-6 max-w-4xl text-center sm:text-left"
           style="font-family:'Sora',sans-serif">
         {{ s().hero_headline_line1 }}<br>
         {{ s().hero_headline_line2 }}<br>
@@ -35,12 +37,12 @@
       </h1>
 
       <!-- Sub-headline -->
-      <p class="text-waasha-muted text-xl max-w-2xl mb-10 leading-relaxed">
+      <p class="text-waasha-muted text-xl max-w-2xl mb-10 leading-relaxed text-center sm:text-left mx-auto sm:mx-0">
         {{ s().hero_subheadline }}
       </p>
 
       <!-- Search bar -->
-      <div class="flex flex-col sm:flex-row gap-3 max-w-2xl mb-14">
+      <div class="flex flex-col sm:flex-row gap-3 max-w-2xl mb-14 mx-auto sm:mx-0">
         <div class="relative flex-1">
           <lucide-icon [img]="MapPin" [size]="17" class="absolute left-4 top-1/2 -translate-y-1/2 text-waasha-dim pointer-events-none"></lucide-icon>
           <input
@@ -68,7 +70,7 @@
       </div>
 
       <!-- Stats row -->
-      <div class="flex flex-wrap items-center gap-x-10 gap-y-4">
+      <div class="flex flex-wrap items-center gap-x-10 gap-y-4 justify-center sm:justify-start">
         @for (stat of stats(); track stat.label; let last = $last) {
           <div>
             <p class="text-3xl font-bold text-waasha-text leading-none" style="font-family:'Sora',sans-serif">{{ stat.value }}</p>
@@ -279,7 +281,7 @@
       <div class="grid grid-cols-1 lg:grid-cols-2 gap-16 items-center">
 
         <!-- Left: copy -->
-        <div>
+        <div class="text-center lg:text-left">
           <span class="text-waasha-teal text-sm font-semibold tracking-widest uppercase mb-4 block">{{ s().value_section_label }}</span>
           <h2 class="text-3xl sm:text-4xl font-bold text-waasha-text mb-6 leading-tight" style="font-family:'Sora',sans-serif">
             {{ s().value_section_title }}
@@ -287,7 +289,7 @@
           <p class="text-waasha-muted text-lg leading-relaxed mb-8">
             {{ s().value_section_description }}
           </p>
-          <ul class="space-y-3 mb-10">
+          <ul class="space-y-3 mb-10 text-left inline-block w-full">
             @for (item of ['Background-checked professionals', 'Transparent pricing — no hidden fees', 'Live GPS tracking & arrival alerts', 'Money-back guarantee on every booking']; track item) {
               <li class="flex items-center gap-3 text-waasha-muted text-sm">
                 <lucide-icon [img]="CheckCircle" [size]="16" class="text-waasha-teal flex-shrink-0"></lucide-icon>
@@ -295,10 +297,12 @@
               </li>
             }
           </ul>
-          <button class="inline-flex items-center gap-2 bg-waasha-blue hover:bg-blue-500 text-white font-semibold px-7 py-3.5 rounded-xl transition text-sm glow-blue">
-            Get Started Free
-            <lucide-icon [img]="ArrowRight" [size]="15"></lucide-icon>
-          </button>
+          <div class="flex justify-center lg:justify-start">
+            <button class="inline-flex items-center gap-2 bg-waasha-blue hover:bg-blue-500 text-white font-semibold px-7 py-3.5 rounded-xl transition text-sm glow-blue">
+              Get Started Free
+              <lucide-icon [img]="ArrowRight" [size]="15"></lucide-icon>
+            </button>
+          </div>
         </div>
 
         <!-- Right: feature cards 2×2 -->
@@ -370,7 +374,7 @@
         <div class="absolute -bottom-20 -left-10 w-60 h-60 bg-waasha-purple/10 rounded-full blur-[60px] pointer-events-none"></div>
 
         <div class="relative z-10 grid grid-cols-1 lg:grid-cols-2 gap-12 items-center">
-          <div>
+          <div class="text-center lg:text-left">
             <span class="text-waasha-blue text-sm font-semibold tracking-widest uppercase mb-4 block">{{ s().business_section_label }}</span>
             <h2 class="text-3xl sm:text-4xl font-bold text-waasha-text mb-5 leading-tight" style="font-family:'Sora',sans-serif">
               {{ s().business_section_title }}
@@ -378,7 +382,7 @@
             <p class="text-waasha-muted text-lg leading-relaxed mb-8">
               {{ s().business_section_description }}
             </p>
-            <div class="flex flex-wrap gap-3">
+            <div class="flex flex-wrap gap-3 justify-center lg:justify-start">
               <button class="inline-flex items-center gap-2 bg-waasha-blue hover:bg-blue-500 text-white font-semibold px-7 py-3.5 rounded-xl transition text-sm glow-blue">
                 {{ s().business_cta_label }}
                 <lucide-icon [img]="ArrowRight" [size]="15"></lucide-icon>
@@ -420,7 +424,7 @@
         <p class="text-waasha-dim text-xs">All transactions are encrypted and protected</p>
       </div>
       <img src="/images/payment-methods.png" alt="Accepted payment methods" class="h-8 object-contain opacity-60 hover:opacity-100 transition">
-      <div class="flex items-center gap-6">
+      <div class="flex flex-wrap items-center gap-6 justify-center sm:justify-end">
         <div class="flex items-center gap-2 text-waasha-muted text-sm">
           <lucide-icon [img]="Shield" [size]="16" class="text-waasha-teal"></lucide-icon>
           SSL Secured
