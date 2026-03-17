@@ -2,17 +2,14 @@ import { Component, inject, signal, computed, OnInit } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { Router } from '@angular/router';
-import {
-  LucideAngularModule,
-  Search,
-  Scissors, Wrench, Sparkles, Dumbbell, Zap, Car,
-  Camera, BookOpen, Truck, Home, Shield, Coffee,
-} from 'lucide-angular';
+import { LucideAngularModule, Search, Tag } from 'lucide-angular';
 import { CollectionDataService } from '../../../../services/collection.data.service';
 import { CollectionNames, ICollectionData } from '../../../../models/ICollection';
 import { ServiceData } from '../../../../models/service.model';
+import { CategoryData } from '../../../../models/category.model';
 import { BookNowComponent } from '../book-now/book-now.component';
 import { ServiceCardComponent } from '../../../../shared/components/service-card/service-card.component';
+import { CATEGORY_ICON_MAP } from '../../admin/categories/category-form.component';
 
 @Component({
   selector: 'app-customer-discover',
@@ -37,39 +34,76 @@ import { ServiceCardComponent } from '../../../../shared/components/service-card
 
     <!-- Categories filter -->
     <h2 class="text-white/60 text-xs font-semibold tracking-widest uppercase mb-3">Browse by Category</h2>
-    <div class="flex gap-2 flex-wrap mb-6">
-      @for (cat of categories; track cat.name) {
-        <button (click)="filterByCategory(cat.name)"
+
+    @if (loading()) {
+      <!-- Category skeletons -->
+      <div class="flex gap-2 flex-wrap mb-6">
+        @for (_ of [1,2,3,4,5,6]; track $index) {
+          <div class="h-8 w-24 rounded-xl bg-white/5 animate-pulse"></div>
+        }
+      </div>
+    } @else {
+      <div class="flex gap-2 flex-wrap mb-6">
+
+        <!-- All chip -->
+        <button (click)="selectedCategoryId.set(0)"
                 class="flex items-center gap-2 px-3 py-1.5 rounded-xl border text-xs font-medium transition cursor-pointer"
-                [ngClass]="selectedCategory() === cat.name
-                  ? 'border-white/20 bg-white/8 text-white/90'
-                  : 'border-white/5 text-white/40 hover:text-white/70 hover:bg-white/4'"
-                [style.background-color]="selectedCategory() === cat.name ? cat.bg : ''">
-          <lucide-icon [img]="cat.icon" [size]="13" [style.color]="cat.color"></lucide-icon>
-          {{ cat.name }}
+                [ngClass]="selectedCategoryId() === 0
+                  ? 'border-[#7C5CFF]/40 bg-[#7C5CFF]/10 text-white/90'
+                  : 'border-white/5 text-white/40 hover:text-white/70 hover:bg-white/4'">
+          <lucide-icon [img]="Tag" [size]="13"></lucide-icon>
+          All
+          <span class="text-[10px] opacity-60">{{ rawServices().length }}</span>
         </button>
-      }
-    </div>
+
+        @for (cat of sortedCategories(); track cat.id) {
+          <button (click)="toggleCategory(cat.id)"
+                  class="flex items-center gap-1.5 px-3 py-1.5 rounded-xl border text-xs font-medium transition cursor-pointer"
+                  [ngClass]="selectedCategoryId() === cat.id
+                    ? 'border-white/20 text-white/90'
+                    : 'border-white/5 text-white/40 hover:text-white/70 hover:bg-white/4'"
+                  [style.background-color]="selectedCategoryId() === cat.id ? hexToRgba(cat.data.color, 0.14) : ''"
+                  [style.border-color]="selectedCategoryId() === cat.id ? hexToRgba(cat.data.color, 0.4) : ''">
+
+            <!-- Image or icon -->
+            @if (cat.data.image_url) {
+              <img [src]="cat.data.image_url" class="w-4 h-4 rounded object-cover flex-shrink-0" [alt]="cat.data.name">
+            } @else {
+              <lucide-icon [img]="iconMap[cat.data.icon] || Tag" [size]="13"
+                           [style.color]="selectedCategoryId() === cat.id ? cat.data.color : ''"></lucide-icon>
+            }
+
+            {{ cat.data.name }}
+
+            @if (cat.serviceCount > 0) {
+              <span class="text-[10px] opacity-60">{{ cat.serviceCount }}</span>
+            }
+          </button>
+        }
+      </div>
+    }
 
     <!-- Services list header -->
     <div class="flex items-center justify-between mb-3">
       <h2 class="text-white/60 text-xs font-semibold tracking-widest uppercase">
-        {{ selectedCategory() || 'All Services' }}
+        {{ selectedCategoryName() || 'All Services' }}
       </h2>
-      @if (selectedCategory()) {
-        <button (click)="selectedCategory.set('')" class="text-white/30 text-xs hover:text-white/60 transition cursor-pointer">Clear filter</button>
+      @if (selectedCategoryId() !== 0) {
+        <button (click)="selectedCategoryId.set(0)" class="text-white/30 text-xs hover:text-white/60 transition cursor-pointer">
+          Clear filter
+        </button>
       }
     </div>
 
     <!-- Loading -->
-    @if (servicesLoading()) {
+    @if (loading()) {
       <div class="flex items-center justify-center py-16">
         <div class="w-6 h-6 border-2 border-[#7C5CFF]/30 border-t-[#7C5CFF] rounded-full animate-spin"></div>
       </div>
     }
 
     <!-- Empty -->
-    @if (!servicesLoading() && filteredServices().length === 0) {
+    @else if (filteredServices().length === 0) {
       <div class="rounded-2xl border border-white/5 p-10 text-center" style="background-color:#121821">
         <div class="w-12 h-12 rounded-2xl bg-[#7C5CFF]/10 flex items-center justify-center mx-auto mb-3">
           <lucide-icon [img]="Search" [size]="20" class="text-[#7C5CFF]"></lucide-icon>
@@ -80,7 +114,7 @@ import { ServiceCardComponent } from '../../../../shared/components/service-card
     }
 
     <!-- Services grid -->
-    @if (!servicesLoading() && filteredServices().length > 0) {
+    @else {
       <div class="grid grid-cols-2 sm:grid-cols-3 xl:grid-cols-4 gap-3">
         @for (s of filteredServices(); track s.id) {
           <app-service-card
@@ -98,28 +132,39 @@ export class CustomerDiscoverComponent implements OnInit {
   private router = inject(Router);
 
   readonly Search = Search;
-  readonly Scissors = Scissors; readonly Wrench = Wrench; readonly Sparkles = Sparkles;
-  readonly Dumbbell = Dumbbell; readonly Zap = Zap; readonly Car = Car;
-  readonly Camera = Camera; readonly BookOpen = BookOpen; readonly Truck = Truck;
-  readonly Home = Home; readonly Shield = Shield; readonly Coffee = Coffee;
+  readonly Tag = Tag;
+  readonly iconMap = CATEGORY_ICON_MAP;
 
   searchQuery = '';
-  services = signal<ICollectionData<ServiceData>[]>([]);
-  servicesLoading = signal(true);
-  selectedCategory = signal('');
+  loading = signal(true);
+  rawServices = signal<ICollectionData<ServiceData>[]>([]);
+  rawCategories = signal<ICollectionData<CategoryData>[]>([]);
+  selectedCategoryId = signal<number>(0);
   bookNowOpen = signal(false);
   selectedService = signal<ICollectionData<ServiceData> | null>(null);
 
+  /** Categories sorted by number of active services (most → fewest) */
+  sortedCategories = computed(() => {
+    const services = this.rawServices();
+    return this.rawCategories()
+      .map(cat => ({
+        ...cat,
+        serviceCount: services.filter(s => s.data.category_id === cat.id).length,
+      }))
+      .sort((a, b) => b.serviceCount - a.serviceCount);
+  });
+
+  selectedCategoryName = computed(() => {
+    const id = this.selectedCategoryId();
+    if (!id) return '';
+    return this.sortedCategories().find(c => c.id === id)?.data.name ?? '';
+  });
+
   filteredServices = computed(() => {
-    let list = this.services();
-    const cat = this.selectedCategory();
-    if (cat) {
-      // Filter by matching category (tag or description contains the category name)
-      list = list.filter(s =>
-        s.data.tags?.some(t => t.toLowerCase().includes(cat.toLowerCase())) ||
-        s.data.description?.toLowerCase().includes(cat.toLowerCase()) ||
-        s.data.title?.toLowerCase().includes(cat.toLowerCase())
-      );
+    let list = this.rawServices();
+    const catId = this.selectedCategoryId();
+    if (catId) {
+      list = list.filter(s => s.data.category_id === catId);
     }
     const q = this.searchQuery.toLowerCase().trim();
     if (q) list = list.filter(s =>
@@ -130,32 +175,26 @@ export class CustomerDiscoverComponent implements OnInit {
     return list;
   });
 
-  categories = [
-    { name: 'Beauty & Salons',   icon: Scissors,  color: '#7C5CFF', bg: 'rgba(124,92,255,0.12)' },
-    { name: 'Home Repairs',      icon: Wrench,    color: '#3B82F6', bg: 'rgba(59,130,246,0.12)'  },
-    { name: 'Cleaning',          icon: Sparkles,  color: '#14F1C6', bg: 'rgba(20,241,198,0.12)'  },
-    { name: 'Fitness',           icon: Dumbbell,  color: '#22C55E', bg: 'rgba(34,197,94,0.12)'   },
-    { name: 'Automotive',        icon: Car,       color: '#F59E0B', bg: 'rgba(245,158,11,0.12)'  },
-    { name: 'Electrical',        icon: Zap,       color: '#FBBF24', bg: 'rgba(251,191,36,0.12)'  },
-    { name: 'Photography',       icon: Camera,    color: '#EC4899', bg: 'rgba(236,72,153,0.12)'  },
-    { name: 'Tutoring',          icon: BookOpen,  color: '#8B5CF6', bg: 'rgba(139,92,246,0.12)'  },
-    { name: 'Moving & Delivery', icon: Truck,     color: '#14F1C6', bg: 'rgba(20,241,198,0.12)'  },
-    { name: 'Security',          icon: Shield,    color: '#3B82F6', bg: 'rgba(59,130,246,0.12)'  },
-    { name: 'Landscaping',       icon: Home,      color: '#22C55E', bg: 'rgba(34,197,94,0.12)'   },
-    { name: 'Catering',          icon: Coffee,    color: '#EF4444', bg: 'rgba(239,68,68,0.12)'   },
-  ];
-
   ngOnInit() {
+    let done = 0;
+    const check = () => { if (++done === 2) this.loading.set(false); };
+
+    this.collectionService.getDataByCollectionId(CollectionNames.Categories).subscribe({
+      next: (data) => { this.rawCategories.set(data as ICollectionData<CategoryData>[]); check(); },
+      error: check,
+    });
+
     this.collectionService.list<ServiceData>(CollectionNames.Services, {
       sortBy: 'sort_order',
       sortOrder: 'ASC',
     }).subscribe({
-      next: (data) => {
-        this.services.set(data.filter(s => s.data.is_active !== false));
-        this.servicesLoading.set(false);
-      },
-      error: () => this.servicesLoading.set(false),
+      next: (data) => { this.rawServices.set(data.filter(s => s.data.is_active !== false)); check(); },
+      error: check,
     });
+  }
+
+  toggleCategory(id: number) {
+    this.selectedCategoryId.set(this.selectedCategoryId() === id ? 0 : id);
   }
 
   openBookNow(service: ICollectionData<ServiceData>) {
@@ -174,7 +213,10 @@ export class CustomerDiscoverComponent implements OnInit {
     this.selectedService.set(null);
   }
 
-  filterByCategory(name: string) {
-    this.selectedCategory.set(this.selectedCategory() === name ? '' : name);
+  hexToRgba(hex: string, alpha: number): string {
+    const r = parseInt(hex.slice(1, 3), 16);
+    const g = parseInt(hex.slice(3, 5), 16);
+    const b = parseInt(hex.slice(5, 7), 16);
+    return `rgba(${r},${g},${b},${alpha})`;
   }
 }
