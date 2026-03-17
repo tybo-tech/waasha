@@ -1,12 +1,11 @@
 import { Component, inject, signal, OnInit } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
-import { LucideAngularModule, MapPin, Car, Home, DollarSign, Save, CheckCircle, UploadCloud, User } from 'lucide-angular';
-import { CollectionDataService } from '../../../../services/collection.data.service';
-import { CollectionNames, ICollectionData } from '../../../../models/ICollection';
-import { ProviderSettingsData, TravelMode } from '../../../../models/service.model';
+import { LucideAngularModule, MapPin, Car, Home, DollarSign, Save, CheckCircle, UploadCloud, Briefcase } from 'lucide-angular';
 import { UserService } from '../../../../services/user.service';
 import { UploadService } from '../../../../shared/upload-input/UploadService';
+import { User } from '../../../../models/User';
+import { TravelMode } from '../../../../models/service.model';
 
 @Component({
   selector: 'app-provider-settings',
@@ -21,52 +20,48 @@ import { UploadService } from '../../../../shared/upload-input/UploadService';
     <p class="text-white/30 text-xs mt-0.5">Configure your service area and business details</p>
   </div>
 
-  @if (loading()) {
-    <div class="flex items-center justify-center py-20">
-      <div class="w-6 h-6 border-2 border-[#14F1C6]/30 border-t-[#14F1C6] rounded-full animate-spin"></div>
-    </div>
-  }
-
-  @if (!loading()) {
-    <!-- Profile Picture -->
+  <!-- Profile -->
     <div class="rounded-2xl border border-white/5 p-6 space-y-5" style="background-color:#121821">
-      <div class="flex items-center gap-3 border-b border-white/5 pb-4">
-        <div class="w-9 h-9 rounded-xl bg-[#7C5CFF]/10 flex items-center justify-center flex-shrink-0">
-          <lucide-icon [img]="UserIcon" [size]="17" class="text-[#7C5CFF]"></lucide-icon>
-        </div>
-        <div>
-          <p class="text-white/80 font-semibold text-sm">Profile Picture</p>
-          <p class="text-white/30 text-xs">Shown to customers on your profile and listings</p>
-        </div>
-      </div>
-      <input type="file" #profilePic (change)="onProfilePicChange(profilePic.files)" accept="image/*" class="hidden">
+      <p class="text-white/50 text-xs font-semibold uppercase tracking-widest border-b border-white/5 pb-3">Profile</p>
+      <input type="file" #picInput (change)="onProfilePicChange(picInput.files)" accept="image/*" class="hidden">
       <div class="flex items-center gap-5">
-        <div class="w-20 h-20 rounded-2xl overflow-hidden flex-shrink-0 border border-white/10" style="background:rgba(124,92,255,0.12)">
+        <div class="relative w-20 h-20 flex-shrink-0">
           @if (form.profile_image_url) {
-            <img [src]="form.profile_image_url" class="w-full h-full object-cover" alt="Profile picture">
+            <img [src]="form.profile_image_url" class="w-20 h-20 rounded-2xl object-cover border border-white/10" alt="Profile">
           } @else {
-            <div class="w-full h-full flex items-center justify-center">
-              <lucide-icon [img]="UserIcon" [size]="28" class="text-white/20"></lucide-icon>
+            <div class="w-20 h-20 rounded-2xl bg-gradient-to-br from-[#14F1C6] to-[#3B82F6] flex items-center justify-center text-2xl font-bold text-white">
+              {{ initials }}
             </div>
           }
-        </div>
-        <div class="flex flex-col gap-2">
-          <button type="button" (click)="profilePic.click()"
-                  class="flex items-center gap-2 px-4 py-2 rounded-xl border border-white/10 text-white/50 text-xs hover:text-white/80 hover:bg-white/5 transition cursor-pointer">
-            @if (profileUploading) {
-              <div class="w-3.5 h-3.5 border-2 border-white/20 border-t-white/60 rounded-full animate-spin"></div>
-              Uploading…
-            } @else {
-              <lucide-icon [img]="UploadCloud" [size]="13"></lucide-icon>
-              {{ form.profile_image_url ? 'Change Photo' : 'Upload Photo' }}
-            }
+          <button type="button" (click)="picInput.click()"
+                  class="absolute -bottom-2 -right-2 w-7 h-7 rounded-full bg-[#14F1C6] flex items-center justify-center border-2 border-[#121821] cursor-pointer hover:opacity-80 transition">
+            <lucide-icon [img]="UploadCloud" [size]="11" class="text-black"></lucide-icon>
           </button>
-          @if (form.profile_image_url) {
-            <button type="button" (click)="form.profile_image_url = ''"
-                    class="px-4 py-2 rounded-xl border border-red-500/20 text-red-400/70 text-xs hover:text-red-400 hover:bg-red-500/8 transition cursor-pointer text-left">
-              Remove Photo
+        </div>
+        <div class="flex-1 min-w-0">
+          <p class="text-white/80 font-semibold truncate" style="font-family:'Sora',sans-serif">{{ form.name || 'Provider Name' }}</p>
+          <p class="text-white/30 text-xs mb-2">{{ form.business_name || 'Service Provider' }}</p>
+          @if (profileUploading) {
+            <p class="text-[#14F1C6] text-xs">Uploading…</p>
+          } @else {
+            <button type="button" (click)="picInput.click()" class="text-[#14F1C6] text-xs hover:opacity-70 transition cursor-pointer">
+              {{ form.profile_image_url ? 'Change photo' : 'Upload photo' }}
             </button>
           }
+        </div>
+      </div>
+      <div class="grid sm:grid-cols-2 gap-4 pt-1">
+        <div>
+          <label class="text-white/40 text-xs font-medium block mb-1.5">Full Name</label>
+          <input type="text" [(ngModel)]="form.name" placeholder="Your full name"
+                 class="w-full px-4 py-2.5 rounded-xl border border-white/8 text-white/80 text-sm focus:outline-none focus:border-[#14F1C6]/40 transition placeholder-white/20"
+                 style="background-color:#0B0F14">
+        </div>
+        <div>
+          <label class="text-white/40 text-xs font-medium block mb-1.5">Phone</label>
+          <input type="tel" [(ngModel)]="form.phone" placeholder="+27 XX XXX XXXX"
+                 class="w-full px-4 py-2.5 rounded-xl border border-white/8 text-white/80 text-sm focus:outline-none focus:border-[#14F1C6]/40 transition placeholder-white/20"
+                 style="background-color:#0B0F14">
         </div>
       </div>
     </div>
@@ -78,6 +73,39 @@ import { UploadService } from '../../../../shared/upload-input/UploadService';
         <div>
           <p class="text-white/80 font-semibold text-sm">Service Area</p>
           <p class="text-white/30 text-xs">How far will you travel to customers?</p>
+        </div>
+      </div>
+
+      <!-- Base address -->
+      <div class="grid sm:grid-cols-2 gap-4">
+        <div class="sm:col-span-2">
+          <label class="text-white/40 text-xs font-medium block mb-1.5">Base Address</label>
+          <input type="text" [(ngModel)]="form.address" placeholder="Your operating address"
+                 class="w-full px-4 py-2.5 rounded-xl border border-white/8 text-white/80 text-sm focus:outline-none focus:border-[#14F1C6]/40 transition placeholder-white/20"
+                 style="background-color:#0B0F14">
+        </div>
+        <div>
+          <label class="text-white/40 text-xs font-medium block mb-1.5">City</label>
+          <input type="text" [(ngModel)]="form.city" placeholder="Johannesburg"
+                 class="w-full px-4 py-2.5 rounded-xl border border-white/8 text-white/80 text-sm focus:outline-none focus:border-[#14F1C6]/40 transition placeholder-white/20"
+                 style="background-color:#0B0F14">
+        </div>
+        <div>
+          <label class="text-white/40 text-xs font-medium block mb-1.5">Province</label>
+          <select [(ngModel)]="form.province"
+                  class="w-full px-4 py-2.5 rounded-xl border border-white/8 text-white/80 text-sm focus:outline-none focus:border-[#14F1C6]/40 transition cursor-pointer"
+                  style="background-color:#0B0F14">
+            <option value="">Select province</option>
+            <option>Gauteng</option>
+            <option>Western Cape</option>
+            <option>KwaZulu-Natal</option>
+            <option>Eastern Cape</option>
+            <option>Limpopo</option>
+            <option>Mpumalanga</option>
+            <option>North West</option>
+            <option>Free State</option>
+            <option>Northern Cape</option>
+          </select>
         </div>
       </div>
 
@@ -140,7 +168,7 @@ import { UploadService } from '../../../../shared/upload-input/UploadService';
     <div class="rounded-2xl border border-white/5 p-6 space-y-5" style="background-color:#121821">
       <div class="flex items-center gap-3 border-b border-white/5 pb-4">
         <div class="w-9 h-9 rounded-xl bg-[#3B82F6]/10 flex items-center justify-center flex-shrink-0">
-          <lucide-icon [img]="Home" [size]="17" class="text-[#3B82F6]"></lucide-icon>
+          <lucide-icon [img]="Briefcase" [size]="17" class="text-[#3B82F6]"></lucide-icon>
         </div>
         <div>
           <p class="text-white/80 font-semibold text-sm">Business Profile</p>
@@ -186,42 +214,47 @@ import { UploadService } from '../../../../shared/upload-input/UploadService';
         {{ saving() ? 'Saving…' : 'Save Settings' }}
       </button>
     </div>
-  }
 
 </div>
   `,
 })
 export class ProviderSettingsComponent implements OnInit {
-  private collectionService = inject(CollectionDataService);
   private userService = inject(UserService);
+  private uploadService = inject(UploadService);
 
   readonly MapPin = MapPin;
   readonly Car = Car;
   readonly Home = Home;
+  readonly Briefcase = Briefcase;
   readonly DollarSign = DollarSign;
   readonly Save = Save;
   readonly CheckCircle = CheckCircle;
   readonly UploadCloud = UploadCloud;
-  readonly UserIcon = User;
 
-  private uploadService = inject(UploadService);
   profileUploading = false;
-
-  loading = signal(true);
   saving = signal(false);
   saved = signal(false);
   saveError = signal('');
 
-  private existingRecord: ICollectionData<ProviderSettingsData> | null = null;
-
-  form: ProviderSettingsData = {
-    service_radius_km: 15,
-    travel_mode: 'provider_travels',
-    base_callout_fee: 0,
+  form = {
+    // Direct user fields
+    name: '',
+    phone: '',
+    address: '',
+    city: '',
+    province: '',
+    profile_image_url: '',
+    // Stored in user.metadata
     business_name: '',
     bio: '',
-    profile_image_url: '',
+    travel_mode: 'provider_travels' as TravelMode,
+    service_radius_km: 15,
+    base_callout_fee: 0,
   };
+
+  get initials(): string {
+    return (this.form.name || '?').split(' ').map(w => w[0]).slice(0, 2).join('').toUpperCase();
+  }
 
   travelModes: { value: TravelMode; label: string; desc: string; icon: any }[] = [
     { value: 'provider_travels',          label: 'I Travel',        desc: 'You go to the customer',     icon: Car  },
@@ -230,23 +263,25 @@ export class ProviderSettingsComponent implements OnInit {
   ];
 
   ngOnInit() {
-    const providerId = this.userService.getUser?.id;
-    if (!providerId) { this.loading.set(false); return; }
-
-    this.collectionService.getChildren(providerId, CollectionNames.ProviderSettings).subscribe({
-      next: (records) => {
-        if (records.length) {
-          this.existingRecord = records[0] as ICollectionData<ProviderSettingsData>;
-          this.form = { ...this.form, ...this.existingRecord.data };
-        }
-        this.loading.set(false);
-      },
-      error: () => this.loading.set(false),
-    });
+    const user = this.userService.getUser;
+    if (!user) return;
+    this.form = {
+      name:              user.name              ?? '',
+      phone:             user.phone             ?? '',
+      address:           user.address           ?? '',
+      city:              user.city              ?? '',
+      province:          user.province          ?? '',
+      profile_image_url: user.profile_image_url ?? '',
+      business_name:     user.metadata?.business_name    ?? '',
+      bio:               user.metadata?.bio               ?? '',
+      travel_mode:      (user.metadata?.travel_mode as TravelMode) ?? 'provider_travels',
+      service_radius_km: user.metadata?.service_radius_km ?? 15,
+      base_callout_fee:  user.metadata?.base_callout_fee  ?? 0,
+    };
   }
 
   onProfilePicChange(files: FileList | null) {
-    if (!files || !files.length) return;
+    if (!files?.length) return;
     this.profileUploading = true;
     this.uploadService.onUpload(files, (url) => {
       this.form.profile_image_url = url;
@@ -255,28 +290,34 @@ export class ProviderSettingsComponent implements OnInit {
   }
 
   save() {
-    const providerId = this.userService.getUser?.id;
-    if (!providerId) return;
+    const user = this.userService.getUser;
+    if (!user) return;
 
     this.saving.set(true);
     this.saveError.set('');
     this.saved.set(false);
 
-    const payload: ICollectionData<ProviderSettingsData> = {
-      id: this.existingRecord?.id ?? 0,
-      parent_id: providerId,
-      website_id: CollectionNames.WebsiteId,
-      collection_id: CollectionNames.ProviderSettings,
-      data: { ...this.form },
+    const updated: User = {
+      ...user,
+      name:              this.form.name,
+      phone:             this.form.phone,
+      address:           this.form.address,
+      city:              this.form.city,
+      province:          this.form.province,
+      profile_image_url: this.form.profile_image_url,
+      metadata: {
+        ...user.metadata,
+        business_name:     this.form.business_name,
+        bio:               this.form.bio,
+        travel_mode:       this.form.travel_mode,
+        service_radius_km: this.form.service_radius_km,
+        base_callout_fee:  this.form.base_callout_fee,
+      },
     };
 
-    const op = this.existingRecord
-      ? this.collectionService.updateData(payload)
-      : this.collectionService.addData(payload);
-
-    op.subscribe({
-      next: (saved) => {
-        this.existingRecord = saved as ICollectionData<ProviderSettingsData>;
+    this.userService.save(updated).subscribe({
+      next: (savedUser) => {
+        this.userService.updateUserState(savedUser);
         this.saving.set(false);
         this.saved.set(true);
         setTimeout(() => this.saved.set(false), 3000);

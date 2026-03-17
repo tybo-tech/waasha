@@ -8,7 +8,12 @@ export interface UserMetadata {
   preferred_contact_method?: 'email' | 'phone' | 'sms' | 'whatsapp';
   service_preferences?: string[];    // shared list of service ids the user is interested in
 
-  // Role-scoped metadata
+  // Provider business settings (stored here instead of a separate collection)
+  business_name?: string;
+  bio?: string;
+  travel_mode?: 'provider_travels' | 'customer_comes_to_provider' | 'both';
+  service_radius_km?: number;
+  base_callout_fee?: number;
 }
 
 export interface User {

@@ -160,6 +160,7 @@ export class BookNowComponent implements OnChanges {
         status: 'pending',
         service_title: this.service.data.title,
         customer_name: user.name,
+        ...(this.service.data.image_url ? { image_url: this.service.data.image_url } : {}),
         ...(this.bookNotes ? { customer_notes: this.bookNotes } : {}),
       },
     };
