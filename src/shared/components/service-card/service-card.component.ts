@@ -18,8 +18,8 @@ export type ServiceCardMode = 'customer' | 'provider' | 'admin';
 <div class="rounded-2xl border border-white/5 overflow-hidden hover:border-white/10 transition group cursor-pointer flex flex-col h-full"
      style="background-color:#121821">
 
-  <!-- Portrait image area (3:4) -->
-  <div class="relative overflow-hidden flex-shrink-0" style="aspect-ratio:3/4">
+  <!-- Portrait image area (~3:2.8, reduced height) -->
+  <div class="relative overflow-hidden flex-shrink-0" style="aspect-ratio:3/2.8">
     @if (service.data.image_url) {
       <img [src]="service.data.image_url" [alt]="service.data.title"
            class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300">
