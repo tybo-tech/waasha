@@ -55,7 +55,8 @@ export type CollectionIds =
   | 'reviews'
   | 'provider_settings'
   | 'example'
-  | 'contact_details';
+  | 'contact_details'
+  | 'website_settings';
 
 export enum CollectionNames {
   WebsiteId = 'waasha',
@@ -68,4 +69,5 @@ export enum CollectionNames {
   Reviews = 'reviews',
   ProviderSettings = 'provider_settings',
   ContactDetails = 'contact_details',
+  WebsiteSettings = 'website_settings',
 }

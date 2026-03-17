@@ -62,6 +62,11 @@ export const routes: Routes = [
         loadComponent: () =>
           import('./pages/admin/services/admin-services.component').then(m => m.AdminServicesComponent),
       },
+      {
+        path: 'website-settings',
+        loadComponent: () =>
+          import('./pages/admin/website-settings/website-settings.component').then(m => m.WebsiteSettingsComponent),
+      },
     ],
   },
   // Provider (with child routes)

@@ -7,7 +7,7 @@
 
     <!-- Background image + overlay -->
     <div class="absolute inset-0">
-      <img src="/images/hero-bg.png" alt="" class="w-full h-full object-cover object-center opacity-[0.18] scale-105">
+      <img [src]="s().hero_bg_image" alt="" class="w-full h-full object-cover object-center opacity-[0.18] scale-105">
       <div class="absolute inset-0 bg-gradient-to-b from-waasha-bg/70 via-waasha-bg/30 to-waasha-bg"></div>
     </div>
 
@@ -21,23 +21,22 @@
       <!-- Badge -->
       <div class="inline-flex items-center gap-2 bg-waasha-surface border border-white/10 rounded-full px-4 py-2 mb-8">
         <span class="w-2 h-2 rounded-full bg-waasha-teal animate-pulse"></span>
-        <span class="text-waasha-teal text-sm font-medium">Now live in your city</span>
+        <span class="text-waasha-teal text-sm font-medium">{{ s().hero_badge_label }}</span>
       </div>
 
       <!-- Headline -->
       <h1 class="text-5xl sm:text-6xl lg:text-7xl font-bold text-waasha-text leading-[1.1] mb-6 max-w-4xl"
           style="font-family:'Sora',sans-serif">
-        Your City.<br>
-        Your Services.<br>
+        {{ s().hero_headline_line1 }}<br>
+        {{ s().hero_headline_line2 }}<br>
         <span class="text-transparent bg-clip-text bg-gradient-to-r from-waasha-blue to-waasha-teal">
-          On Demand.
+          {{ s().hero_headline_line3 }}
         </span>
       </h1>
 
       <!-- Sub-headline -->
       <p class="text-waasha-muted text-xl max-w-2xl mb-10 leading-relaxed">
-        Discover and book trusted local professionals — salons, repairs, cleaning, fitness and more.
-        Real-time availability, instant booking, zero hassle.
+        {{ s().hero_subheadline }}
       </p>
 
       <!-- Search bar -->
@@ -64,13 +63,13 @@
           (click)="onSearch()"
           class="bg-waasha-blue hover:bg-blue-500 text-white font-semibold px-8 py-3.5 rounded-xl transition whitespace-nowrap text-sm glow-blue"
         >
-          Find Services
+          {{ s().hero_cta_label }}
         </button>
       </div>
 
       <!-- Stats row -->
       <div class="flex flex-wrap items-center gap-x-10 gap-y-4">
-        @for (stat of stats; track stat.label; let last = $last) {
+        @for (stat of stats(); track stat.label; let last = $last) {
           <div>
             <p class="text-3xl font-bold text-waasha-text leading-none" style="font-family:'Sora',sans-serif">{{ stat.value }}</p>
             <p class="text-waasha-muted text-sm mt-1">{{ stat.label }}</p>
@@ -90,12 +89,12 @@
 
       <!-- Heading -->
       <div class="text-center mb-14">
-        <span class="text-waasha-teal text-sm font-semibold tracking-widest uppercase mb-3 block">What We Offer</span>
+        <span class="text-waasha-teal text-sm font-semibold tracking-widest uppercase mb-3 block">{{ s().services_section_label }}</span>
         <h2 class="text-3xl sm:text-4xl font-bold text-waasha-text mb-4" style="font-family:'Sora',sans-serif">
-          Every Service You Need
+          {{ s().services_section_title }}
         </h2>
         <p class="text-waasha-muted text-lg max-w-xl mx-auto">
-          From beauty to repairs — skilled professionals near you, available today.
+          {{ s().services_section_subtitle }}
         </p>
       </div>
 
@@ -270,7 +269,7 @@
   <section class="relative py-28 px-4 sm:px-6 lg:px-8 overflow-hidden">
     <!-- Background image -->
     <div class="absolute inset-0 pointer-events-none">
-      <img src="/images/value-bg.jpg" alt="" class="w-full h-full object-cover opacity-[0.07]">
+      <img [src]="s().value_bg_image" alt="" class="w-full h-full object-cover opacity-[0.07]">
       <div class="absolute inset-0 bg-gradient-to-r from-waasha-bg via-waasha-bg/95 to-waasha-bg/80"></div>
     </div>
     <!-- Glow -->
@@ -281,13 +280,12 @@
 
         <!-- Left: copy -->
         <div>
-          <span class="text-waasha-teal text-sm font-semibold tracking-widest uppercase mb-4 block">Why Waasha</span>
+          <span class="text-waasha-teal text-sm font-semibold tracking-widest uppercase mb-4 block">{{ s().value_section_label }}</span>
           <h2 class="text-3xl sm:text-4xl font-bold text-waasha-text mb-6 leading-tight" style="font-family:'Sora',sans-serif">
-            Built for Trust,<br>Designed for Speed
+            {{ s().value_section_title }}
           </h2>
           <p class="text-waasha-muted text-lg leading-relaxed mb-8">
-            We built Waasha because finding a reliable local professional shouldn't feel like a lottery.
-            Every provider is verified, every booking is protected, every experience is tracked.
+            {{ s().value_section_description }}
           </p>
           <ul class="space-y-3 mb-10">
             @for (item of ['Background-checked professionals', 'Transparent pricing — no hidden fees', 'Live GPS tracking & arrival alerts', 'Money-back guarantee on every booking']; track item) {
@@ -373,17 +371,16 @@
 
         <div class="relative z-10 grid grid-cols-1 lg:grid-cols-2 gap-12 items-center">
           <div>
-            <span class="text-waasha-blue text-sm font-semibold tracking-widest uppercase mb-4 block">For Business</span>
+            <span class="text-waasha-blue text-sm font-semibold tracking-widest uppercase mb-4 block">{{ s().business_section_label }}</span>
             <h2 class="text-3xl sm:text-4xl font-bold text-waasha-text mb-5 leading-tight" style="font-family:'Sora',sans-serif">
-              Grow Your Business<br>the Smart Way
+              {{ s().business_section_title }}
             </h2>
             <p class="text-waasha-muted text-lg leading-relaxed mb-8">
-              Join thousands of professionals already using Waasha to manage bookings, attract new clients,
-              and grow their revenue — all from one dashboard.
+              {{ s().business_section_description }}
             </p>
             <div class="flex flex-wrap gap-3">
               <button class="inline-flex items-center gap-2 bg-waasha-blue hover:bg-blue-500 text-white font-semibold px-7 py-3.5 rounded-xl transition text-sm glow-blue">
-                Register Your Business
+                {{ s().business_cta_label }}
                 <lucide-icon [img]="ArrowRight" [size]="15"></lucide-icon>
               </button>
               <button class="inline-flex items-center gap-2 border border-white/15 hover:border-white/30 text-waasha-muted hover:text-waasha-text px-7 py-3.5 rounded-xl transition text-sm">
@@ -445,13 +442,13 @@
     <div class="max-w-3xl mx-auto text-center">
       <div class="inline-flex items-center gap-2 bg-waasha-surface border border-waasha-teal/20 rounded-full px-4 py-2 mb-8">
         <span class="w-2 h-2 rounded-full bg-waasha-teal animate-pulse"></span>
-        <span class="text-waasha-teal text-sm font-medium">Early Access</span>
+        <span class="text-waasha-teal text-sm font-medium">{{ s().newsletter_badge_label }}</span>
       </div>
       <h2 class="text-3xl sm:text-4xl font-bold text-waasha-text mb-5 leading-tight" style="font-family:'Sora',sans-serif">
-        Be the First to Know<br>When We Launch Near You
+        {{ s().newsletter_title }}
       </h2>
       <p class="text-waasha-muted text-lg mb-10">
-        Drop your email and we'll notify you the moment Waasha goes live in your area.
+        {{ s().newsletter_subtitle }}
       </p>
       <form
         (ngSubmit)="onNewsletter()"

@@ -1,4 +1,4 @@
-import { Component, inject, signal, OnInit } from '@angular/core';
+import { Component, inject, signal, computed, OnInit } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { Router } from '@angular/router';
@@ -15,6 +15,38 @@ import { Footer } from '../../../shared/components/footer/footer';
 import { CollectionDataService } from '../../../services/collection.data.service';
 import { CollectionNames, ICollectionData } from '../../../models/ICollection';
 import { ServiceData } from '../../../models/service.model';
+import { WebsiteSettingsData } from '../../../models/website-settings.model';
+
+const SITE_DEFAULTS: Required<WebsiteSettingsData> = {
+  hero_bg_image: '/images/hero-bg.png',
+  hero_badge_label: 'Now live in your city',
+  hero_headline_line1: 'Your City.',
+  hero_headline_line2: 'Your Services.',
+  hero_headline_line3: 'On Demand.',
+  hero_subheadline: 'Discover and book trusted local professionals — salons, repairs, cleaning, fitness and more. Real-time availability, instant booking, zero hassle.',
+  hero_cta_label: 'Find Services',
+  stat1_value: '2,000+', stat1_label: 'Service Providers',
+  stat2_value: '50k+',   stat2_label: 'Happy Customers',
+  stat3_value: '30+',    stat3_label: 'Categories',
+  stat4_value: '4.9★',   stat4_label: 'Average Rating',
+  services_section_label: 'What We Offer',
+  services_section_title: 'Every Service You Need',
+  services_section_subtitle: 'From beauty to repairs — skilled professionals near you, available today.',
+  value_bg_image: '/images/value-bg.jpg',
+  value_section_label: 'Why Waasha',
+  value_section_title: 'Built for Trust, Designed for Speed',
+  value_section_description: "We built Waasha because finding a reliable local professional shouldn't feel like a lottery. Every provider is verified, every booking is protected, every experience is tracked.",
+  business_section_label: 'For Business',
+  business_section_title: 'Grow Your Business the Smart Way',
+  business_section_description: 'Join thousands of professionals already using Waasha to manage bookings, attract new clients, and grow their revenue — all from one dashboard.',
+  business_cta_label: 'Register Your Business',
+  newsletter_badge_label: 'Early Access',
+  newsletter_title: 'Be the First to Know When We Launch Near You',
+  newsletter_subtitle: "Drop your email and we'll notify you the moment Waasha goes live in your area.",
+  site_name: 'Waasha',
+  logo_url: '/logo.png',
+  primary_color: '#7C5CFF',
+};
 
 @Component({
   selector: 'app-landing',
@@ -48,7 +80,19 @@ export class LandingComponent implements OnInit {
   serviceQuery = '';
   newsletterEmail = '';
 
-  // Data
+  // Website settings loaded from DB, merged with defaults
+  private rawSettings = signal<WebsiteSettingsData>(SITE_DEFAULTS);
+  s = computed(() => ({ ...SITE_DEFAULTS, ...this.rawSettings() }));
+
+  // Stats driven by settings
+  stats = computed(() => [
+    { value: this.s().stat1_value, label: this.s().stat1_label },
+    { value: this.s().stat2_value, label: this.s().stat2_label },
+    { value: this.s().stat3_value, label: this.s().stat3_label },
+    { value: this.s().stat4_value, label: this.s().stat4_label },
+  ]);
+
+  // Data — static (categories/icons are handled dynamically in discover)
   services = [
     { name: 'Beauty & Salons', icon: Scissors,        color: '#7C5CFF', bg: 'rgba(124,92,255,0.12)' },
     { name: 'Home Repairs',    icon: Wrench,           color: '#3B82F6', bg: 'rgba(59,130,246,0.12)'  },
@@ -149,26 +193,27 @@ export class LandingComponent implements OnInit {
     },
   ];
 
-  stats = [
-    { value: '2,000+', label: 'Service Providers' },
-    { value: '50k+',   label: 'Happy Customers'   },
-    { value: '30+',    label: 'Categories'         },
-    { value: '4.9★',   label: 'Average Rating'     },
-  ];
-
   ratingArray = [1, 2, 3, 4, 5];
 
   featuredServices = signal<ICollectionData<ServiceData>[]>([]);
   featuredLoading = signal(true);
 
   ngOnInit() {
+    // Load website settings (single record)
+    this.collectionService.list<WebsiteSettingsData>(CollectionNames.WebsiteSettings, {
+      limit: 1,
+    }).subscribe({
+      next: (records) => {
+        if (records.length > 0) this.rawSettings.set(records[0].data);
+      },
+    });
+
+    // Load featured services
     this.collectionService.list<ServiceData>(CollectionNames.Services, {
       isFeatured: true,
-      sortBy: 'sort_order',
-      sortOrder: 'ASC',
     }).subscribe({
-      next: (data) => {
-        this.featuredServices.set(data.filter(s => s.data.is_active !== false));
+      next: (records) => {
+        this.featuredServices.set(records);
         this.featuredLoading.set(false);
       },
       error: () => this.featuredLoading.set(false),
