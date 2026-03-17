@@ -5,11 +5,12 @@ import { CollectionDataService } from '../../../../services/collection.data.serv
 import { CollectionNames, ICollectionData } from '../../../../models/ICollection';
 import { BookingData } from '../../../../models/booking.model';
 import { DrawerComponent } from '../../../../shared/components/drawer/drawer.component';
+import { BookingCardComponent } from '../../../../shared/components/booking-card/booking-card.component';
 
 @Component({
   selector: 'app-admin-bookings',
   standalone: true,
-  imports: [CommonModule, LucideAngularModule, DrawerComponent],
+  imports: [CommonModule, LucideAngularModule, DrawerComponent, BookingCardComponent],
   template: `
 <!-- Detail Drawer -->
 <app-drawer [open]="drawerOpen" title="Booking Details" (closed)="closeDrawer()">
@@ -102,57 +103,25 @@ import { DrawerComponent } from '../../../../shared/components/drawer/drawer.com
     <!-- Mobile cards -->
     <div class="sm:hidden divide-y divide-white/4">
       @for (b of filtered; track b.id) {
-        <div class="px-4 py-4 cursor-pointer hover:bg-white/2 transition" (click)="openDetail(b)">
-          <div class="flex items-start justify-between mb-1">
-            <p class="text-white/80 text-sm font-medium">{{ b.data.service_title ?? 'Service #' + b.data.service_id }}</p>
-            <span class="text-xs px-2 py-0.5 rounded-full border font-medium ml-2 flex-shrink-0"
-                  [ngClass]="statusConfig[b.data.status]?.cls">
-              {{ statusConfig[b.data.status]?.label }}
-            </span>
-          </div>
-          <p class="text-white/40 text-xs">{{ b.data.customer_name ?? '#' + b.data.customer_id }} â†’ {{ b.data.provider_name ?? '#' + b.data.provider_id }}</p>
-          <div class="flex items-center justify-between mt-2">
-            <p class="text-white/25 text-xs">{{ b.data.booking_date }}, {{ b.data.booking_time }}</p>
-            <p class="text-white/60 text-sm font-semibold">R {{ b.data.total_price | number:'1.0-0' }}</p>
-          </div>
-        </div>
+        <app-booking-card
+          [booking]="b"
+          mode="admin"
+          (cardClicked)="openDetail($event)">
+        </app-booking-card>
       }
     </div>
 
-    <!-- Desktop table -->
-    <div class="hidden sm:block overflow-x-auto">
-      <table class="w-full text-sm">
-        <thead>
-          <tr class="border-b border-white/5">
-            <th class="text-left text-white/30 text-xs font-medium px-5 py-3">ID</th>
-            <th class="text-left text-white/30 text-xs font-medium px-4 py-3">Service</th>
-            <th class="text-left text-white/30 text-xs font-medium px-4 py-3">Customer</th>
-            <th class="text-left text-white/30 text-xs font-medium px-4 py-3">Date</th>
-            <th class="text-left text-white/30 text-xs font-medium px-4 py-3">Status</th>
-            <th class="text-right text-white/30 text-xs font-medium px-5 py-3">Amount</th>
-          </tr>
-        </thead>
-        <tbody class="divide-y divide-white/4">
-          @for (b of filtered; track b.id) {
-            <tr class="hover:bg-white/2 transition cursor-pointer" (click)="openDetail(b)">
-              <td class="px-5 py-3.5 text-white/40 text-xs font-mono">#{{ b.id }}</td>
-              <td class="px-4 py-3.5">
-                <p class="text-white/80 font-medium text-sm">{{ b.data.service_title ?? 'â€”' }}</p>
-                <p class="text-white/30 text-xs">{{ b.data.provider_name ?? 'Provider #' + b.data.provider_id }}</p>
-              </td>
-              <td class="px-4 py-3.5 text-white/60 text-sm">{{ b.data.customer_name ?? '#' + b.data.customer_id }}</td>
-              <td class="px-4 py-3.5 text-white/40 text-xs">{{ b.data.booking_date }}, {{ b.data.booking_time }}</td>
-              <td class="px-4 py-3.5">
-                <span class="text-xs px-2 py-0.5 rounded-full border font-medium"
-                      [ngClass]="statusConfig[b.data.status]?.cls">
-                  {{ statusConfig[b.data.status]?.label }}
-                </span>
-              </td>
-              <td class="px-5 py-3.5 text-right text-white/70 font-semibold text-sm">R {{ b.data.total_price | number:'1.0-0' }}</td>
-            </tr>
-          }
-        </tbody>
-      </table>
+    <!-- Desktop card grid -->
+    <div class="hidden sm:block p-5">
+      <div class="grid sm:grid-cols-2 xl:grid-cols-3 gap-4">
+        @for (b of filtered; track b.id) {
+          <app-booking-card
+            [booking]="b"
+            mode="admin"
+            (cardClicked)="openDetail($event)">
+          </app-booking-card>
+        }
+      </div>
     </div>
   }
 </div>

@@ -9,11 +9,12 @@ import { CollectionNames, ICollectionData } from '../../../../models/ICollection
 import { BookingData, BookingStatus } from '../../../../models/booking.model';
 import { UserService } from '../../../../services/user.service';
 import { DrawerComponent } from '../../../../shared/components/drawer/drawer.component';
+import { BookingCardComponent } from '../../../../shared/components/booking-card/booking-card.component';
 
 @Component({
   selector: 'app-customer-bookings',
   standalone: true,
-  imports: [CommonModule, LucideAngularModule, DrawerComponent],
+  imports: [CommonModule, LucideAngularModule, DrawerComponent, BookingCardComponent],
   template: `
 <!-- Detail drawer -->
 <app-drawer [open]="drawerOpen" title="Booking Details" (closed)="closeDrawer()">
@@ -81,42 +82,15 @@ import { DrawerComponent } from '../../../../shared/components/drawer/drawer.com
     @if (upcoming().length) {
       <div>
         <h2 class="text-white/60 text-xs font-semibold tracking-widest uppercase mb-3">Upcoming</h2>
-        <div class="space-y-3">
+        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
           @for (b of upcoming(); track b.id) {
-            <div class="rounded-2xl border border-white/5 p-4 sm:p-5 cursor-pointer hover:border-white/10 transition"
-                 style="background-color:#121821"
-                 (click)="openDetail(b)">
-              <div class="flex items-start gap-4">
-                <div class="w-11 h-11 rounded-xl bg-gradient-to-br from-[#3B82F6]/60 to-[#7C5CFF]/60 flex items-center justify-center text-sm font-bold text-white flex-shrink-0">
-                  {{ initials(b.data.provider_name) }}
-                </div>
-                <div class="flex-1 min-w-0">
-                  <div class="flex items-center justify-between mb-1">
-                    <p class="text-white/80 font-semibold text-sm truncate">{{ b.data.service_title ?? 'Service' }}</p>
-                    <span class="text-xs px-2 py-0.5 rounded-full border font-medium ml-2 flex-shrink-0"
-                          [ngClass]="statusConfig[b.data.status]?.cls">{{ statusConfig[b.data.status]?.label }}</span>
-                  </div>
-                  <p class="text-white/40 text-xs mb-2">{{ b.data.provider_name ?? 'Provider #' + b.data.provider_id }}</p>
-                  <div class="flex items-center gap-3 flex-wrap">
-                    <span class="flex items-center gap-1 text-white/30 text-xs">
-                      <lucide-icon [img]="Calendar" [size]="11"></lucide-icon>
-                      {{ b.data.booking_date }}, {{ b.data.booking_time }}
-                    </span>
-                    <span class="flex items-center gap-1 text-white/60 font-semibold text-sm ml-auto">
-                      R {{ b.data.total_price | number:'1.0-0' }}
-                    </span>
-                  </div>
-                </div>
-              </div>
-              @if (b.data.status === 'pending') {
-                <div class="mt-3 pt-3 border-t border-white/5" (click)="$event.stopPropagation()">
-                  <button (click)="cancel(b)" [disabled]="updating()"
-                          class="text-xs text-red-400/70 hover:text-red-400 transition cursor-pointer disabled:opacity-50">
-                    Cancel booking
-                  </button>
-                </div>
-              }
-            </div>
+            <app-booking-card
+              [booking]="b"
+              mode="customer"
+              [updating]="updating()"
+              (cardClicked)="openDetail($event)"
+              (cancelled)="cancel($event)">
+            </app-booking-card>
           }
         </div>
       </div>
@@ -126,23 +100,14 @@ import { DrawerComponent } from '../../../../shared/components/drawer/drawer.com
     @if (past().length) {
       <div>
         <h2 class="text-white/60 text-xs font-semibold tracking-widest uppercase mb-3">Past Bookings</h2>
-        <div class="rounded-2xl border border-white/5 overflow-hidden" style="background-color:#121821">
-          <div class="divide-y divide-white/4">
-            @for (b of past(); track b.id) {
-              <div class="flex items-center gap-4 px-4 sm:px-5 py-4 cursor-pointer hover:bg-white/2 transition"
-                   (click)="openDetail(b)">
-                <div class="flex-1 min-w-0">
-                  <p class="text-white/70 text-sm font-medium truncate">{{ b.data.service_title ?? 'Service' }}</p>
-                  <p class="text-white/30 text-xs">{{ b.data.provider_name ?? 'Provider #' + b.data.provider_id }} · {{ b.data.booking_date }}</p>
-                </div>
-                <div class="flex items-center gap-3 flex-shrink-0">
-                  <span class="text-xs px-2 py-0.5 rounded-full border font-medium"
-                        [ngClass]="statusConfig[b.data.status]?.cls">{{ statusConfig[b.data.status]?.label }}</span>
-                  <p class="text-white/50 text-sm font-semibold">R {{ b.data.total_price | number:'1.0-0' }}</p>
-                </div>
-              </div>
-            }
-          </div>
+        <div class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-3">
+          @for (b of past(); track b.id) {
+            <app-booking-card
+              [booking]="b"
+              mode="customer"
+              (cardClicked)="openDetail($event)">
+            </app-booking-card>
+          }
         </div>
       </div>
     }

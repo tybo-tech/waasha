@@ -123,52 +123,11 @@
           @if (!servicesLoading() && filteredServices().length > 0) {
             <div class="grid grid-cols-2 sm:grid-cols-3 xl:grid-cols-4 gap-3">
               @for (s of filteredServices(); track s.id) {
-                <div class="rounded-2xl border border-white/5 overflow-hidden hover:border-white/10 transition group cursor-pointer flex flex-col"
-                     style="background-color:#121821">
-
-                  <!-- Tall portrait image -->
-                  <div class="relative overflow-hidden flex-shrink-0" style="aspect-ratio:3/4">
-                    @if (s.data.image_url) {
-                      <img [src]="s.data.image_url" [alt]="s.data.title"
-                           class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300">
-                    } @else {
-                      <div class="w-full h-full flex items-center justify-center"
-                           style="background:linear-gradient(135deg,rgba(124,92,255,0.15),rgba(59,130,246,0.10))">
-                        <lucide-icon [img]="Scissors" [size]="36" class="text-white/10"></lucide-icon>
-                      </div>
-                    }
-                    <!-- bottom fade -->
-                    <div class="absolute inset-x-0 bottom-0 h-10"
-                         style="background:linear-gradient(transparent,rgba(18,24,33,0.75))"></div>
-                    <!-- tag badge -->
-                    @if (s.data.tags?.length) {
-                      <span class="absolute top-2.5 left-2.5 text-[10px] font-semibold px-2 py-0.5 rounded-full"
-                            style="background:rgba(0,0,0,0.50);backdrop-filter:blur(6px);color:rgba(255,255,255,0.75)">
-                        {{ s.data.tags![0] }}
-                      </span>
-                    }
-                  </div>
-
-                  <!-- Info strip -->
-                  <div class="p-3 flex flex-col gap-1.5 flex-1">
-                    <p class="text-white/85 font-semibold text-xs leading-snug line-clamp-2">{{ s.data.title }}</p>
-                    <span class="flex items-center gap-1 text-white/35 text-[10px]">
-                      <lucide-icon [img]="Clock" [size]="9"></lucide-icon>
-                      {{ s.data.duration_minutes }} min
-                    </span>
-                    <div class="flex items-center justify-between mt-auto pt-2 border-t border-white/5">
-                      <p class="text-[#7C5CFF] font-bold text-sm leading-none">
-                        {{ s.data.pricing_model === 'starting_at' ? 'From ' : '' }}R {{ s.data.price | number:'1.0-0' }}
-                      </p>
-                      <button (click)="openBookNow(s)"
-                              class="px-2.5 py-1.5 rounded-lg text-white text-[10px] font-semibold cursor-pointer transition"
-                              style="background:linear-gradient(135deg,#7C5CFF,#3B82F6)">
-                        Book
-                      </button>
-                    </div>
-                  </div>
-
-                </div>
+                <app-service-card
+                  [service]="s"
+                  mode="customer"
+                  (bookClicked)="openBookNow($event)">
+                </app-service-card>
               }
             </div>
           }

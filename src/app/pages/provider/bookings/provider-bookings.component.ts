@@ -12,11 +12,12 @@ import { CollectionNames, ICollectionData } from '../../../../models/ICollection
 import { BookingData, BookingStatus } from '../../../../models/booking.model';
 import { UserService } from '../../../../services/user.service';
 import { DrawerComponent } from '../../../../shared/components/drawer/drawer.component';
+import { BookingCardComponent } from '../../../../shared/components/booking-card/booking-card.component';
 
 @Component({
   selector: 'app-provider-bookings',
   standalone: true,
-  imports: [CommonModule, FormsModule, LucideAngularModule, DrawerComponent],
+  imports: [CommonModule, FormsModule, LucideAngularModule, DrawerComponent, BookingCardComponent],
   template: `
 <!-- Booking Detail Drawer -->
 <app-drawer [open]="drawerOpen" title="Booking Details" (closed)="closeDrawer()">
@@ -140,74 +141,15 @@ import { DrawerComponent } from '../../../../shared/components/drawer/drawer.com
   }
 
   @if (!loading() && filtered().length > 0) {
-    <div class="space-y-3">
+    <div class="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-3 gap-4">
       @for (b of filtered(); track b.id) {
-        <div class="rounded-2xl border border-white/5 p-4 sm:p-5 cursor-pointer hover:border-white/10 transition group"
-             style="background-color:#121821"
-             (click)="openDetail(b)">
-
-          <div class="flex items-start gap-4">
-            <!-- Avatar / icon -->
-            <div class="w-10 h-10 rounded-xl flex items-center justify-center text-sm font-bold text-white flex-shrink-0 bg-gradient-to-br from-[#14F1C6]/60 to-[#3B82F6]/60">
-              {{ initials(b.data.customer_name) }}
-            </div>
-
-            <div class="flex-1 min-w-0">
-              <div class="flex items-center justify-between gap-2 mb-1">
-                <p class="text-white/80 font-semibold text-sm truncate">{{ b.data.service_title ?? 'Service' }}</p>
-                <span class="text-xs px-2 py-0.5 rounded-full border font-medium flex-shrink-0"
-                      [ngClass]="statusConfig[b.data.status]?.cls">
-                  {{ statusConfig[b.data.status]?.label }}
-                </span>
-              </div>
-              <p class="text-white/40 text-xs mb-2">{{ b.data.customer_name ?? 'Customer #' + b.data.customer_id }}</p>
-              <div class="flex items-center gap-3 flex-wrap">
-                <span class="flex items-center gap-1 text-white/30 text-xs">
-                  <lucide-icon [img]="Calendar" [size]="11"></lucide-icon>
-                  {{ b.data.booking_date }}
-                </span>
-                <span class="flex items-center gap-1 text-white/30 text-xs">
-                  <lucide-icon [img]="Clock" [size]="11"></lucide-icon>
-                  {{ b.data.booking_time }}
-                </span>
-                <span class="flex items-center gap-1 text-[#14F1C6] font-semibold text-sm ml-auto">
-                  R {{ b.data.total_price | number:'1.0-0' }}
-                </span>
-              </div>
-            </div>
-          </div>
-
-          <!-- Quick-action row (visible on hover for non-terminal states) -->
-          @if (b.data.status === 'pending') {
-            <div class="flex gap-2 mt-3 pt-3 border-t border-white/5" (click)="$event.stopPropagation()">
-              <button (click)="changeStatus(b, 'accepted')" [disabled]="updating()"
-                      class="flex-1 py-1.5 rounded-lg text-xs font-semibold border border-emerald-500/30 bg-emerald-500/8 text-emerald-400 hover:bg-emerald-500/15 transition cursor-pointer disabled:opacity-50">
-                Accept
-              </button>
-              <button (click)="changeStatus(b, 'cancelled')" [disabled]="updating()"
-                      class="flex-1 py-1.5 rounded-lg text-xs font-semibold border border-red-500/20 bg-red-500/8 text-red-400 hover:bg-red-500/15 transition cursor-pointer disabled:opacity-50">
-                Decline
-              </button>
-            </div>
-          }
-          @if (b.data.status === 'accepted') {
-            <div class="flex gap-2 mt-3 pt-3 border-t border-white/5" (click)="$event.stopPropagation()">
-              <button (click)="changeStatus(b, 'in_progress')" [disabled]="updating()"
-                      class="flex-1 py-1.5 rounded-lg text-xs font-semibold border border-[#7C5CFF]/30 bg-[#7C5CFF]/8 text-purple-400 hover:bg-[#7C5CFF]/15 transition cursor-pointer disabled:opacity-50">
-                Mark In Progress
-              </button>
-            </div>
-          }
-          @if (b.data.status === 'in_progress') {
-            <div class="flex gap-2 mt-3 pt-3 border-t border-white/5" (click)="$event.stopPropagation()">
-              <button (click)="changeStatus(b, 'completed')" [disabled]="updating()"
-                      class="flex-1 py-1.5 rounded-lg text-xs font-semibold border border-emerald-500/30 bg-emerald-500/8 text-emerald-400 hover:bg-emerald-500/15 transition cursor-pointer disabled:opacity-50">
-                Mark Completed
-              </button>
-            </div>
-          }
-
-        </div>
+        <app-booking-card
+          [booking]="b"
+          mode="provider"
+          [updating]="updating()"
+          (cardClicked)="openDetail($event)"
+          (statusChanged)="changeStatus($event.booking, $event.status)">
+        </app-booking-card>
       }
     </div>
   }

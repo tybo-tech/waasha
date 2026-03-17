@@ -16,11 +16,12 @@ import { CollectionNames, ICollectionData } from '../../../models/ICollection';
 import { ServiceData } from '../../../models/service.model';
 import { CustomerBookingsComponent } from './bookings/customer-bookings.component';
 import { BookNowComponent } from './book-now/book-now.component';
+import { ServiceCardComponent } from '../../../shared/components/service-card/service-card.component';
 
 @Component({
   selector: 'app-customer-dashboard',
   standalone: true,
-  imports: [CommonModule, FormsModule, RouterLink, LucideAngularModule, CustomerBookingsComponent, BookNowComponent],
+  imports: [CommonModule, FormsModule, RouterLink, LucideAngularModule, CustomerBookingsComponent, BookNowComponent, ServiceCardComponent],
   templateUrl: './customer-dashboard.component.html',
 })
 export class CustomerDashboardComponent implements OnInit {

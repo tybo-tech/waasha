@@ -20,4 +20,7 @@ export interface BookingData {
   service_title?: string;
   customer_name?: string;
   provider_name?: string;
+  // Service imagery (denormalised from service at booking time)
+  image_url?: string;
+  image_urls?: string[];
 }
