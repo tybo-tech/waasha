@@ -59,15 +59,64 @@ export const routes: Routes = [
       },
     ],
   },
+  // Provider (with child routes)
   {
     path: 'provider',
     loadComponent: () =>
-      import('./pages/provider/provider-dashboard.component').then(m => m.ProviderDashboardComponent),
+      import('./pages/provider/provider-shell.component').then(m => m.ProviderShellComponent),
+    children: [
+      {
+        path: '',
+        pathMatch: 'full',
+        loadComponent: () =>
+          import('./pages/provider/overview/provider-overview.component').then(m => m.ProviderOverviewComponent),
+      },
+      {
+        path: 'services',
+        loadComponent: () =>
+          import('./pages/provider/services/provider-services.component').then(m => m.ProviderServicesComponent),
+      },
+      {
+        path: 'bookings',
+        loadComponent: () =>
+          import('./pages/provider/bookings/provider-bookings.component').then(m => m.ProviderBookingsComponent),
+      },
+      {
+        path: 'settings',
+        loadComponent: () =>
+          import('./pages/provider/settings/provider-settings.component').then(m => m.ProviderSettingsComponent),
+      },
+    ],
   },
+
+  // Customer (with child routes)
   {
     path: 'customer',
     loadComponent: () =>
-      import('./pages/customer/customer-dashboard.component').then(m => m.CustomerDashboardComponent),
+      import('./pages/customer/customer-shell.component').then(m => m.CustomerShellComponent),
+    children: [
+      {
+        path: '',
+        pathMatch: 'full',
+        loadComponent: () =>
+          import('./pages/customer/discover/customer-discover.component').then(m => m.CustomerDiscoverComponent),
+      },
+      {
+        path: 'bookings',
+        loadComponent: () =>
+          import('./pages/customer/bookings/customer-bookings.component').then(m => m.CustomerBookingsComponent),
+      },
+      {
+        path: 'reviews',
+        loadComponent: () =>
+          import('./pages/customer/reviews/customer-reviews.component').then(m => m.CustomerReviewsComponent),
+      },
+      {
+        path: 'profile',
+        loadComponent: () =>
+          import('./pages/customer/profile/customer-profile.component').then(m => m.CustomerProfileComponent),
+      },
+    ],
   },
 
   // Fallback
