@@ -87,7 +87,7 @@
                       [ngClass]="selectedCategory() === cat.name
                         ? 'border-white/20 bg-white/8 text-white/90'
                         : 'border-white/5 text-white/40 hover:text-white/70 hover:bg-white/4'"
-                      style="background-color: {{selectedCategory() === cat.name ? cat.bg : ''}}">
+                      [style.background-color]="selectedCategory() === cat.name ? cat.bg : ''">
                 <lucide-icon [img]="cat.icon" [size]="13" [style.color]="cat.color"></lucide-icon>
                 {{ cat.name }}
               </button>

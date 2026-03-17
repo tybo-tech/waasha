@@ -76,8 +76,15 @@ import { ServiceFormComponent, ServiceFormValue } from './service-form.component
       @for (svc of services(); track svc.id) {
         <div class="rounded-2xl border border-white/5 overflow-hidden flex flex-col" style="background-color:#121821">
 
-          <!-- Card header colour bar -->
-          <div class="h-1" [ngClass]="svc.data.is_active ? 'bg-[#14F1C6]/50' : 'bg-white/10'"></div>
+          <!-- Card header image or colour bar -->
+          @if (svc.data.image_url) {
+            <div class="h-28 overflow-hidden">
+              <img [src]="svc.data.image_url" class="w-full h-full object-cover" [alt]="svc.data.title">
+            </div>
+            <div class="h-0.5" [ngClass]="svc.data.is_active ? 'bg-[#14F1C6]/50' : 'bg-white/10'"></div>
+          } @else {
+            <div class="h-1" [ngClass]="svc.data.is_active ? 'bg-[#14F1C6]/50' : 'bg-white/10'"></div>
+          }
 
           <div class="p-4 flex flex-col gap-3 flex-1">
             <!-- Title + status dot -->
@@ -220,6 +227,7 @@ export class ProviderServicesComponent implements OnInit {
     const data: ServiceData = {
       title: value.title.trim(),
       description: value.description.trim(),
+      image_url: value.image_url || undefined,
       price: value.price!,
       pricing_model: value.pricing_model,
       duration_minutes: value.duration_minutes!,

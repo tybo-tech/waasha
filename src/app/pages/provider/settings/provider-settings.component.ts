@@ -1,11 +1,12 @@
 import { Component, inject, signal, OnInit } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
-import { LucideAngularModule, MapPin, Car, Home, DollarSign, Save, CheckCircle } from 'lucide-angular';
+import { LucideAngularModule, MapPin, Car, Home, DollarSign, Save, CheckCircle, UploadCloud, User } from 'lucide-angular';
 import { CollectionDataService } from '../../../../services/collection.data.service';
 import { CollectionNames, ICollectionData } from '../../../../models/ICollection';
 import { ProviderSettingsData, TravelMode } from '../../../../models/service.model';
 import { UserService } from '../../../../services/user.service';
+import { UploadService } from '../../../../shared/upload-input/UploadService';
 
 @Component({
   selector: 'app-provider-settings',
@@ -27,7 +28,48 @@ import { UserService } from '../../../../services/user.service';
   }
 
   @if (!loading()) {
-    <!-- Service Area -->
+    <!-- Profile Picture -->
+    <div class="rounded-2xl border border-white/5 p-6 space-y-5" style="background-color:#121821">
+      <div class="flex items-center gap-3 border-b border-white/5 pb-4">
+        <div class="w-9 h-9 rounded-xl bg-[#7C5CFF]/10 flex items-center justify-center flex-shrink-0">
+          <lucide-icon [img]="UserIcon" [size]="17" class="text-[#7C5CFF]"></lucide-icon>
+        </div>
+        <div>
+          <p class="text-white/80 font-semibold text-sm">Profile Picture</p>
+          <p class="text-white/30 text-xs">Shown to customers on your profile and listings</p>
+        </div>
+      </div>
+      <input type="file" #profilePic (change)="onProfilePicChange(profilePic.files)" accept="image/*" class="hidden">
+      <div class="flex items-center gap-5">
+        <div class="w-20 h-20 rounded-2xl overflow-hidden flex-shrink-0 border border-white/10" style="background:rgba(124,92,255,0.12)">
+          @if (form.profile_image_url) {
+            <img [src]="form.profile_image_url" class="w-full h-full object-cover" alt="Profile picture">
+          } @else {
+            <div class="w-full h-full flex items-center justify-center">
+              <lucide-icon [img]="UserIcon" [size]="28" class="text-white/20"></lucide-icon>
+            </div>
+          }
+        </div>
+        <div class="flex flex-col gap-2">
+          <button type="button" (click)="profilePic.click()"
+                  class="flex items-center gap-2 px-4 py-2 rounded-xl border border-white/10 text-white/50 text-xs hover:text-white/80 hover:bg-white/5 transition cursor-pointer">
+            @if (profileUploading) {
+              <div class="w-3.5 h-3.5 border-2 border-white/20 border-t-white/60 rounded-full animate-spin"></div>
+              Uploading…
+            } @else {
+              <lucide-icon [img]="UploadCloud" [size]="13"></lucide-icon>
+              {{ form.profile_image_url ? 'Change Photo' : 'Upload Photo' }}
+            }
+          </button>
+          @if (form.profile_image_url) {
+            <button type="button" (click)="form.profile_image_url = ''"
+                    class="px-4 py-2 rounded-xl border border-red-500/20 text-red-400/70 text-xs hover:text-red-400 hover:bg-red-500/8 transition cursor-pointer text-left">
+              Remove Photo
+            </button>
+          }
+        </div>
+      </div>
+    </div>
     <div class="rounded-2xl border border-white/5 p-6 space-y-5" style="background-color:#121821">
       <div class="flex items-center gap-3 border-b border-white/5 pb-4">
         <div class="w-9 h-9 rounded-xl bg-[#14F1C6]/10 flex items-center justify-center flex-shrink-0">
@@ -159,6 +201,11 @@ export class ProviderSettingsComponent implements OnInit {
   readonly DollarSign = DollarSign;
   readonly Save = Save;
   readonly CheckCircle = CheckCircle;
+  readonly UploadCloud = UploadCloud;
+  readonly UserIcon = User;
+
+  private uploadService = inject(UploadService);
+  profileUploading = false;
 
   loading = signal(true);
   saving = signal(false);
@@ -173,6 +220,7 @@ export class ProviderSettingsComponent implements OnInit {
     base_callout_fee: 0,
     business_name: '',
     bio: '',
+    profile_image_url: '',
   };
 
   travelModes: { value: TravelMode; label: string; desc: string; icon: any }[] = [
@@ -194,6 +242,15 @@ export class ProviderSettingsComponent implements OnInit {
         this.loading.set(false);
       },
       error: () => this.loading.set(false),
+    });
+  }
+
+  onProfilePicChange(files: FileList | null) {
+    if (!files || !files.length) return;
+    this.profileUploading = true;
+    this.uploadService.onUpload(files, (url) => {
+      this.form.profile_image_url = url;
+      this.profileUploading = false;
     });
   }
 

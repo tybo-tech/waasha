@@ -1,11 +1,12 @@
-import { Component, Input, Output, EventEmitter, OnChanges, SimpleChanges } from '@angular/core';
+import { Component, Input, Output, EventEmitter, OnChanges, SimpleChanges, inject } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import {
   LucideAngularModule,
   Tag, Scissors, Wrench, Sparkles, Dumbbell, Zap, Car,
-  Home, Heart, Camera, Music, Briefcase, Truck, Star, Lightbulb,
+  Home, Heart, Camera, Music, Briefcase, Truck, Star, Lightbulb, UploadCloud,
 } from 'lucide-angular';
+import { UploadService } from '../../../../shared/upload-input/UploadService';
 import { ICollectionData } from '../../../../models/ICollection';
 import { CategoryData } from '../../../../models/category.model';
 import { CategorySuggestionsComponent, SuggestionPick } from './category-suggestions.component';
@@ -16,6 +17,7 @@ export interface CategoryFormValue {
   name: string;
   slug: string;
   icon: string;
+  image_url: string;
   description: string;
   color: string;
   parent_id: number;
@@ -43,7 +45,7 @@ export const CATEGORY_ICON_MAP: Record<string, any> = Object.fromEntries(
 );
 
 const EMPTY_FORM: CategoryFormValue = {
-  name: '', slug: '', icon: 'tag', description: '', color: '#3B82F6', parent_id: 0,
+  name: '', slug: '', icon: 'tag', image_url: '', description: '', color: '#3B82F6', parent_id: 0,
 };
 
 // ── Component ────────────────────────────────────────────────────────────────
@@ -98,21 +100,30 @@ const EMPTY_FORM: CategoryFormValue = {
                   class="w-full bg-white/5 border border-white/10 rounded-xl px-3 py-2.5 text-white/80 text-sm outline-none focus:border-[#3B82F6]/60 transition-colors resize-none"></textarea>
       </div>
 
-      <!-- Icon picker -->
+      <!-- Category Image -->
       <div>
-        <label class="text-white/50 text-xs mb-2 block">Icon</label>
-        <div class="flex flex-wrap gap-2">
-          @for (opt of iconOptions; track opt.key) {
-            <button type="button" (click)="form.icon = opt.key"
-                    class="p-2.5 rounded-xl border transition-all cursor-pointer"
-                    [ngClass]="form.icon === opt.key
-                      ? 'border-[#3B82F6]/60 bg-[#3B82F6]/10'
-                      : 'border-white/8 bg-white/4 hover:bg-white/8 hover:border-white/15'">
-              <lucide-icon [img]="opt.icon" [size]="16"
-                           [style.color]="form.icon === opt.key ? '#3B82F6' : '#6B7280'"></lucide-icon>
-            </button>
-          }
-        </div>
+        <label class="text-white/50 text-xs mb-2 block">Category Image</label>
+        <input type="file" #catImg (change)="onImageChange(catImg.files)" accept="image/*" class="hidden">
+        @if (form.image_url) {
+          <div class="relative group w-20 h-20 rounded-xl overflow-hidden border border-white/10">
+            <img [src]="form.image_url" class="w-full h-full object-cover" alt="Category image">
+            <div class="absolute inset-0 bg-black/60 opacity-0 group-hover:opacity-100 transition flex flex-col items-center justify-center gap-1.5">
+              <button type="button" (click)="catImg.click()" class="text-white/80 text-[10px] hover:text-white cursor-pointer">Change</button>
+              <button type="button" (click)="form.image_url = ''" class="text-red-400 text-[10px] hover:text-red-300 cursor-pointer">Remove</button>
+            </div>
+          </div>
+        } @else {
+          <button type="button" (click)="catImg.click()"
+                  class="flex items-center gap-2 px-4 py-2.5 rounded-xl border border-dashed border-white/15 text-white/40 text-xs hover:border-[#3B82F6]/50 hover:text-white/60 transition cursor-pointer">
+            @if (imageUploading) {
+              <div class="w-4 h-4 border-2 border-white/20 border-t-white/60 rounded-full animate-spin"></div>
+              Uploading…
+            } @else {
+              <lucide-icon [img]="UploadCloud" [size]="14"></lucide-icon>
+              Upload Image
+            }
+          </button>
+        }
       </div>
 
       <!-- Colour swatches -->
@@ -147,9 +158,15 @@ const EMPTY_FORM: CategoryFormValue = {
 
       <!-- Live preview -->
       <div class="rounded-xl border border-white/5 p-3.5 flex items-center gap-3" style="background-color:#0B0F14">
-        <div class="w-10 h-10 rounded-lg flex items-center justify-center flex-shrink-0"
+        <div class="w-10 h-10 rounded-lg flex-shrink-0 overflow-hidden"
              [style.background]="hexToRgba(form.color, 0.14)">
-          <lucide-icon [img]="iconMap[form.icon] || Tag" [size]="18" [style.color]="form.color"></lucide-icon>
+          @if (form.image_url) {
+            <img [src]="form.image_url" class="w-full h-full object-cover" alt="">
+          } @else {
+            <div class="w-full h-full flex items-center justify-center">
+              <lucide-icon [img]="iconMap[form.icon] || Tag" [size]="18" [style.color]="form.color"></lucide-icon>
+            </div>
+          }
         </div>
         <div class="min-w-0">
           <p class="text-white/70 text-sm font-medium truncate">{{ form.name || 'Category Name' }}</p>
@@ -183,7 +200,19 @@ export class CategoryFormComponent implements OnChanges {
 
   readonly Tag = Tag;
   readonly Lightbulb = Lightbulb;
+  readonly UploadCloud = UploadCloud;
   showSuggestions = false;
+  imageUploading = false;
+  private uploadService = inject(UploadService);
+
+  onImageChange(files: FileList | null) {
+    if (!files || !files.length) return;
+    this.imageUploading = true;
+    this.uploadService.onUpload(files, (url) => {
+      this.form.image_url = url;
+      this.imageUploading = false;
+    });
+  }
 
   readonly iconOptions = CATEGORY_ICON_OPTIONS;
   readonly iconMap = CATEGORY_ICON_MAP;
@@ -200,6 +229,7 @@ export class CategoryFormComponent implements OnChanges {
             name: cat.data.name,
             slug: cat.data.slug,
             icon: cat.data.icon,
+            image_url: cat.data.image_url ?? '',
             description: cat.data.description,
             color: cat.data.color,
             parent_id: cat.parent_id,

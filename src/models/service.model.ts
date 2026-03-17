@@ -12,6 +12,7 @@ export interface ProviderSettingsData {
   base_callout_fee?: number;
   bio?: string;
   business_name?: string;
+  profile_image_url?: string;
 }
 
 export interface ServiceData {

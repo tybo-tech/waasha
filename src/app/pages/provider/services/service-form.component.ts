@@ -3,17 +3,19 @@ import {
 } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
-import { LucideAngularModule, Lightbulb, Tag } from 'lucide-angular';
+import { LucideAngularModule, Lightbulb, Tag, UploadCloud } from 'lucide-angular';
 import { ICollectionData } from '../../../../models/ICollection';
 import { ServiceData, PricingModel } from '../../../../models/service.model';
 import { CategoryData } from '../../../../models/category.model';
 import { ServiceSuggestionsComponent, ServiceSuggestion } from './service-suggestions.component';
 import { CollectionDataService } from '../../../../services/collection.data.service';
 import { CollectionNames } from '../../../../models/ICollection';
+import { UploadService } from '../../../../shared/upload-input/UploadService';
 
 export interface ServiceFormValue {
   title: string;
   description: string;
+  image_url: string;
   price: number | null;
   pricing_model: PricingModel;
   duration_minutes: number | null;
@@ -24,7 +26,7 @@ export interface ServiceFormValue {
 }
 
 const EMPTY_FORM: ServiceFormValue = {
-  title: '', description: '', price: null, pricing_model: 'fixed',
+  title: '', description: '', image_url: '', price: null, pricing_model: 'fixed',
   duration_minutes: null, category_id: null, service_radius_km: null,
   tags_raw: '', is_active: true,
 };
@@ -75,6 +77,40 @@ const EMPTY_FORM: ServiceFormValue = {
     <textarea [(ngModel)]="form.description" name="description" rows="3" required
               placeholder="What does your service include?"
               class="w-full bg-[#0B0F14] border border-white/10 rounded-xl px-4 py-3 text-white/80 text-sm placeholder-white/20 focus:outline-none focus:border-[#14F1C6]/50 transition resize-none"></textarea>
+  </div>
+
+  <!-- Service Image -->
+  <div>
+    <label class="block text-white/50 text-xs font-medium mb-1.5 uppercase tracking-wider">
+      Service Image <span class="text-white/20 normal-case font-normal">(optional)</span>
+    </label>
+    <input type="file" #svcImg (change)="onImageChange(svcImg.files)" accept="image/*" class="hidden">
+    @if (form.image_url) {
+      <div class="relative group w-full h-40 rounded-xl overflow-hidden border border-white/10">
+        <img [src]="form.image_url" class="w-full h-full object-cover" alt="Service image">
+        <div class="absolute inset-0 bg-black/60 opacity-0 group-hover:opacity-100 transition flex items-center justify-center gap-3">
+          <button type="button" (click)="svcImg.click()"
+                  class="px-3 py-1.5 rounded-lg bg-white/10 text-white/80 text-xs hover:bg-white/20 transition cursor-pointer">
+            Change
+          </button>
+          <button type="button" (click)="form.image_url = ''"
+                  class="px-3 py-1.5 rounded-lg bg-red-500/20 text-red-400 text-xs hover:bg-red-500/30 transition cursor-pointer">
+            Remove
+          </button>
+        </div>
+      </div>
+    } @else {
+      <button type="button" (click)="svcImg.click()"
+              class="w-full h-28 flex flex-col items-center justify-center gap-2 rounded-xl border border-dashed border-white/15 text-white/30 hover:border-[#14F1C6]/50 hover:text-white/50 transition cursor-pointer">
+        @if (imageUploading) {
+          <div class="w-5 h-5 border-2 border-white/20 border-t-white/60 rounded-full animate-spin"></div>
+          <span class="text-xs">Uploading…</span>
+        } @else {
+          <lucide-icon [img]="UploadCloud" [size]="20"></lucide-icon>
+          <span class="text-xs">Click to upload a service image</span>
+        }
+      </button>
+    }
   </div>
 
   <!-- Category dropdown -->
@@ -190,9 +226,12 @@ export class ServiceFormComponent implements OnInit, OnChanges {
 
   readonly Lightbulb = Lightbulb;
   readonly Tag = Tag;
+  readonly UploadCloud = UploadCloud;
+  private uploadService = inject(UploadService);
 
   form: ServiceFormValue = { ...EMPTY_FORM };
   suggestionsOpen = false;
+  imageUploading = false;
   error = '';
   categories: ICollectionData<CategoryData>[] = [];
   categoriesLoading = true;
@@ -215,6 +254,7 @@ export class ServiceFormComponent implements OnInit, OnChanges {
         this.form = {
           title: d.title,
           description: d.description,
+          image_url: d.image_url ?? '',
           price: d.price,
           pricing_model: d.pricing_model,
           duration_minutes: d.duration_minutes,
@@ -239,6 +279,15 @@ export class ServiceFormComponent implements OnInit, OnChanges {
     this.form.tags_raw = s.tags.join(', ');
     this.suggestionsOpen = false;
     this.error = '';
+  }
+
+  onImageChange(files: FileList | null) {
+    if (!files || !files.length) return;
+    this.imageUploading = true;
+    this.uploadService.onUpload(files, (url) => {
+      this.form.image_url = url;
+      this.imageUploading = false;
+    });
   }
 
   submit() {

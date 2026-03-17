@@ -57,11 +57,17 @@ import {
           <div class="rounded-2xl border border-white/5 p-5 flex items-center gap-4 group hover:border-white/10 transition-colors"
                style="background-color:#121821">
 
-            <!-- Icon bubble -->
-            <div class="w-12 h-12 rounded-xl flex items-center justify-center flex-shrink-0"
+            <!-- Icon / Image bubble -->
+            <div class="w-12 h-12 rounded-xl flex-shrink-0 overflow-hidden"
                  [style.background]="hexToRgba(cat.data.color, 0.12)">
-              <lucide-icon [img]="iconMap[cat.data.icon] || Tag" [size]="22"
-                           [style.color]="cat.data.color"></lucide-icon>
+              @if (cat.data.image_url) {
+                <img [src]="cat.data.image_url" class="w-full h-full object-cover" [alt]="cat.data.name">
+              } @else {
+                <div class="w-full h-full flex items-center justify-center">
+                  <lucide-icon [img]="iconMap[cat.data.icon] || Tag" [size]="22"
+                               [style.color]="cat.data.color"></lucide-icon>
+                </div>
+              }
             </div>
 
             <!-- Text -->
@@ -169,6 +175,7 @@ export class CategoriesListComponent implements OnInit {
         name: value.name,
         slug: value.slug,
         icon: value.icon,
+        image_url: value.image_url,
         description: value.description,
         color: value.color,
       },
