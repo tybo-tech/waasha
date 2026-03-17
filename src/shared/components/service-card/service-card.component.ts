@@ -2,7 +2,7 @@ import { Component, Input, Output, EventEmitter } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import {
   LucideAngularModule,
-  Clock, Tag, Eye, EyeOff, Edit, Trash2, Scissors,
+  Clock, Tag, Eye, EyeOff, Edit, Trash2, Scissors, Star,
 } from 'lucide-angular';
 import { ICollectionData } from '../../../models/ICollection';
 import { ServiceData } from '../../../models/service.model';
@@ -46,6 +46,15 @@ export type ServiceCardMode = 'customer' | 'provider' | 'admin';
     @if (mode !== 'customer') {
       <span class="absolute top-2.5 right-2.5 w-2 h-2 rounded-full border border-black/30 pointer-events-none"
             [ngClass]="service.data.is_active ? 'bg-[#14F1C6]' : 'bg-white/20'"></span>
+    }
+
+    <!-- Featured badge (all modes) -->
+    @if (service.is_featured) {
+      <span class="absolute top-2.5 right-2.5 flex items-center gap-0.5 bg-amber-400/90 text-black text-[9px] font-bold px-1.5 py-0.5 rounded-full pointer-events-none"
+            [class.right-7]="mode !== 'customer'">
+        <lucide-icon [img]="Star" [size]="8" class="fill-black"></lucide-icon>
+        Featured
+      </span>
     }
   </div>
 
@@ -135,4 +144,5 @@ export class ServiceCardComponent {
   readonly Edit = Edit;
   readonly Trash2 = Trash2;
   readonly Scissors = Scissors;
+  readonly Star = Star;
 }

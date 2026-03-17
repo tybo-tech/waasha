@@ -4,7 +4,7 @@ import { Router, RouterLink, RouterLinkActive, RouterOutlet, NavigationEnd } fro
 import { filter } from 'rxjs/operators';
 import {
   LucideAngularModule,
-  LayoutDashboard, Users, Building2, Tag, Calendar,
+  LayoutDashboard, Users, Building2, Tag, Calendar, Layers,
   Menu, Bell, LogOut,
 } from 'lucide-angular';
 import { UserService } from '../../../services/user.service';
@@ -107,6 +107,7 @@ export class AdminShellComponent {
     { route: '/admin/users',      label: 'Users',       icon: Users,           exact: false },
     { route: '/admin/providers',  label: 'Providers',   icon: Building2,       exact: false },
     { route: '/admin/categories', label: 'Categories',  icon: Tag,             exact: false },
+    { route: '/admin/services',   label: 'Services',    icon: Layers,          exact: false },
     { route: '/admin/bookings',   label: 'Bookings',    icon: Calendar,        exact: false },
   ] as const;
 
@@ -115,6 +116,7 @@ export class AdminShellComponent {
     '/admin/users':      'User Management',
     '/admin/providers':  'Provider Verification',
     '/admin/categories': 'Categories',
+    '/admin/services':   'Services',
     '/admin/bookings':   'Bookings',
   };
 

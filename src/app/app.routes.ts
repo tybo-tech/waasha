@@ -57,6 +57,11 @@ export const routes: Routes = [
         loadComponent: () =>
           import('./pages/admin/bookings/admin-bookings.component').then(m => m.AdminBookingsComponent),
       },
+      {
+        path: 'services',
+        loadComponent: () =>
+          import('./pages/admin/services/admin-services.component').then(m => m.AdminServicesComponent),
+      },
     ],
   },
   // Provider (with child routes)

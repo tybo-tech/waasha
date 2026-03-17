@@ -1,6 +1,7 @@
-import { Component } from '@angular/core';
+import { Component, inject, signal, OnInit } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
+import { Router } from '@angular/router';
 import {
   LucideAngularModule,
   MapPin, Search, Scissors, Wrench, Sparkles, Dumbbell, Car, Home,
@@ -11,13 +12,18 @@ import {
 } from 'lucide-angular';
 import { Nav } from '../../../shared/components/nav/nav';
 import { Footer } from '../../../shared/components/footer/footer';
+import { CollectionDataService } from '../../../services/collection.data.service';
+import { CollectionNames, ICollectionData } from '../../../models/ICollection';
+import { ServiceData } from '../../../models/service.model';
 
 @Component({
   selector: 'app-landing',
   imports: [CommonModule, FormsModule, LucideAngularModule, Nav, Footer],
   templateUrl: './landing.component.html',
 })
-export class LandingComponent {
+export class LandingComponent implements OnInit {
+  private collectionService = inject(CollectionDataService);
+  private router = inject(Router);
   // Icons
   readonly MapPin = MapPin;
   readonly Search = Search;
@@ -35,6 +41,7 @@ export class LandingComponent {
   readonly Users = Users;
   readonly BadgeCheck = BadgeCheck;
   readonly Smartphone = Smartphone;
+  readonly Scissors = Scissors;
 
   // Form state
   locationQuery = '';
@@ -151,11 +158,32 @@ export class LandingComponent {
 
   ratingArray = [1, 2, 3, 4, 5];
 
+  featuredServices = signal<ICollectionData<ServiceData>[]>([]);
+  featuredLoading = signal(true);
+
+  ngOnInit() {
+    this.collectionService.list<ServiceData>(CollectionNames.Services, {
+      isFeatured: true,
+      sortBy: 'sort_order',
+      sortOrder: 'ASC',
+    }).subscribe({
+      next: (data) => {
+        this.featuredServices.set(data.filter(s => s.data.is_active !== false));
+        this.featuredLoading.set(false);
+      },
+      error: () => this.featuredLoading.set(false),
+    });
+  }
+
   onSearch(): void {
     // navigate to search results — wired up later
   }
 
   onNewsletter(): void {
     this.newsletterEmail = '';
+  }
+
+  goBook() {
+    this.router.navigate(['/customer']);
   }
 }

@@ -37,6 +37,7 @@ export interface ICollectionData<T = any, J = any> {
   entity_ref_id?: number | null;  // related entity (e.g. service id)
   status_id?: number | null;
   sort_order?: number;
+  is_featured?: boolean;
   data: T;
   created_at?: string;
   updated_at?: string;

@@ -26,6 +26,7 @@ export class CollectionDataService<T = any, J = any> {
       statusId?: number;
       limit?: number;
       offset?: number;
+      isFeatured?: boolean;
     } = {}
   ): Observable<ICollectionData<R>[]> {
     const p = new URLSearchParams();
@@ -41,6 +42,7 @@ export class CollectionDataService<T = any, J = any> {
     if (options.statusId       != null) p.set('status_id',         String(options.statusId));
     if (options.limit          != null) p.set('limit',             String(options.limit));
     if (options.offset         != null) p.set('offset',            String(options.offset));
+    if (options.isFeatured     != null) p.set('is_featured',       options.isFeatured ? '1' : '0');
     return this.http.get<ICollectionData<R>[]>(`${this.apiUrl}/list.php?${p}`);
   }
 

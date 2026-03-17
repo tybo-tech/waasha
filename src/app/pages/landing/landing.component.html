@@ -124,6 +124,110 @@
     </div>
   </section>
 
+  <!-- ═══════════════ FEATURED SERVICES ═══════════════ -->
+  @if (featuredLoading() || featuredServices().length > 0) {
+    <section class="py-24 px-4 sm:px-6 lg:px-8 bg-waasha-surface/20">
+      <div class="max-w-7xl mx-auto">
+
+        <!-- Heading -->
+        <div class="text-center mb-14">
+          <span class="text-amber-400 text-sm font-semibold tracking-widest uppercase mb-3 block flex items-center justify-center gap-1.5">
+            <lucide-icon [img]="Star" [size]="13" class="fill-amber-400 text-amber-400"></lucide-icon>
+            Editor's Picks
+          </span>
+          <h2 class="text-3xl sm:text-4xl font-bold text-waasha-text mb-4" style="font-family:'Sora',sans-serif">
+            Featured Services
+          </h2>
+          <p class="text-waasha-muted text-lg max-w-xl mx-auto">
+            Handpicked top-rated services from the best providers on Waasha.
+          </p>
+        </div>
+
+        <!-- Loading shimmer -->
+        @if (featuredLoading()) {
+          <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-5">
+            @for (_ of [1,2,3,4]; track $index) {
+              <div class="rounded-2xl overflow-hidden bg-waasha-surface border border-white/5 animate-pulse">
+                <div class="aspect-[3/2.8] bg-white/5"></div>
+                <div class="p-4 space-y-2">
+                  <div class="h-3 bg-white/5 rounded w-3/4"></div>
+                  <div class="h-3 bg-white/5 rounded w-1/2"></div>
+                </div>
+              </div>
+            }
+          </div>
+        }
+
+        <!-- Featured service cards -->
+        @else {
+          <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-5">
+            @for (svc of featuredServices(); track svc.id) {
+              <div class="group bg-waasha-surface border border-amber-400/15 rounded-2xl overflow-hidden hover:border-amber-400/35 transition-all duration-200 cursor-pointer flex flex-col"
+                   (click)="goBook()">
+
+                <!-- Image area -->
+                <div class="relative overflow-hidden flex-shrink-0" style="aspect-ratio:3/2.8">
+                  @if (svc.data.image_url) {
+                    <img [src]="svc.data.image_url" [alt]="svc.data.title"
+                         class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300">
+                  } @else {
+                    <div class="w-full h-full flex items-center justify-center"
+                         style="background:linear-gradient(135deg,rgba(124,92,255,0.15),rgba(59,130,246,0.10))">
+                      <lucide-icon [img]="Scissors" [size]="36" class="text-white/10"></lucide-icon>
+                    </div>
+                  }
+
+                  <!-- Bottom fade -->
+                  <div class="absolute inset-x-0 bottom-0 h-10 pointer-events-none"
+                       style="background:linear-gradient(transparent,rgba(18,24,33,0.75))"></div>
+
+                  <!-- Featured badge -->
+                  <span class="absolute top-2.5 left-2.5 flex items-center gap-1 bg-amber-400/90 text-black text-[9px] font-bold px-2 py-0.5 rounded-full pointer-events-none">
+                    <lucide-icon [img]="Star" [size]="8" class="fill-black text-black"></lucide-icon>
+                    Featured
+                  </span>
+
+                  <!-- Tag -->
+                  @if (svc.data.tags?.length) {
+                    <span class="absolute top-2.5 right-2.5 text-[10px] font-semibold px-2 py-0.5 rounded-full pointer-events-none"
+                          style="background:rgba(0,0,0,0.52);backdrop-filter:blur(6px);color:rgba(255,255,255,0.80)">
+                      {{ svc.data.tags![0] }}
+                    </span>
+                  }
+                </div>
+
+                <!-- Info -->
+                <div class="p-4 flex flex-col gap-2 flex-1">
+                  <p class="text-waasha-text font-semibold text-sm leading-snug line-clamp-2">{{ svc.data.title }}</p>
+
+                  <p class="text-waasha-dim text-xs leading-relaxed line-clamp-2 flex-1">{{ svc.data.description }}</p>
+
+                  <div class="flex items-center justify-between pt-2 border-t border-white/5 mt-auto">
+                    <p class="text-[#7C5CFF] font-bold text-sm leading-none">
+                      {{ svc.data.pricing_model === 'starting_at' ? 'From ' : '' }}R {{ svc.data.price | number:'1.0-0' }}
+                    </p>
+                    <span class="flex items-center gap-1 text-waasha-dim text-[10px]">
+                      <lucide-icon [img]="Clock" [size]="10"></lucide-icon>
+                      {{ svc.data.duration_minutes }} min
+                    </span>
+                  </div>
+
+                  <button class="w-full mt-1 py-2.5 rounded-xl text-white text-xs font-semibold transition cursor-pointer"
+                          style="background:linear-gradient(135deg,#7C5CFF,#3B82F6)"
+                          (click)="$event.stopPropagation(); goBook()">
+                    Book Now
+                  </button>
+                </div>
+
+              </div>
+            }
+          </div>
+        }
+
+      </div>
+    </section>
+  }
+
   <!-- ═══════════════ HOW IT WORKS ═══════════════ -->
   <section id="how-it-works" class="py-24 px-4 sm:px-6 lg:px-8 bg-waasha-surface/30">
     <div class="max-w-7xl mx-auto">
