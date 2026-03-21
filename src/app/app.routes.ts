@@ -72,6 +72,11 @@ export const routes: Routes = [
         loadComponent: () =>
           import('./pages/admin/payment-settings/payment-settings.component').then(m => m.PaymentSettingsComponent),
       },
+      {
+        path: 'notification-settings',
+        loadComponent: () =>
+          import('./pages/admin/notification-settings/notification-settings.component').then(m => m.NotificationSettingsComponent),
+      },
     ],
   },
   // Provider (with child routes)

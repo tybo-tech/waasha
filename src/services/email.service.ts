@@ -4,6 +4,7 @@ import { Observable, throwError } from 'rxjs';
 import { catchError, map } from 'rxjs/operators';
 import { ICollectionData } from '../models/ICollection';
 import { OrderPayload, OrderStatus } from '../models/order.model';
+import { BookingData, BookingStatus } from '../models/booking.model';
 import { CompanySettingsService } from '../app/services/company-settings.service';
 
 export interface EmailRequest {
@@ -109,6 +110,122 @@ export class EmailService {
     });
   }
 
+  // ─────────────────────── BOOKING EMAILS ────────────────────
+
+  /**
+   * Sent to the customer immediately after a booking is created.
+   */
+  sendBookingConfirmationToCustomer(booking: ICollectionData<BookingData>, customerEmail: string): Observable<EmailResponse> {
+    const settings = this.settingsService.settings();
+    const companyName = settings.companyName || this.COMPANY_NAME;
+
+    return this.sendEmail({
+      sender_name:     companyName,
+      sender_email:    this.COMPANY_EMAIL,
+      recipient_name:  booking.data.customer_name || 'Customer',
+      recipient_email: customerEmail,
+      subject:         `Booking Confirmed - #${booking.id} | ${companyName}`,
+      message:         this.buildCustomerBookingEmail(booking),
+      reply_to:        this.adminEmail,
+      reply_to_name:   companyName,
+    });
+  }
+
+  /**
+   * Sent to the admin inbox immediately after a booking is created.
+   */
+  sendNewBookingNotificationToAdmin(booking: ICollectionData<BookingData>): Observable<EmailResponse> {
+    const settings = this.settingsService.settings();
+    const companyName = settings.companyName || this.COMPANY_NAME;
+
+    return this.sendEmail({
+      sender_name:     `${companyName} System`,
+      sender_email:    this.COMPANY_EMAIL,
+      recipient_name:  `${companyName} Admin`,
+      recipient_email: this.adminEmail,
+      subject:         `New Booking #${booking.id} - ${booking.data.service_title || 'Service'} (R${booking.data.total_price.toFixed(2)})`,
+      message:         this.buildAdminBookingEmail(booking),
+      reply_to:        this.COMPANY_EMAIL,
+      reply_to_name:   companyName,
+    });
+  }
+
+  /**
+   * Sent to the provider immediately after a booking is created.
+   */
+  sendNewBookingNotificationToProvider(booking: ICollectionData<BookingData>, providerEmail: string): Observable<EmailResponse> {
+    const settings = this.settingsService.settings();
+    const companyName = settings.companyName || this.COMPANY_NAME;
+
+    return this.sendEmail({
+      sender_name:     companyName,
+      sender_email:    this.COMPANY_EMAIL,
+      recipient_name:  booking.data.provider_name || 'Provider',
+      recipient_email: providerEmail,
+      subject:         `New Booking #${booking.id} - ${booking.data.service_title || 'Service'}`,
+      message:         this.buildProviderBookingEmail(booking),
+      reply_to:        this.adminEmail,
+      reply_to_name:   companyName,
+    });
+  }
+
+  /**
+   * Sent to the customer when booking status changes.
+   */
+  sendBookingStatusUpdateToCustomer(booking: ICollectionData<BookingData>, newStatus: BookingStatus, customerEmail: string): Observable<EmailResponse> {
+    const settings = this.settingsService.settings();
+    const companyName = settings.companyName || this.COMPANY_NAME;
+
+    return this.sendEmail({
+      sender_name:     companyName,
+      sender_email:    this.COMPANY_EMAIL,
+      recipient_name:  booking.data.customer_name || 'Customer',
+      recipient_email: customerEmail,
+      subject:         `Booking #${booking.id} is now ${this.bookingStatusLabel(newStatus)} | ${companyName}`,
+      message:         this.buildBookingStatusUpdateEmail(booking, newStatus),
+      reply_to:        this.adminEmail,
+      reply_to_name:   companyName,
+    });
+  }
+
+  /**
+   * Sent to the provider when booking status changes.
+   */
+  sendBookingStatusUpdateToProvider(booking: ICollectionData<BookingData>, newStatus: BookingStatus, providerEmail: string): Observable<EmailResponse> {
+    const settings = this.settingsService.settings();
+    const companyName = settings.companyName || this.COMPANY_NAME;
+
+    return this.sendEmail({
+      sender_name:     companyName,
+      sender_email:    this.COMPANY_EMAIL,
+      recipient_name:  booking.data.provider_name || 'Provider',
+      recipient_email: providerEmail,
+      subject:         `Booking #${booking.id} status updated to ${this.bookingStatusLabel(newStatus)}`,
+      message:         this.buildBookingStatusUpdateEmail(booking, newStatus),
+      reply_to:        this.adminEmail,
+      reply_to_name:   companyName,
+    });
+  }
+
+  /**
+   * Sent to the admin when booking status changes.
+   */
+  sendBookingStatusUpdateToAdmin(booking: ICollectionData<BookingData>, newStatus: BookingStatus): Observable<EmailResponse> {
+    const settings = this.settingsService.settings();
+    const companyName = settings.companyName || this.COMPANY_NAME;
+
+    return this.sendEmail({
+      sender_name:     `${companyName} System`,
+      sender_email:    this.COMPANY_EMAIL,
+      recipient_name:  `${companyName} Admin`,
+      recipient_email: this.adminEmail,
+      subject:         `Booking #${booking.id} status updated to ${this.bookingStatusLabel(newStatus)}`,
+      message:         this.buildAdminBookingStatusEmail(booking, newStatus),
+      reply_to:        this.COMPANY_EMAIL,
+      reply_to_name:   companyName,
+    });
+  }
+
   // ─────────────────────── PRIVATE HELPERS ───────────────────
 
   private statusLabel(s: OrderStatus): string {
@@ -134,6 +251,39 @@ export class EmailService {
     const map: Record<OrderStatus, string> = {
       pending: '#d97706', confirmed: '#2563eb', in_transit: '#4f46e5',
       delivered: '#16a34a', cancelled: '#dc2626',
+    };
+    return map[s] ?? '#6b7280';
+  }
+
+  private bookingStatusLabel(s: BookingStatus): string {
+    const map: Record<BookingStatus, string> = {
+      pending: 'Pending',
+      accepted: 'Confirmed',
+      in_progress: 'In Progress',
+      completed: 'Completed',
+      cancelled: 'Cancelled',
+    };
+    return map[s] ?? s;
+  }
+
+  private bookingStatusMessage(s: BookingStatus): string {
+    const map: Record<BookingStatus, string> = {
+      pending:     'Your booking has been received and is awaiting provider confirmation.',
+      accepted:    'Great news - your booking has been confirmed by the provider.',
+      in_progress: 'Your service appointment is now in progress.',
+      completed:   'Your booking has been completed. Thank you for using our service!',
+      cancelled:   'This booking has been cancelled. Please contact us if you have any questions.',
+    };
+    return map[s] ?? 'Your booking status has been updated.';
+  }
+
+  private bookingStatusColor(s: BookingStatus): string {
+    const map: Record<BookingStatus, string> = {
+      pending: '#d97706',
+      accepted: '#3b82f6',
+      in_progress: '#7c5cff',
+      completed: '#10b981',
+      cancelled: '#dc2626',
     };
     return map[s] ?? '#6b7280';
   }
@@ -396,6 +546,175 @@ export class EmailService {
       ${messageBlock}
       ${replyBlock}`;
 
+    return this.emailShell(body);
+  }
+
+  // ── Booking email builders ──
+
+  private buildBookingDetailsBlock(booking: ICollectionData<BookingData>): string {
+    const paymentMethod = booking.data.payment_method
+      ? (booking.data.payment_method === 'payfast' ? 'PayFast (Online)'
+         : booking.data.payment_method === 'cash_on_delivery' ? 'Cash on Delivery'
+         : booking.data.payment_method === 'card_on_delivery' ? 'Card on Delivery'
+         : booking.data.payment_method)
+      : 'Pending';
+
+    const paymentStatus = booking.data.payment_confirmed_at
+      ? '<span style="color:#10b981;font-weight:700;">Confirmed</span>'
+      : 'Pending';
+
+    const content = `
+      <table width="100%" cellpadding="0" cellspacing="0">
+        ${this.row('Booking ID', '#' + booking.id)}
+        ${this.row('Service', booking.data.service_title || '—')}
+        ${this.row('Date', new Date(booking.data.booking_date).toLocaleDateString('en-ZA', { dateStyle: 'long' }))}
+        ${this.row('Time', booking.data.booking_time)}
+        ${this.row('Duration', `${booking.data.duration_minutes} minutes`)}
+        ${this.row('Status', `<strong style="text-transform:capitalize;">${this.bookingStatusLabel(booking.data.status)}</strong>`)}
+      </table>
+      <table width="100%" cellpadding="0" cellspacing="0" style="margin-top:8px;">
+        <tr>
+          <td style="padding:10px 0 0;font-weight:700;color:#0f2744;font-size:14px;border-top:2px solid #e2e8f0;">Total Price</td>
+          <td style="padding:10px 0 0;font-weight:800;color:#0f2744;font-size:16px;text-align:right;border-top:2px solid #e2e8f0;">R${booking.data.total_price.toFixed(2)}</td>
+        </tr>
+      </table>`;
+
+    return this.card('Booking Details', content);
+  }
+
+  private buildBookingPaymentBlock(booking: ICollectionData<BookingData>): string {
+    const paymentMethod = booking.data.payment_method
+      ? (booking.data.payment_method === 'payfast' ? 'PayFast (Online)'
+         : booking.data.payment_method === 'cash_on_delivery' ? 'Cash on Delivery'
+         : booking.data.payment_method === 'card_on_delivery' ? 'Card on Delivery'
+         : booking.data.payment_method)
+      : 'Pending';
+
+    const paymentStatus = booking.data.payment_confirmed_at
+      ? '<span style="color:#10b981;font-weight:700;">Confirmed</span>'
+      : '<span style="color:#d97706;">Pending</span>';
+
+    const content = `<table width="100%" cellpadding="0" cellspacing="0">
+      ${this.row('Method', paymentMethod)}
+      ${this.row('Payment Status', paymentStatus)}
+      ${booking.data.payfast_payment_id ? this.row('Reference', `<code style="font-size:11px;">${booking.data.payfast_payment_id}</code>`) : ''}
+    </table>`;
+
+    return this.card('Payment', content);
+  }
+
+  private buildCustomerBookingEmail(booking: ICollectionData<BookingData>): string {
+    const body = `
+      <h2 style="color:#0f2744;margin:0 0 6px;font-size:22px;font-weight:800;">Booking Confirmed</h2>
+      <p style="color:#475569;font-size:15px;margin:0 0 24px;line-height:1.7;">
+        Hi ${booking.data.customer_name || 'there'}, your booking has been confirmed.
+        ${booking.data.provider_name ? `${booking.data.provider_name} will` : 'The provider will'}
+        be in touch to confirm your appointment.
+      </p>
+      ${this.buildBookingDetailsBlock(booking)}
+      ${booking.data.provider_name ? this.card('Provider', `
+        <table width="100%" cellpadding="0" cellspacing="0">
+          ${this.row('Name', booking.data.provider_name)}
+        </table>`) : ''}
+      ${booking.data.customer_notes ? this.card('Your Notes', `
+        <p style="color:#1e293b;font-size:14px;line-height:1.8;margin:0;"><em>${booking.data.customer_notes}</em></p>`) : ''}
+      ${this.footerCta()}`;
+    return this.emailShell(body);
+  }
+
+  private buildAdminBookingEmail(booking: ICollectionData<BookingData>): string {
+    const body = `
+      <h2 style="color:#0f2744;margin:0 0 6px;font-size:22px;font-weight:800;">New Booking Received</h2>
+      <p style="color:#475569;font-size:15px;margin:0 0 24px;line-height:1.7;">
+        A new booking has been created and requires attention.
+      </p>
+      ${this.buildBookingDetailsBlock(booking)}
+      ${this.buildBookingPaymentBlock(booking)}
+      ${this.card('Customer', `
+        <table width="100%" cellpadding="0" cellspacing="0">
+          ${this.row('Name', booking.data.customer_name || '#' + booking.data.customer_id)}
+        </table>`)}
+      ${booking.data.provider_name ? this.card('Provider', `
+        <table width="100%" cellpadding="0" cellspacing="0">
+          ${this.row('Name', booking.data.provider_name || '#' + booking.data.provider_id)}
+        </table>`) : ''}
+      ${booking.data.customer_notes ? this.card('Customer Notes', `
+        <p style="color:#1e293b;font-size:14px;line-height:1.8;margin:0;"><em>${booking.data.customer_notes}</em></p>`) : ''}`;
+    return this.emailShell(body);
+  }
+
+  private buildProviderBookingEmail(booking: ICollectionData<BookingData>): string {
+    const body = `
+      <h2 style="color:#0f2744;margin:0 0 6px;font-size:22px;font-weight:800;">New Booking Request</h2>
+      <p style="color:#475569;font-size:15px;margin:0 0 24px;line-height:1.7;">
+        You have received a new booking request. Please review and confirm the appointment.
+      </p>
+      ${this.buildBookingDetailsBlock(booking)}
+      ${this.card('Customer', `
+        <table width="100%" cellpadding="0" cellspacing="0">
+          ${this.row('Name', booking.data.customer_name || '#' + booking.data.customer_id)}
+        </table>`)}
+      ${booking.data.customer_notes ? this.card('Customer Notes', `
+        <p style="color:#1e293b;font-size:14px;line-height:1.8;margin:0;"><em>${booking.data.customer_notes}</em></p>`) : ''}
+      ${this.footerCta()}`;
+    return this.emailShell(body);
+  }
+
+  private buildBookingStatusUpdateEmail(booking: ICollectionData<BookingData>, status: BookingStatus): string {
+    const color = this.bookingStatusColor(status);
+    const label = this.bookingStatusLabel(status);
+    const msg   = this.bookingStatusMessage(status);
+
+    const statusBadge = `
+      <div style="text-align:center;margin-bottom:24px;">
+        <span style="display:inline-block;background:${color}18;color:${color};font-weight:700;
+                     font-size:12px;text-transform:uppercase;letter-spacing:1.5px;
+                     padding:7px 20px;border-radius:100px;border:1px solid ${color}35;">
+          ${label}
+        </span>
+      </div>`;
+
+    const body = `
+      ${statusBadge}
+      <h2 style="color:#0f2744;margin:0 0 8px;font-size:22px;font-weight:800;text-align:center;">Booking Update</h2>
+      <p style="color:#475569;font-size:15px;margin:0 0 24px;line-height:1.7;text-align:center;">
+        ${msg}
+      </p>
+      ${this.buildBookingDetailsBlock(booking)}
+      ${this.footerCta()}`;
+
+    return this.emailShell(body);
+  }
+
+  private buildAdminBookingStatusEmail(booking: ICollectionData<BookingData>, status: BookingStatus): string {
+    const color = this.bookingStatusColor(status);
+    const label = this.bookingStatusLabel(status);
+
+    const statusBadge = `
+      <div style="text-align:center;margin-bottom:24px;">
+        <span style="display:inline-block;background:${color}18;color:${color};font-weight:700;
+                     font-size:12px;text-transform:uppercase;letter-spacing:1.5px;
+                     padding:7px 20px;border-radius:100px;border:1px solid ${color}35;">
+          ${label}
+        </span>
+      </div>`;
+
+    const body = `
+      ${statusBadge}
+      <h2 style="color:#0f2744;margin:0 0 8px;font-size:22px;font-weight:800;text-align:center;">Booking Status Updated</h2>
+      <p style="color:#475569;font-size:15px;margin:0 0 24px;line-height:1.7;text-align:center;">
+        Booking #${booking.id} status has been changed to ${label}.
+      </p>
+      ${this.buildBookingDetailsBlock(booking)}
+      ${this.buildBookingPaymentBlock(booking)}
+      ${this.card('Customer', `
+        <table width="100%" cellpadding="0" cellspacing="0">
+          ${this.row('Name', booking.data.customer_name || '#' + booking.data.customer_id)}
+        </table>`)}
+      ${booking.data.provider_name ? this.card('Provider', `
+        <table width="100%" cellpadding="0" cellspacing="0">
+          ${this.row('Name', booking.data.provider_name || '#' + booking.data.provider_id)}
+        </table>`) : ''}`;
     return this.emailShell(body);
   }
 

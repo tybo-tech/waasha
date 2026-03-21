@@ -30,6 +30,8 @@ export interface CompanySettings {
   cardOnDeliveryMaxAmount: number; // 0 = no limit
   // Notifications
   adminEmail: string;
+  notifyOnNewBooking: boolean;
+  notifyOnStatusChange: boolean;
   // Delivery zone
   deliveryAddress: string;
   deliveryLat: number;
@@ -69,6 +71,8 @@ export const DEFAULT_SETTINGS: CompanySettings = {
   cardOnDeliveryMaxAmount: 0,
   // Notifications
   adminEmail: 'mxolisi@tybo.co.za',
+  notifyOnNewBooking: true,
+  notifyOnStatusChange: true,
   // Delivery zone — Somerset West Business Park
   deliveryAddress: 'Unit 62 Derrick Drive, Somerset West, Western Cape, South Africa',
   deliveryLat: -34.0793,

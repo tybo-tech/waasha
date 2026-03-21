@@ -3,11 +3,14 @@ import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { Router } from '@angular/router';
 import { LucideAngularModule, Clock, CheckCircle, DollarSign, Tag } from 'lucide-angular';
+import { forkJoin, Observable } from 'rxjs';
 import { CollectionDataService } from '../../../../services/collection.data.service';
 import { CollectionNames, ICollectionData } from '../../../../models/ICollection';
 import { ServiceData } from '../../../../models/service.model';
 import { BookingData } from '../../../../models/booking.model';
 import { UserService } from '../../../../services/user.service';
+import { EmailService } from '../../../../services/email.service';
+import { CompanySettingsService } from '../../../services/company-settings.service';
 import { DrawerComponent } from '../../../../shared/components/drawer/drawer.component';
 
 @Component({
@@ -104,6 +107,8 @@ export class BookNowComponent implements OnChanges {
 
   private collectionService = inject(CollectionDataService);
   private userService = inject(UserService);
+  private emailService = inject(EmailService);
+  private settingsService = inject(CompanySettingsService);
   private router = inject(Router);
 
   readonly Clock = Clock;
@@ -171,6 +176,10 @@ export class BookNowComponent implements OnChanges {
       next: (saved) => {
         this.saving.set(false);
         this.success.set(true);
+
+        // Send email notifications (non-blocking)
+        this.sendBookingNotifications(saved);
+
         setTimeout(() => {
           this.booked.emit();
           // Redirect to payment page with the booking ID
@@ -183,6 +192,46 @@ export class BookNowComponent implements OnChanges {
         this.error.set('Failed to send booking request. Please try again.');
       },
     });
+  }
+
+  private sendBookingNotifications(booking: ICollectionData<BookingData>) {
+    const settings = this.settingsService.settings();
+    const user = this.userService.getUser;
+
+    if (!settings.notifyOnNewBooking || !user?.email) return;
+
+    const emails: Observable<any>[] = [];
+
+    // 1. Send confirmation to customer
+    emails.push(this.emailService.sendBookingConfirmationToCustomer(booking, user.email));
+
+    // 2. Send notification to admin
+    if (settings.adminEmail) {
+      emails.push(this.emailService.sendNewBookingNotificationToAdmin(booking));
+    }
+
+    // 3. Fetch provider email and send notification
+    if (booking.data.provider_id) {
+      this.userService.getUserById(booking.data.provider_id).subscribe({
+        next: (provider) => {
+          if (provider?.email) {
+            this.emailService.sendNewBookingNotificationToProvider(booking, provider.email).subscribe({
+              next: () => console.log('Provider notification sent'),
+              error: (err) => console.error('Failed to send provider notification:', err),
+            });
+          }
+        },
+        error: (err) => console.error('Failed to fetch provider:', err),
+      });
+    }
+
+    // Send customer and admin emails
+    if (emails.length > 0) {
+      forkJoin(emails).subscribe({
+        next: () => console.log('Booking notifications sent'),
+        error: (err) => console.error('Failed to send some notifications:', err),
+      });
+    }
   }
 
   reset() {

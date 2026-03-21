@@ -103,25 +103,27 @@ export class AdminShellComponent {
   sidebarOpen = signal(false);
 
   navItems = [
-    { route: '/admin',                  label: 'Overview',          icon: LayoutDashboard, exact: true  },
-    { route: '/admin/users',            label: 'Users',             icon: Users,           exact: false },
-    { route: '/admin/providers',        label: 'Providers',         icon: Building2,       exact: false },
-    { route: '/admin/categories',       label: 'Categories',        icon: Tag,             exact: false },
-    { route: '/admin/services',         label: 'Services',          icon: Layers,          exact: false },
-    { route: '/admin/bookings',         label: 'Bookings',          icon: Calendar,        exact: false },
-    { route: '/admin/website-settings', label: 'Website Settings',  icon: Settings2,       exact: false },
-    { route: '/admin/payment-settings', label: 'Payment Settings',  icon: CreditCard,      exact: false },
+    { route: '/admin',                       label: 'Overview',               icon: LayoutDashboard, exact: true  },
+    { route: '/admin/users',                 label: 'Users',                  icon: Users,           exact: false },
+    { route: '/admin/providers',             label: 'Providers',              icon: Building2,       exact: false },
+    { route: '/admin/categories',            label: 'Categories',             icon: Tag,             exact: false },
+    { route: '/admin/services',              label: 'Services',               icon: Layers,          exact: false },
+    { route: '/admin/bookings',              label: 'Bookings',               icon: Calendar,        exact: false },
+    { route: '/admin/website-settings',      label: 'Website Settings',       icon: Settings2,       exact: false },
+    { route: '/admin/payment-settings',      label: 'Payment Settings',       icon: CreditCard,      exact: false },
+    { route: '/admin/notification-settings', label: 'Notification Settings',  icon: Bell,            exact: false },
   ] as const;
 
   private urlTitles: Record<string, string> = {
-    '/admin':                    'Overview',
-    '/admin/users':              'User Management',
-    '/admin/providers':          'Provider Verification',
-    '/admin/categories':         'Categories',
-    '/admin/services':           'Services',
-    '/admin/bookings':           'Bookings',
-    '/admin/payment-settings':   'Payment Settings',
-    '/admin/website-settings':   'Website Settings',
+    '/admin':                         'Overview',
+    '/admin/users':                   'User Management',
+    '/admin/providers':               'Provider Verification',
+    '/admin/categories':              'Categories',
+    '/admin/services':                'Services',
+    '/admin/bookings':                'Bookings',
+    '/admin/payment-settings':        'Payment Settings',
+    '/admin/notification-settings':   'Notification Settings',
+    '/admin/website-settings':        'Website Settings',
   };
 
   pageTitle = signal(this.titleFromUrl(this.router.url));

@@ -1,5 +1,6 @@
 import { Component, inject, signal, computed, OnInit } from '@angular/core';
 import { CommonModule } from '@angular/common';
+import { forkJoin, Observable } from 'rxjs';
 import {
   LucideAngularModule,
   Calendar, Clock, DollarSign, CheckCircle, XCircle, X, CheckCircle2,
@@ -9,6 +10,8 @@ import { CollectionDataService } from '../../../../services/collection.data.serv
 import { CollectionNames, ICollectionData } from '../../../../models/ICollection';
 import { BookingData, BookingStatus } from '../../../../models/booking.model';
 import { UserService } from '../../../../services/user.service';
+import { EmailService } from '../../../../services/email.service';
+import { CompanySettingsService } from '../../../services/company-settings.service';
 import { DrawerComponent } from '../../../../shared/components/drawer/drawer.component';
 import { BookingCardComponent } from '../../../../shared/components/booking-card/booking-card.component';
 
@@ -186,6 +189,8 @@ import { BookingCardComponent } from '../../../../shared/components/booking-card
 export class CustomerBookingsComponent implements OnInit {
   private collectionService = inject(CollectionDataService);
   private userService = inject(UserService);
+  private emailService = inject(EmailService);
+  private settingsService = inject(CompanySettingsService);
 
   readonly Calendar = Calendar;
   readonly Clock = Clock;
@@ -265,10 +270,56 @@ export class CustomerBookingsComponent implements OnInit {
           list.map(x => x.id === saved.id ? saved as ICollectionData<BookingData> : x)
         );
         this.updating.set(false);
+
+        // Send cancellation notifications (non-blocking)
+        this.sendStatusChangeNotifications(saved as ICollectionData<BookingData>, 'cancelled');
+
         this.closeDrawer();
       },
       error: () => this.updating.set(false),
     });
+  }
+
+  private sendStatusChangeNotifications(booking: ICollectionData<BookingData>, newStatus: BookingStatus) {
+    const settings = this.settingsService.settings();
+    const customer = this.userService.getUser;
+
+    if (!settings.notifyOnStatusChange) return;
+
+    const emails: Observable<any>[] = [];
+
+    // 1. Send notification to admin
+    if (settings.adminEmail) {
+      emails.push(this.emailService.sendBookingStatusUpdateToAdmin(booking, newStatus));
+    }
+
+    // 2. Send notification to customer
+    if (customer?.email) {
+      emails.push(this.emailService.sendBookingStatusUpdateToCustomer(booking, newStatus, customer.email));
+    }
+
+    // 3. Send notification to provider
+    if (booking.data.provider_id) {
+      this.userService.getUserById(booking.data.provider_id).subscribe({
+        next: (provider) => {
+          if (provider?.email) {
+            this.emailService.sendBookingStatusUpdateToProvider(booking, newStatus, provider.email).subscribe({
+              next: () => console.log('Provider status notification sent'),
+              error: (err) => console.error('Failed to send provider notification:', err),
+            });
+          }
+        },
+        error: (err) => console.error('Failed to fetch provider:', err),
+      });
+    }
+
+    // Send parallel emails
+    if (emails.length > 0) {
+      forkJoin(emails).subscribe({
+        next: () => console.log('Cancellation notifications sent'),
+        error: (err) => console.error('Failed to send some notifications:', err),
+      });
+    }
   }
 
   initials(name?: string): string {
