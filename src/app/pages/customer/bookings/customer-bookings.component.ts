@@ -2,7 +2,8 @@ import { Component, inject, signal, computed, OnInit } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import {
   LucideAngularModule,
-  Calendar, Clock, DollarSign, CheckCircle, XCircle, X,
+  Calendar, Clock, DollarSign, CheckCircle, XCircle, X, CheckCircle2,
+  CreditCard,
 } from 'lucide-angular';
 import { CollectionDataService } from '../../../../services/collection.data.service';
 import { CollectionNames, ICollectionData } from '../../../../models/ICollection';
@@ -46,6 +47,61 @@ import { BookingCardComponent } from '../../../../shared/components/booking-card
         <div class="flex items-center justify-between px-4 py-3">
           <span class="text-white/40 text-xs">Total</span>
           <span class="text-[#3B82F6] font-bold text-base">R {{ selected.data.total_price | number:'1.0-0' }}</span>
+        </div>
+      </div>
+
+      <!-- Payment Information -->
+      <div class="rounded-xl border overflow-hidden"
+           [ngClass]="selected.data.payment_confirmed_at
+             ? 'border-emerald-500/30 bg-emerald-500/5'
+             : 'border-amber-500/30 bg-amber-500/5'">
+        <div class="flex items-center gap-2.5 px-4 py-2.5 border-b"
+             [ngClass]="selected.data.payment_confirmed_at
+               ? 'border-emerald-500/20 bg-emerald-500/8'
+               : 'border-amber-500/20 bg-amber-500/8'">
+          <lucide-icon
+            [img]="selected.data.payment_confirmed_at ? CheckCircle2 : Clock"
+            [size]="16"
+            [ngClass]="selected.data.payment_confirmed_at ? 'text-emerald-400' : 'text-amber-400'">
+          </lucide-icon>
+          <span class="text-sm font-semibold"
+                [ngClass]="selected.data.payment_confirmed_at ? 'text-emerald-400' : 'text-amber-400'">
+            {{ selected.data.payment_confirmed_at ? 'Payment Confirmed' : 'Payment Pending' }}
+          </span>
+        </div>
+        <div class="px-4 py-3 space-y-2">
+          @if (selected.data.payment_method) {
+            <div class="flex items-center justify-between text-xs">
+              <span class="text-white/40">Payment Method</span>
+              <span class="text-white/80 font-medium">
+                @if (selected.data.payment_method === 'payfast') { PayFast }
+                @else if (selected.data.payment_method === 'cash_on_delivery') { Cash on Delivery }
+                @else if (selected.data.payment_method === 'card_on_delivery') { Card on Delivery }
+                @else { {{ selected.data.payment_method }} }
+              </span>
+            </div>
+          }
+          @if (selected.data.payfast_payment_id) {
+            <div class="flex items-center justify-between text-xs">
+              <span class="text-white/40">Payment Reference</span>
+              <span class="text-white/80 font-mono text-[10px]">{{ selected.data.payfast_payment_id }}</span>
+            </div>
+          }
+          @if (selected.data.payment_confirmed_at) {
+            <div class="flex items-center justify-between text-xs">
+              <span class="text-white/40">Confirmed At</span>
+              <span class="text-white/80">{{ selected.data.payment_confirmed_at | date:'short' }}</span>
+            </div>
+          }
+          @if (selected.data.payment_cancelled_at) {
+            <div class="flex items-center justify-between text-xs">
+              <span class="text-white/40">Payment Cancelled</span>
+              <span class="text-red-400">{{ selected.data.payment_cancelled_at | date:'short' }}</span>
+            </div>
+          }
+          @if (!selected.data.payment_confirmed_at && !selected.data.payment_method) {
+            <p class="text-white/40 text-xs">Awaiting payment</p>
+          }
         </div>
       </div>
 
@@ -135,8 +191,10 @@ export class CustomerBookingsComponent implements OnInit {
   readonly Clock = Clock;
   readonly DollarSign = DollarSign;
   readonly CheckCircle = CheckCircle;
+  readonly CheckCircle2 = CheckCircle2;
   readonly XCircle = XCircle;
   readonly X = X;
+  readonly CreditCard = CreditCard;
 
   loading = signal(true);
   updating = signal(false);

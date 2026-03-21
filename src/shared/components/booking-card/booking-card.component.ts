@@ -1,6 +1,6 @@
 import { Component, Input, Output, EventEmitter, OnChanges } from '@angular/core';
 import { CommonModule } from '@angular/common';
-import { LucideAngularModule, Calendar, User } from 'lucide-angular';
+import { LucideAngularModule, Calendar, User, CheckCircle2, Clock } from 'lucide-angular';
 import { ICollectionData } from '../../../models/ICollection';
 import { BookingData, BookingStatus } from '../../../models/booking.model';
 
@@ -101,6 +101,13 @@ export type BookingCardMode = 'customer' | 'provider' | 'admin';
       </span>
     }
 
+    <!-- Payment Status -->
+    <span class="flex items-center gap-1.5 text-[10px] mt-0.5"
+          [ngClass]="isPaid ? 'text-emerald-400' : 'text-amber-400'">
+      <lucide-icon [img]="isPaid ? CheckCircle2 : Clock" [size]="9"></lucide-icon>
+      {{ paymentLabel }}
+    </span>
+
     <!-- Price + actions -->
     <div class="flex items-center justify-between mt-auto pt-2 border-t border-white/5">
       <p class="text-white/70 font-bold text-sm">R {{ booking.data.total_price | number:'1.0-0' }}</p>
@@ -166,6 +173,8 @@ export class BookingCardComponent implements OnChanges {
 
   readonly Calendar = Calendar;
   readonly User = User;
+  readonly CheckCircle2 = CheckCircle2;
+  readonly Clock = Clock;
 
   readonly statusCfg: Record<string, { label: string; cls: string; dot: string }> = {
     pending:     { label: 'Pending',     cls: 'bg-amber-500/15 text-amber-400 border-amber-500/20',       dot: 'bg-amber-400'   },
@@ -188,6 +197,21 @@ export class BookingCardComponent implements OnChanges {
     for (const u of this.imageUrls ?? []) add(u);
     for (const u of this.booking?.data.image_urls ?? []) add(u);
     return result;
+  }
+
+  get isPaid(): boolean {
+    return !!this.booking?.data.payment_confirmed_at;
+  }
+
+  get paymentLabel(): string {
+    if (this.isPaid) {
+      const method = this.booking?.data.payment_method;
+      if (method === 'payfast') return 'Paid (PayFast)';
+      if (method === 'cash_on_delivery') return 'Cash on Delivery';
+      if (method === 'card_on_delivery') return 'Card on Delivery';
+      return 'Paid';
+    }
+    return 'Payment Pending';
   }
 
   ngOnChanges() {
