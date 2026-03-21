@@ -136,6 +136,16 @@ export const routes: Routes = [
         loadComponent: () =>
           import('./pages/customer/payment/payment.component').then(m => m.PaymentComponent),
       },
+      {
+        path: 'payment-callback/:id',
+        loadComponent: () =>
+          import('./pages/customer/payment-callback/payment-callback.component').then(m => m.PaymentCallbackComponent),
+      },
+      {
+        path: 'payment-success/:id',
+        loadComponent: () =>
+          import('./pages/customer/payment-success/payment-success.component').then(m => m.PaymentSuccessComponent),
+      },
     ],
   },
 

@@ -23,6 +23,10 @@ export interface BookingData {
   provider_notes?: string;
   payment_method?: PaymentMethod;
   payment_status?: 'pending' | 'paid' | 'failed';
+  payment_confirmed_at?: string;  // ISO timestamp when payment was confirmed
+  payment_cancelled_at?: string;  // ISO timestamp when payment was cancelled
+  payfast_payment_id?: string;    // PayFast payment reference
+  payfast_payment_status?: string; // PayFast payment status
   // Denormalised display fields (populated on fetch if available)
   service_title?: string;
   customer_name?: string;

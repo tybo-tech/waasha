@@ -46,6 +46,19 @@ import { CompanySettingsService } from '../../../services/company-settings.servi
     }
 
     @if (booking()) {
+      <!-- Payment Cancelled Notice -->
+      @if (booking()!.data.payment_cancelled_at) {
+        <div class="flex items-start gap-3 p-4 rounded-xl bg-amber-500/10 border border-amber-500/20 mb-6">
+          <svg xmlns="http://www.w3.org/2000/svg" class="w-5 h-5 text-amber-400 flex-shrink-0 mt-0.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z" />
+          </svg>
+          <div>
+            <p class="text-amber-400 font-medium text-sm">Previous payment was cancelled</p>
+            <p class="text-amber-400/70 text-xs mt-1">You can try again with a different payment method</p>
+          </div>
+        </div>
+      }
+
       <!-- Total Amount - Prominent -->
       <div class="bg-gradient-to-r from-[#7C5CFF]/10 to-[#3B82F6]/10 border border-[#7C5CFF]/20 rounded-2xl p-5 mb-6">
         <div class="flex items-center justify-between">
@@ -228,7 +241,7 @@ export class PaymentComponent implements OnInit {
 
   get isTestMode() { return this.settings().payfastTestMode; }
   get host() { return window.location.origin; }
-  get returnUrl() { return `${this.host}/customer/bookings?payment=success`; }
+  get returnUrl() { return `${this.host}/customer/payment-callback/${this.booking()?.id}`; }
   get cancelUrl() { return `${this.host}/customer/payment/${this.booking()?.id}?cancelled=true`; }
   get notifyUrl() { return `${this.host}/api/payfast-notify`; }
 
@@ -252,6 +265,9 @@ export class PaymentComponent implements OnInit {
       return;
     }
 
+    // Check if payment was cancelled
+    const wasCancelled = this.route.snapshot.queryParamMap.get('cancelled') === 'true';
+
     this.collectionService.getDataById(parseInt(bookingId)).subscribe({
       next: (booking: ICollectionData<BookingData>) => {
         if (!booking) {
@@ -268,8 +284,31 @@ export class PaymentComponent implements OnInit {
           return;
         }
 
-        this.booking.set(booking);
-        this.loading.set(false);
+        // If payment was cancelled, update booking with cancellation timestamp
+        if (wasCancelled && !booking.data.payment_cancelled_at) {
+          const updated: ICollectionData<BookingData> = {
+            ...booking,
+            data: {
+              ...booking.data,
+              payment_cancelled_at: new Date().toISOString(),
+            },
+          };
+
+          this.collectionService.save(updated).subscribe({
+            next: (savedBooking) => {
+              this.booking.set(savedBooking);
+              this.loading.set(false);
+            },
+            error: () => {
+              // Even if save fails, still show the booking
+              this.booking.set(booking);
+              this.loading.set(false);
+            },
+          });
+        } else {
+          this.booking.set(booking);
+          this.loading.set(false);
+        }
       },
       error: () => {
         this.error.set('Failed to load booking');
