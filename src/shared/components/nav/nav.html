@@ -9,19 +9,19 @@
 
       <!-- Desktop links -->
       <div class="hidden md:flex items-center gap-7">
-        <a href="#services" class="text-waasha-muted hover:text-waasha-text transition text-sm font-medium">Services</a>
-        <a href="#how-it-works" class="text-waasha-muted hover:text-waasha-text transition text-sm font-medium">How It Works</a>
-        <a href="#for-business" class="text-waasha-muted hover:text-waasha-text transition text-sm font-medium">For Business</a>
+        <a href="#services" class="text-white hover:text-white/80 transition text-sm font-medium">Services</a>
+        <a href="#how-it-works" class="text-white hover:text-white/80 transition text-sm font-medium">How It Works</a>
+        <a href="#for-business" class="text-white hover:text-white/80 transition text-sm font-medium">For Business</a>
       </div>
 
       <!-- CTA buttons -->
       <div class="hidden md:flex items-center gap-3">
         <a routerLink="/login"
-           class="text-waasha-muted hover:text-waasha-text transition text-sm font-medium px-4 py-2">
+           class="text-white hover:text-white/80 transition text-sm font-medium px-4 py-2">
           Log In
         </a>
         <a routerLink="/signup"
-           class="bg-waasha-blue hover:bg-blue-500 text-white font-semibold text-sm px-5 py-2.5 rounded-xl transition glow-blue">
+           class="bg-[#D4AF37] hover:bg-[#c9980a] text-white font-semibold text-sm px-5 py-2.5 rounded-xl transition">
           Get Started
         </a>
       </div>
@@ -29,7 +29,7 @@
       <!-- Mobile hamburger -->
       <button
         (click)="mobileOpen = !mobileOpen"
-        class="md:hidden text-waasha-muted hover:text-waasha-text transition p-2"
+        class="md:hidden text-white hover:text-white/80 transition p-2"
         aria-label="Toggle menu"
       >
         <lucide-icon [img]="mobileOpen ? X : Menu" [size]="22"></lucide-icon>
@@ -40,13 +40,13 @@
   <!-- Mobile menu -->
   @if (mobileOpen) {
     <div class="md:hidden bg-waasha-surface border-t border-white/5 px-4 py-4 flex flex-col gap-4">
-      <a href="#services"  (click)="mobileOpen=false" class="text-waasha-muted hover:text-waasha-text transition text-sm font-medium py-2">Services</a>
-      <a href="#how-it-works" (click)="mobileOpen=false" class="text-waasha-muted hover:text-waasha-text transition text-sm font-medium py-2">How It Works</a>
-      <a href="#for-business" (click)="mobileOpen=false" class="text-waasha-muted hover:text-waasha-text transition text-sm font-medium py-2">For Business</a>
+      <a href="#services"  (click)="mobileOpen=false" class="text-white hover:text-white/80 transition text-sm font-medium py-2">Services</a>
+      <a href="#how-it-works" (click)="mobileOpen=false" class="text-white hover:text-white/80 transition text-sm font-medium py-2">How It Works</a>
+      <a href="#for-business" (click)="mobileOpen=false" class="text-white hover:text-white/80 transition text-sm font-medium py-2">For Business</a>
       <hr class="border-white/10">
       <div class="flex flex-col gap-2">
-        <a routerLink="/login"  (click)="mobileOpen=false" class="text-center text-waasha-muted hover:text-waasha-text border border-white/10 rounded-xl py-2.5 text-sm font-medium transition">Log In</a>
-        <a routerLink="/signup" (click)="mobileOpen=false" class="text-center bg-waasha-blue hover:bg-blue-500 text-white rounded-xl py-2.5 text-sm font-semibold transition">Get Started</a>
+        <a routerLink="/login"  (click)="mobileOpen=false" class="text-center text-white hover:text-white/80 border border-white/10 rounded-xl py-2.5 text-sm font-medium transition">Log In</a>
+        <a routerLink="/signup" (click)="mobileOpen=false" class="text-center bg-[#D4AF37] hover:bg-[#c9980a] text-white rounded-xl py-2.5 text-sm font-semibold transition">Get Started</a>
       </div>
     </div>
   }
