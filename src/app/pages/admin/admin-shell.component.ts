@@ -4,7 +4,7 @@ import { Router, RouterLink, RouterLinkActive, RouterOutlet, NavigationEnd } fro
 import { filter } from 'rxjs/operators';
 import {
   LucideAngularModule,
-  LayoutDashboard, Users, Building2, Tag, Calendar, Layers, Settings2,
+  LayoutDashboard, Users, Building2, Tag, Calendar, Layers, Settings2, CreditCard,
   Menu, Bell, LogOut,
 } from 'lucide-angular';
 import { UserService } from '../../../services/user.service';
@@ -110,6 +110,7 @@ export class AdminShellComponent {
     { route: '/admin/services',         label: 'Services',          icon: Layers,          exact: false },
     { route: '/admin/bookings',         label: 'Bookings',          icon: Calendar,        exact: false },
     { route: '/admin/website-settings', label: 'Website Settings',  icon: Settings2,       exact: false },
+    { route: '/admin/payment-settings', label: 'Payment Settings',  icon: CreditCard,      exact: false },
   ] as const;
 
   private urlTitles: Record<string, string> = {
@@ -119,6 +120,7 @@ export class AdminShellComponent {
     '/admin/categories':         'Categories',
     '/admin/services':           'Services',
     '/admin/bookings':           'Bookings',
+    '/admin/payment-settings':   'Payment Settings',
     '/admin/website-settings':   'Website Settings',
   };
 

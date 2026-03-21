@@ -1,6 +1,7 @@
 import { Component, EventEmitter, inject, Input, OnChanges, Output, signal } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
+import { Router } from '@angular/router';
 import { LucideAngularModule, Clock, CheckCircle, DollarSign, Tag } from 'lucide-angular';
 import { CollectionDataService } from '../../../../services/collection.data.service';
 import { CollectionNames, ICollectionData } from '../../../../models/ICollection';
@@ -103,6 +104,7 @@ export class BookNowComponent implements OnChanges {
 
   private collectionService = inject(CollectionDataService);
   private userService = inject(UserService);
+  private router = inject(Router);
 
   readonly Clock = Clock;
   readonly CheckCircle = CheckCircle;
@@ -166,13 +168,15 @@ export class BookNowComponent implements OnChanges {
     };
 
     this.collectionService.save(booking).subscribe({
-      next: () => {
+      next: (saved) => {
         this.saving.set(false);
         this.success.set(true);
         setTimeout(() => {
           this.booked.emit();
+          // Redirect to payment page with the booking ID
+          this.router.navigate(['/customer/payment', saved.id]);
           this.reset();
-        }, 1800);
+        }, 1000);
       },
       error: () => {
         this.saving.set(false);

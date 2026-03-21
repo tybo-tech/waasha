@@ -67,6 +67,11 @@ export const routes: Routes = [
         loadComponent: () =>
           import('./pages/admin/website-settings/website-settings.component').then(m => m.WebsiteSettingsComponent),
       },
+      {
+        path: 'payment-settings',
+        loadComponent: () =>
+          import('./pages/admin/payment-settings/payment-settings.component').then(m => m.PaymentSettingsComponent),
+      },
     ],
   },
   // Provider (with child routes)
@@ -125,6 +130,11 @@ export const routes: Routes = [
         path: 'profile',
         loadComponent: () =>
           import('./pages/customer/profile/customer-profile.component').then(m => m.CustomerProfileComponent),
+      },
+      {
+        path: 'payment/:id',
+        loadComponent: () =>
+          import('./pages/customer/payment/payment.component').then(m => m.PaymentComponent),
       },
     ],
   },

@@ -5,6 +5,11 @@ export type BookingStatus =
   | 'completed'
   | 'cancelled';
 
+export type PaymentMethod =
+  | 'payfast'
+  | 'cash_on_delivery'
+  | 'card_on_delivery';
+
 export interface BookingData {
   service_id: number;
   provider_id: number;
@@ -16,6 +21,8 @@ export interface BookingData {
   status: BookingStatus;
   customer_notes?: string;
   provider_notes?: string;
+  payment_method?: PaymentMethod;
+  payment_status?: 'pending' | 'paid' | 'failed';
   // Denormalised display fields (populated on fetch if available)
   service_title?: string;
   customer_name?: string;
