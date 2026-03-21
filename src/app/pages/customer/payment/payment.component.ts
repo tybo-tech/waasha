@@ -46,61 +46,20 @@ import { CompanySettingsService } from '../../../services/company-settings.servi
     }
 
     @if (booking()) {
-      <!-- Booking Summary -->
-      <div class="bg-[#0B0F14] border border-white/8 rounded-2xl p-6 mb-6">
-        <h2 class="text-lg font-semibold mb-4">Booking Details</h2>
-
-        @if (booking()!.data.image_url) {
-          <img [src]="booking()!.data.image_url" alt="Service" class="w-full h-40 object-cover rounded-xl mb-4" />
-        }
-
-        <div class="space-y-3">
+      <!-- Total Amount - Prominent -->
+      <div class="bg-gradient-to-r from-[#7C5CFF]/10 to-[#3B82F6]/10 border border-[#7C5CFF]/20 rounded-2xl p-5 mb-6">
+        <div class="flex items-center justify-between">
           <div>
-            <p class="text-white/40 text-xs mb-1">Service</p>
-            <p class="text-white font-medium">{{ booking()!.data.service_title }}</p>
+            <p class="text-white/60 text-xs font-medium uppercase tracking-wide mb-1">Total Amount</p>
+            <p class="text-white/90 text-sm">{{ booking()!.data.service_title }}</p>
           </div>
-
-          <div class="grid grid-cols-2 gap-4">
-            <div>
-              <p class="text-white/40 text-xs mb-1 flex items-center gap-1.5">
-                <lucide-icon [img]="Calendar" [size]="12"></lucide-icon>
-                Date
-              </p>
-              <p class="text-white/90 text-sm">{{ formatDate(booking()!.data.booking_date) }}</p>
-            </div>
-            <div>
-              <p class="text-white/40 text-xs mb-1 flex items-center gap-1.5">
-                <lucide-icon [img]="Clock" [size]="12"></lucide-icon>
-                Time
-              </p>
-              <p class="text-white/90 text-sm">{{ booking()!.data.booking_time }}</p>
-            </div>
-          </div>
-
-          <div>
-            <p class="text-white/40 text-xs mb-1">Duration</p>
-            <p class="text-white/90 text-sm">{{ booking()!.data.duration_minutes }} minutes</p>
-          </div>
-
-          @if (booking()!.data.customer_notes) {
-            <div>
-              <p class="text-white/40 text-xs mb-1">Notes</p>
-              <p class="text-white/70 text-sm">{{ booking()!.data.customer_notes }}</p>
-            </div>
-          }
-
-          <div class="pt-3 border-t border-white/8">
-            <div class="flex items-center justify-between">
-              <span class="text-white/90 font-medium">Total Amount</span>
-              <span class="text-2xl font-bold text-[#7C5CFF]">R {{ booking()!.data.total_price | number:'1.0-0' }}</span>
-            </div>
-          </div>
+          <p class="text-3xl font-bold text-[#7C5CFF]">R{{ booking()!.data.total_price | number:'1.0-0' }}</p>
         </div>
       </div>
 
       <!-- Payment Methods -->
-      <div class="bg-[#0B0F14] border border-white/8 rounded-2xl p-6">
-        <h2 class="text-lg font-semibold mb-4">Select Payment Method</h2>
+      <div class="bg-[#0B0F14] border border-white/8 rounded-2xl p-5 sm:p-6 mb-6">
+        <h2 class="text-base sm:text-lg font-semibold mb-4">Select Payment Method</h2>
 
         <div class="space-y-3">
           <!-- PayFast -->
@@ -181,6 +140,49 @@ import { CompanySettingsService } from '../../../services/company-settings.servi
               </div>
             </button>
           }
+        </div>
+      </div>
+
+      <!-- Booking Summary - Compact -->
+      <div class="bg-[#0B0F14] border border-white/8 rounded-2xl p-5 sm:p-6">
+        <h2 class="text-sm font-semibold text-white/60 uppercase tracking-wide mb-4">Booking Details</h2>
+
+        <div class="flex gap-4">
+          @if (booking()!.data.image_url) {
+            <img [src]="booking()!.data.image_url" alt="Service"
+                 class="hidden sm:block w-20 h-20 object-cover rounded-xl flex-shrink-0" />
+          }
+
+          <div class="flex-1 space-y-3">
+            <div class="grid grid-cols-2 gap-3 text-sm">
+              <div>
+                <p class="text-white/40 text-xs mb-1 flex items-center gap-1.5">
+                  <lucide-icon [img]="Calendar" [size]="11"></lucide-icon>
+                  Date
+                </p>
+                <p class="text-white/90">{{ formatDate(booking()!.data.booking_date) }}</p>
+              </div>
+              <div>
+                <p class="text-white/40 text-xs mb-1 flex items-center gap-1.5">
+                  <lucide-icon [img]="Clock" [size]="11"></lucide-icon>
+                  Time
+                </p>
+                <p class="text-white/90">{{ booking()!.data.booking_time }}</p>
+              </div>
+            </div>
+
+            <div class="text-sm">
+              <p class="text-white/40 text-xs mb-1">Duration</p>
+              <p class="text-white/90">{{ booking()!.data.duration_minutes }} min</p>
+            </div>
+
+            @if (booking()!.data.customer_notes) {
+              <div class="text-sm">
+                <p class="text-white/40 text-xs mb-1">Notes</p>
+                <p class="text-white/70 line-clamp-2">{{ booking()!.data.customer_notes }}</p>
+              </div>
+            }
+          </div>
         </div>
       </div>
     }
