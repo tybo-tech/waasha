@@ -20,13 +20,13 @@ export class AuthNavigationService {
     switch (user.role) {
       case 'admin':
       case 'super':
-        this.router.navigate(['/admin']);
+        this.router.navigate(['/admin-dashboard']);
         break;
       case 'service_provider':
-        this.router.navigate(['/provider']);
+        this.router.navigate(['/provider-dashboard']);
         break;
       case 'client':
-        this.router.navigate(['/customer']);
+        this.router.navigate(['/dashboard']);
         break;
       default:
         console.warn('Unknown user role:', user.role);

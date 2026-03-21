@@ -222,6 +222,6 @@ export class LandingComponent implements OnInit {
   }
 
   goBook() {
-    this.router.navigate(['/customer']);
+    this.router.navigate(['/dashboard']);
   }
 }

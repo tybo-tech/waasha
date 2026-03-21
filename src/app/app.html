@@ -1,5 +1,7 @@
-<router-outlet />
-<app-toast />
-<div class="version">
-  <span>Version {{ version }}</span>
+<div class="app-shell">
+  <app-navbar />
+  <main>
+    <router-outlet />
+  </main>
+  <app-footer />
 </div>

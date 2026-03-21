@@ -1,0 +1,59 @@
+[
+  {
+    "id": "s1",
+    "name": "Skin Fade + Beard Lineup",
+    "provider_id": "p1",
+    "category": "barbers",
+    "description": "Precision fade with hot towel finish.",
+    "price": 180,
+    "duration_minutes": 45
+  },
+  {
+    "id": "s2",
+    "name": "Kids Cut",
+    "provider_id": "p1",
+    "category": "barbers",
+    "price": 120,
+    "duration_minutes": 30
+  },
+  {
+    "id": "s3",
+    "name": "Silk Press",
+    "provider_id": "p2",
+    "category": "hair_salons",
+    "price": 350,
+    "duration_minutes": 90
+  },
+  {
+    "id": "s4",
+    "name": "Knotless Braids",
+    "provider_id": "p2",
+    "category": "hair_salons",
+    "price": 850,
+    "duration_minutes": 240
+  },
+  {
+    "id": "s5",
+    "name": "Gel Overlay",
+    "provider_id": "p3",
+    "category": "nail_technicians",
+    "price": 250,
+    "duration_minutes": 60
+  },
+  {
+    "id": "s6",
+    "name": "Acrylic Full Set",
+    "provider_id": "p3",
+    "category": "nail_technicians",
+    "price": 380,
+    "duration_minutes": 90
+  },
+  {
+    "id": "s7",
+    "name": "Deep Cleanse Facial",
+    "provider_id": "p4",
+    "category": "beauty_services",
+    "price": 420,
+    "duration_minutes": 75
+  }
+]
