@@ -109,7 +109,8 @@
 
       <!-- View all -->
       <div class="text-center mt-10">
-        <button class="btn-secondary px-6 py-3 text-sm font-medium">
+        <button class="btn-secondary px-6 py-3 text-sm font-medium"
+                (click)="goToServices()">
           Browse All Services
           <lucide-icon [img]="ChevronRight" [size]="15"></lucide-icon>
         </button>
@@ -261,14 +262,9 @@
   </section>
 
   <!-- ═══════════════ VALUE / FEATURES ═══════════════ -->
-  <section class="relative py-28 px-4 sm:px-6 lg:px-8 overflow-hidden">
-    <!-- Background image -->
-    <div class="absolute inset-0 pointer-events-none">
-      <img [src]="s().value_bg_image" alt="" class="w-full h-full object-cover opacity-[0.07]">
-      <div class="absolute inset-0 bg-gradient-to-r from-waasha-bg via-waasha-bg/95 to-waasha-bg/80"></div>
-    </div>
-    <!-- Glow -->
-    <div class="absolute top-1/2 right-0 -translate-y-1/2 w-[500px] h-[500px] bg-waasha-teal/5 rounded-full blur-[120px] pointer-events-none"></div>
+  <section id="why-waasha" class="relative py-28 px-4 sm:px-6 lg:px-8 overflow-hidden"
+           style="background:linear-gradient(135deg,#f5faf9 0%,#e9f6f3 45%,#fdf9ee 100%)">
+    <div class="absolute top-1/2 right-0 -translate-y-1/2 w-[500px] h-[500px] bg-[#0e7975]/10 rounded-full blur-[120px] pointer-events-none"></div>
 
     <div class="relative z-10 max-w-7xl mx-auto">
       <div class="grid grid-cols-1 lg:grid-cols-2 gap-16 items-center">
@@ -291,7 +287,7 @@
             }
           </ul>
           <div class="flex justify-center lg:justify-start">
-            <button class="btn-primary px-7 py-3.5 text-sm text-white">
+            <button class="btn-primary px-7 py-3.5 text-sm text-white" (click)="goAuth()">
               Get Started Free
               <lucide-icon [img]="ArrowRight" [size]="15"></lucide-icon>
             </button>
@@ -378,13 +374,13 @@
               {{ s().business_section_description }}
             </p>
             <div class="flex flex-wrap gap-3 justify-center lg:justify-start">
-              <button class="btn-primary px-7 py-3.5 text-sm text-white">
+              <button class="btn-primary px-7 py-3.5 text-sm text-white" (click)="goAuth()">
                 {{ s().business_cta_label }}
                 <lucide-icon [img]="ArrowRight" [size]="15"></lucide-icon>
               </button>
-              <button class="btn-secondary px-7 py-3.5 text-sm">
+              <button class="btn-secondary px-7 py-3.5 text-sm" (click)="goToHowItWorks()">
                 <lucide-icon [img]="Play" [size]="13"></lucide-icon>
-                Watch Demo
+                How It Works
               </button>
             </div>
           </div>

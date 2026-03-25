@@ -8,6 +8,13 @@ export const routes: Routes = [
       import('./pages/landing/landing.component').then(m => m.LandingComponent),
   },
 
+  // Pricing
+  {
+    path: 'pricing',
+    loadComponent: () =>
+      import('./pages/pricing/pricing.component').then(m => m.PricingComponent),
+  },
+
   // Auth pages
   {
     path: 'login',

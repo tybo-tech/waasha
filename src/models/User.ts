@@ -14,6 +14,13 @@ export interface UserMetadata {
   travel_mode?: 'provider_travels' | 'customer_comes_to_provider' | 'both';
   service_radius_km?: number;
   base_callout_fee?: number;
+
+  // Provider onboarding model
+  provider_type?: 'independent' | 'salon' | 'training_center';
+  provider_pricing_tier?: 'solo' | 'team' | 'academy';
+  verification_path?: 'manual_review' | 'partner_fast_track';
+  affiliated_business_name?: string;
+  verification_reference?: string;
 }
 
 export interface User {
@@ -93,6 +100,11 @@ export function initUser(): User {
     metadata: {
       preferred_contact_method: 'email',
       service_preferences: [],
+      provider_type: 'independent',
+      provider_pricing_tier: 'solo',
+      verification_path: 'manual_review',
+      affiliated_business_name: '',
+      verification_reference: '',
     },
 
     // Optional fields

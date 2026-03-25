@@ -32,6 +32,28 @@ import { CATEGORY_ICON_MAP } from '../../admin/categories/category-form.componen
              class="w-full bg-[#121821] border border-white/8 rounded-2xl pl-11 pr-4 py-3.5 text-white/70 text-sm placeholder-white/25 outline-none focus:border-[#7C5CFF]/50 transition">
     </div>
 
+    <!-- Distance + sort controls -->
+    <div class="grid sm:grid-cols-2 gap-3 mb-5">
+      <div class="rounded-xl border border-white/8 px-3.5 py-2.5" style="background-color:#121821">
+        <div class="flex items-center justify-between mb-1.5">
+          <p class="text-white/55 text-[11px] font-semibold uppercase tracking-wider">Distance</p>
+          <p class="text-[#0e7975] text-xs font-semibold">Up to {{ maxDistanceKm() }} km</p>
+        </div>
+        <input type="range" min="5" max="100" step="5"
+               [ngModel]="maxDistanceKm()" (ngModelChange)="maxDistanceKm.set(+$event)"
+               class="w-full accent-[#0e7975] cursor-pointer">
+      </div>
+
+      <div class="rounded-xl border border-white/8 px-3.5 py-2.5" style="background-color:#121821">
+        <p class="text-white/55 text-[11px] font-semibold uppercase tracking-wider mb-1.5">Sort</p>
+        <select [ngModel]="sortMode()" (ngModelChange)="sortMode.set($event)"
+                class="w-full bg-transparent text-white/80 text-sm outline-none cursor-pointer">
+          <option value="relevance">Relevance</option>
+          <option value="nearest">Nearest first</option>
+        </select>
+      </div>
+    </div>
+
     <!-- Categories filter -->
     <h2 class="text-white/60 text-xs font-semibold tracking-widest uppercase mb-3">Browse by Category</h2>
 
@@ -140,6 +162,8 @@ export class CustomerDiscoverComponent implements OnInit {
   rawServices = signal<ICollectionData<ServiceData>[]>([]);
   rawCategories = signal<ICollectionData<CategoryData>[]>([]);
   selectedCategoryId = signal<number>(0);
+  maxDistanceKm = signal<number>(30);
+  sortMode = signal<'relevance' | 'nearest'>('relevance');
   bookNowOpen = signal(false);
   selectedService = signal<ICollectionData<ServiceData> | null>(null);
 
@@ -166,12 +190,23 @@ export class CustomerDiscoverComponent implements OnInit {
     if (catId) {
       list = list.filter(s => s.data.category_id === catId);
     }
+
+    const maxDistance = this.maxDistanceKm();
+    list = list.filter(s => (s.data.service_radius_km ?? 999) <= maxDistance);
+
     const q = this.searchQuery.toLowerCase().trim();
-    if (q) list = list.filter(s =>
-      s.data.title?.toLowerCase().includes(q) ||
-      s.data.description?.toLowerCase().includes(q) ||
-      s.data.tags?.some(t => t.toLowerCase().includes(q))
-    );
+    if (q) {
+      list = list.filter(s =>
+        s.data.title?.toLowerCase().includes(q) ||
+        s.data.description?.toLowerCase().includes(q) ||
+        s.data.tags?.some(t => t.toLowerCase().includes(q))
+      );
+    }
+
+    if (this.sortMode() === 'nearest') {
+      list = [...list].sort((a, b) => (a.data.service_radius_km ?? 999) - (b.data.service_radius_km ?? 999));
+    }
+
     return list;
   });
 

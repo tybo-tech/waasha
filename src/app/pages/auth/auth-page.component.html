@@ -1,140 +1,78 @@
-<div class="min-h-screen bg-waasha-bg flex flex-col lg:flex-row font-inter">
+<div class="min-h-screen bg-waasha-bg flex flex-col font-inter">
 
-  <!-- ══ LEFT: Branding panel (desktop only) ══ -->
-  <div class="hidden lg:flex flex-col justify-between relative overflow-hidden lg:w-[42%] p-12"
-       style="background: linear-gradient(155deg, #0D1526 0%, #121821 60%, #0B0F14 100%)">
-
-    <!-- Ambient glows -->
-    <div class="absolute top-1/4 left-1/4 w-80 h-80 bg-waasha-blue/8 rounded-full blur-[100px] pointer-events-none"></div>
-    <div class="absolute bottom-1/4 right-1/4 w-60 h-60 bg-waasha-teal/6 rounded-full blur-[80px] pointer-events-none"></div>
-
-    <!-- Logo -->
-    <div class="relative z-10">
-      <a routerLink="/">
-        <img src="/logo.png" alt="Waasha" class="h-10 w-auto object-contain">
-      </a>
-    </div>
-
-    <!-- Copy -->
-    <div class="relative z-10">
-      <h2 class="text-4xl font-bold text-waasha-text mb-5 leading-tight" style="font-family:'Sora',sans-serif">
-        Your City.<br>Your Services.<br>
-        <span class="text-transparent bg-clip-text bg-gradient-to-r from-waasha-blue to-waasha-teal">
-          On Demand.
-        </span>
-      </h2>
-      <p class="text-waasha-muted text-base leading-relaxed mb-8">
-        Connect with trusted local professionals — salons, repairs, cleaning,
-        fitness and more. Instantly, reliably, right in your neighbourhood.
-      </p>
-      <div class="space-y-3.5">
-        @for (item of features; track item) {
-          <div class="flex items-center gap-3">
-            <lucide-icon [img]="CheckCircle" [size]="16" class="text-waasha-teal flex-shrink-0"></lucide-icon>
-            <span class="text-waasha-muted text-sm">{{ item }}</span>
-          </div>
-        }
-      </div>
-    </div>
-
-    <!-- Footer copy -->
-    <p class="relative z-10 text-waasha-dim text-xs">&copy; 2026 Waasha. All rights reserved.</p>
+  <!-- Top bar -->
+  <div class="flex items-center justify-between px-6 pt-6 pb-2 max-w-lg mx-auto w-full">
+    <a routerLink="/">
+      <img src="/logo.png" alt="Waasha" class="h-8 w-auto object-contain">
+    </a>
+    <a routerLink="/" class="flex items-center gap-1.5 text-waasha-muted hover:text-waasha-text transition text-sm">
+      <lucide-icon [img]="ArrowLeft" [size]="14"></lucide-icon>
+      Home
+    </a>
   </div>
 
-  <!-- ══ RIGHT: Form panel ══ -->
-  <div class="flex-1 flex flex-col">
+  <!-- Centred form -->
+  <div class="flex-1 flex items-center justify-center px-4 py-8">
+    <div class="w-full max-w-[460px]">
 
-    <!-- Mobile topbar -->
-    <div class="lg:hidden flex items-center justify-between px-5 pt-5 pb-2">
-      <a routerLink="/">
-        <img src="/logo.png" alt="Waasha" class="h-8 w-auto object-contain">
-      </a>
-      <a routerLink="/" class="flex items-center gap-1.5 text-waasha-muted hover:text-waasha-text transition text-sm">
-        <lucide-icon [img]="ArrowLeft" [size]="14"></lucide-icon>
-        Home
-      </a>
-    </div>
+      <!-- Card -->
+      <div class="bg-waasha-surface border border-white/8 rounded-3xl p-7 sm:p-8">
 
-    <!-- Centred form -->
-    <div class="flex-1 flex items-center justify-center p-6">
-      <div class="w-full max-w-[420px]">
+        <!-- Tab switcher -->
+        <div class="flex bg-waasha-bg rounded-xl p-1 mb-7">
+          <button
+            (click)="setTab('login')"
+            [class]="activeTab === 'login'
+              ? 'bg-waasha-surface text-waasha-text shadow'
+              : 'text-waasha-muted hover:text-waasha-text'"
+            class="flex-1 py-2.5 rounded-lg text-sm font-semibold transition"
+          >Sign In</button>
+          <button
+            (click)="setTab('signup')"
+            [class]="activeTab === 'signup'
+              ? 'bg-waasha-surface text-waasha-text shadow'
+              : 'text-waasha-muted hover:text-waasha-text'"
+            class="flex-1 py-2.5 rounded-lg text-sm font-semibold transition"
+          >Sign Up</button>
+        </div>
 
-        <!-- Back link (desktop) -->
-        <a routerLink="/"
-           class="hidden lg:inline-flex items-center gap-1.5 text-waasha-muted hover:text-waasha-text transition text-sm mb-8">
-          <lucide-icon [img]="ArrowLeft" [size]="14"></lucide-icon>
-          Back to home
-        </a>
-
-        <!-- Card -->
-        <div class="bg-waasha-surface border border-white/8 rounded-3xl p-7 sm:p-8">
-
-          <!-- Tab switcher -->
-          <div class="flex bg-waasha-bg rounded-xl p-1 mb-7">
-            <button
-              (click)="setTab('login')"
-              [class]="activeTab === 'login'
-                ? 'bg-waasha-surface text-waasha-text shadow'
-                : 'text-waasha-muted hover:text-waasha-text'"
-              class="flex-1 py-2.5 rounded-lg text-sm font-semibold transition"
-            >Sign In</button>
-            <button
-              (click)="setTab('signup')"
-              [class]="activeTab === 'signup'
-                ? 'bg-waasha-surface text-waasha-text shadow'
-                : 'text-waasha-muted hover:text-waasha-text'"
-              class="flex-1 py-2.5 rounded-lg text-sm font-semibold transition"
-            >Sign Up</button>
-          </div>
-
-          <!-- Heading -->
-          <div class="mb-6">
-            @if (activeTab === 'login') {
-              <h1 class="text-2xl font-bold text-waasha-text" style="font-family:'Sora',sans-serif">Welcome back</h1>
-              <p class="text-waasha-muted text-sm mt-1">Sign in to your Waasha account</p>
-            } @else {
-              <h1 class="text-2xl font-bold text-waasha-text" style="font-family:'Sora',sans-serif">Join Waasha</h1>
-              <p class="text-waasha-muted text-sm mt-1">Create your account to get started</p>
-            }
-          </div>
-
-          <!-- Form content -->
+        <!-- Heading -->
+        <div class="mb-6">
           @if (activeTab === 'login') {
-            <app-login />
+            <h1 class="text-2xl font-bold text-waasha-text" style="font-family:'Sora',sans-serif">Welcome back</h1>
+            <p class="text-waasha-muted text-sm mt-1">Sign in to your Waasha account</p>
           } @else {
-            <app-signup />
-          }
-
-          <!-- Switch tab -->
-          <p class="text-center text-sm text-waasha-muted mt-6">
-            @if (activeTab === 'login') {
-              Don't have an account?
-              <button (click)="setTab('signup')"
-                class="text-waasha-blue hover:text-blue-400 font-semibold transition ml-1">
-                Sign up free
-              </button>
-            } @else {
-              Already have an account?
-              <button (click)="setTab('login')"
-                class="text-waasha-blue hover:text-blue-400 font-semibold transition ml-1">
-                Sign in
-              </button>
-            }
-          </p>
-
-        </div>
-
-        <!-- Mobile features -->
-        <div class="lg:hidden mt-6 grid grid-cols-2 gap-3">
-          @for (item of features; track item) {
-            <div class="flex items-start gap-2">
-              <lucide-icon [img]="CheckCircle" [size]="13" class="text-waasha-teal flex-shrink-0 mt-0.5"></lucide-icon>
-              <span class="text-waasha-dim text-xs leading-snug">{{ item }}</span>
-            </div>
+            <h1 class="text-2xl font-bold text-waasha-text" style="font-family:'Sora',sans-serif">Create your account</h1>
+            <p class="text-waasha-muted text-sm mt-1">Join thousands of people using Waasha</p>
           }
         </div>
+
+        <!-- Form content -->
+        @if (activeTab === 'login') {
+          <app-login />
+        } @else {
+          <app-signup />
+        }
+
+        <!-- Switch tab -->
+        <p class="text-center text-sm text-waasha-muted mt-6">
+          @if (activeTab === 'login') {
+            Don't have an account?
+            <button (click)="setTab('signup')"
+              class="text-[#0e7975] hover:text-[#0a5f5b] font-semibold transition ml-1">
+              Sign up free
+            </button>
+          } @else {
+            Already have an account?
+            <button (click)="setTab('login')"
+              class="text-[#0e7975] hover:text-[#0a5f5b] font-semibold transition ml-1">
+              Sign in
+            </button>
+          }
+        </p>
 
       </div>
+
     </div>
   </div>
 

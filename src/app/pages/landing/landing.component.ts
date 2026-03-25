@@ -48,6 +48,20 @@ const SITE_DEFAULTS: Required<WebsiteSettingsData> = {
   primary_color: '#0F766E',
 };
 
+const LEGACY_HERO_COPY = {
+  badge: 'Now live in your city',
+  line1: 'Your City.',
+  line2: 'Your Services.',
+  subheadline: 'Discover and book trusted local professionals — salons, repairs, cleaning, fitness and more. Real-time availability, instant booking, zero hassle.',
+} as const;
+
+const UPDATED_HERO_COPY = {
+  badge: 'Book trusted local professionals',
+  line1: 'Beauty & Care,',
+  line2: 'On Demand',
+  subheadline: 'Connect with top-rated barbers, stylists, nail artists and more in your area. Book appointments instantly.',
+} as const;
+
 @Component({
   selector: 'app-landing',
   imports: [CommonModule, FormsModule, LucideAngularModule, Nav, Footer],
@@ -197,7 +211,9 @@ export class LandingComponent implements OnInit {
       limit: 1,
     }).subscribe({
       next: (records) => {
-        if (records.length > 0) this.rawSettings.set(records[0].data);
+        if (records.length > 0) {
+          this.rawSettings.set(this.normalizeHeroCopy(records[0].data));
+        }
       },
     });
 
@@ -213,8 +229,39 @@ export class LandingComponent implements OnInit {
     });
   }
 
+  private normalizeHeroCopy(settings: WebsiteSettingsData): WebsiteSettingsData {
+    const next = { ...settings };
+
+    if (next.hero_badge_label === LEGACY_HERO_COPY.badge) {
+      next.hero_badge_label = UPDATED_HERO_COPY.badge;
+    }
+    if (next.hero_headline_line1 === LEGACY_HERO_COPY.line1) {
+      next.hero_headline_line1 = UPDATED_HERO_COPY.line1;
+    }
+    if (next.hero_headline_line2 === LEGACY_HERO_COPY.line2) {
+      next.hero_headline_line2 = UPDATED_HERO_COPY.line2;
+    }
+    if (next.hero_subheadline === LEGACY_HERO_COPY.subheadline) {
+      next.hero_subheadline = UPDATED_HERO_COPY.subheadline;
+    }
+
+    return next;
+  }
+
   onSearch(): void {
-    // navigate to search results — wired up later
+    this.router.navigate(['/customer']);
+  }
+
+  goToServices(): void {
+    this.router.navigate(['/'], { fragment: 'services' });
+  }
+
+  goToHowItWorks(): void {
+    this.router.navigate(['/'], { fragment: 'how-it-works' });
+  }
+
+  goAuth(): void {
+    this.router.navigate(['/signup']);
   }
 
   onNewsletter(): void {

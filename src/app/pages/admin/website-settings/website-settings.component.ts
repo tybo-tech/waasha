@@ -9,11 +9,11 @@ import { WebsiteSettingsData } from '../../../../models/website-settings.model';
 
 const DEFAULTS: Required<WebsiteSettingsData> = {
   hero_bg_image: '/images/hero-bg.png',
-  hero_badge_label: 'Now live in your city',
-  hero_headline_line1: 'Your City.',
-  hero_headline_line2: 'Your Services.',
+  hero_badge_label: 'Book trusted local professionals',
+  hero_headline_line1: 'Beauty & Care,',
+  hero_headline_line2: 'On Demand',
   hero_headline_line3: 'On Demand.',
-  hero_subheadline: 'Discover and book trusted local professionals — salons, repairs, cleaning, fitness and more. Real-time availability, instant booking, zero hassle.',
+  hero_subheadline: 'Connect with top-rated barbers, stylists, nail artists and more in your area. Book appointments instantly.',
   hero_cta_label: 'Find Services',
   stat1_value: '2,000+', stat1_label: 'Service Providers',
   stat2_value: '50k+',   stat2_label: 'Happy Customers',

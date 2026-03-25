@@ -44,6 +44,7 @@ html, body {
   background-color: var(--background);
   color: var(--foreground);
   font-family: var(--font-inter);
+  scroll-behavior: smooth;
 }
 
 * { box-sizing: border-box; }
@@ -73,7 +74,7 @@ button, .card {
 
 .btn-primary {
   background: var(--accent);  /* gold */
-  color: #000000;  /* black text */
+  color: #ffffff;
   border-radius: 999px;
   border: none;
   font-weight: 600;
@@ -81,13 +82,13 @@ button, .card {
 }
 
 .btn-primary:hover {
-  background: #a67c0a;  /* darker gold on hover */
+  background: #b58508;
   transform: translateY(-1px);
 }
 
 .btn-secondary {
-  background: var(--primary);  /* soft green/teal */
-  color: #ffffff;  /* white text */
+  background: #0e7975;
+  color: #ffffff;
   border-radius: 0.75rem;
   border: none;
   font-weight: 500;
@@ -95,7 +96,7 @@ button, .card {
 }
 
 .btn-secondary:hover {
-  background: #0a5a52;  /* darker teal on hover */
+  background: #0a5f5b;
   transform: translateY(-1px);
 }
 

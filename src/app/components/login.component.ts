@@ -40,7 +40,7 @@ import { AuthNavigationService } from '../../services/auth-navigation.service';
             [(ngModel)]="email"
             placeholder="you@example.com"
             class="w-full bg-[#0B0F14] border border-white/10 rounded-xl pl-10 pr-4 py-3 text-[#F3F4F6] text-sm
-                   placeholder-[#6B7280] focus:outline-none focus:border-[#3B82F6] transition"
+                   placeholder-[#6B7280] focus:outline-none focus:border-[#0e7975] transition"
           />
         </div>
       </div>
@@ -57,7 +57,7 @@ import { AuthNavigationService } from '../../services/auth-navigation.service';
             [(ngModel)]="password"
             placeholder="••••••••"
             class="w-full bg-[#0B0F14] border border-white/10 rounded-xl pl-10 pr-11 py-3 text-[#F3F4F6] text-sm
-                   placeholder-[#6B7280] focus:outline-none focus:border-[#3B82F6] transition"
+                   placeholder-[#6B7280] focus:outline-none focus:border-[#0e7975] transition"
           />
           <button type="button" (click)="showPassword = !showPassword"
             class="absolute right-3.5 top-1/2 -translate-y-1/2 text-[#6B7280] hover:text-[#9CA3AF] transition">
@@ -68,14 +68,14 @@ import { AuthNavigationService } from '../../services/auth-navigation.service';
 
       <!-- Forgot -->
       <div class="text-right -mt-2">
-        <a href="#" class="text-sm text-[#3B82F6] hover:text-[#60A5FA] transition">Forgot password?</a>
+        <a href="#" class="text-sm text-[#0e7975] hover:text-[#0a5f5b] transition">Forgot password?</a>
       </div>
 
       <!-- Submit -->
       <button
         (click)="onLogin()"
         [disabled]="isLoading() || !email || !password"
-        class="w-full bg-[#3B82F6] hover:bg-[#2563EB] disabled:opacity-40 disabled:cursor-not-allowed
+        class="w-full bg-[#D4AF37] hover:bg-[#b58508] disabled:opacity-40 disabled:cursor-not-allowed
                text-white font-semibold py-3 rounded-xl transition text-sm"
       >
         @if (isLoading()) { Signing in… } @else { Sign In }
