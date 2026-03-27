@@ -1,69 +1,54 @@
-<div class="min-h-screen bg-waasha-bg flex flex-col font-inter">
+<div class="min-h-screen flex flex-col font-inter"
+     style="background:linear-gradient(180deg,#f7f2e7 0%,#fefcf6 38%,#f5faf9 100%)">
 
-  <!-- Top bar -->
-  <div class="flex items-center justify-between px-6 pt-6 pb-2 max-w-lg mx-auto w-full">
-    <a routerLink="/">
-      <img src="/logo.png" alt="Waasha" class="h-8 w-auto object-contain">
-    </a>
-    <a routerLink="/" class="flex items-center gap-1.5 text-waasha-muted hover:text-waasha-text transition text-sm">
-      <lucide-icon [img]="ArrowLeft" [size]="14"></lucide-icon>
-      Home
-    </a>
-  </div>
+  <app-nav />
 
-  <!-- Centred form -->
-  <div class="flex-1 flex items-center justify-center px-4 py-8">
-    <div class="w-full max-w-[460px]">
+  <div class="flex-1 flex items-center justify-center px-4 py-8 sm:py-10 pt-24">
+    <div class="w-full max-w-[540px]">
+      <div class="rounded-3xl border border-[#e7dcc7] bg-white/90 shadow-[0_22px_60px_rgba(89,79,58,0.14)] p-5 sm:p-8">
 
-      <!-- Card -->
-      <div class="bg-waasha-surface border border-white/8 rounded-3xl p-7 sm:p-8">
-
-        <!-- Tab switcher -->
-        <div class="flex bg-waasha-bg rounded-xl p-1 mb-7">
+        <div class="rounded-2xl border border-[#eadfca] bg-[#f8f2e5] p-1.5 mb-7 grid grid-cols-2 gap-1.5">
           <button
             (click)="setTab('login')"
             [class]="activeTab === 'login'
-              ? 'bg-waasha-surface text-waasha-text shadow'
-              : 'text-waasha-muted hover:text-waasha-text'"
-            class="flex-1 py-2.5 rounded-lg text-sm font-semibold transition"
+              ? 'bg-[#0e7975] text-white shadow-[0_8px_18px_rgba(14,121,117,0.32)]'
+              : 'text-[#59716f] hover:bg-white/70 hover:text-[#0e7975]'"
+            class="py-2.5 rounded-xl text-sm font-semibold transition"
           >Sign In</button>
           <button
             (click)="setTab('signup')"
             [class]="activeTab === 'signup'
-              ? 'bg-waasha-surface text-waasha-text shadow'
-              : 'text-waasha-muted hover:text-waasha-text'"
-            class="flex-1 py-2.5 rounded-lg text-sm font-semibold transition"
+              ? 'bg-[#c9980a] text-white shadow-[0_8px_18px_rgba(201,152,10,0.33)]'
+              : 'text-[#59716f] hover:bg-white/70 hover:text-[#0e7975]'"
+            class="py-2.5 rounded-xl text-sm font-semibold transition"
           >Sign Up</button>
         </div>
 
-        <!-- Heading -->
         <div class="mb-6">
           @if (activeTab === 'login') {
-            <h1 class="text-2xl font-bold text-waasha-text" style="font-family:'Sora',sans-serif">Welcome back</h1>
-            <p class="text-waasha-muted text-sm mt-1">Sign in to your Waasha account</p>
+            <h1 class="text-[1.9rem] font-bold text-[#173634] leading-tight" style="font-family:'Sora',sans-serif">Welcome back</h1>
+            <p class="text-[#54706d] text-sm mt-1.5">Sign in to continue managing your Waasha bookings.</p>
           } @else {
-            <h1 class="text-2xl font-bold text-waasha-text" style="font-family:'Sora',sans-serif">Create your account</h1>
-            <p class="text-waasha-muted text-sm mt-1">Join thousands of people using Waasha</p>
+            <h1 class="text-[1.9rem] font-bold text-[#173634] leading-tight" style="font-family:'Sora',sans-serif">Create your account</h1>
+            <p class="text-[#54706d] text-sm mt-1.5">Start booking or offering services in minutes.</p>
           }
         </div>
 
-        <!-- Form content -->
         @if (activeTab === 'login') {
           <app-login />
         } @else {
           <app-signup />
         }
 
-        <!-- Switch tab -->
-        <p class="text-center text-sm text-waasha-muted mt-6">
+        <p class="text-center text-sm text-[#5f6d6c] mt-7">
           @if (activeTab === 'login') {
-            Don't have an account?
+            Need an account?
             <button (click)="setTab('signup')"
               class="text-[#0e7975] hover:text-[#0a5f5b] font-semibold transition ml-1">
               Sign up free
             </button>
           } @else {
-            Already have an account?
+            Already registered?
             <button (click)="setTab('login')"
               class="text-[#0e7975] hover:text-[#0a5f5b] font-semibold transition ml-1">
               Sign in
@@ -72,7 +57,6 @@
         </p>
 
       </div>
-
     </div>
   </div>
 

@@ -21,6 +21,7 @@ export interface UserMetadata {
   verification_path?: 'manual_review' | 'partner_fast_track';
   affiliated_business_name?: string;
   verification_reference?: string;
+  certification_status?: 'certified' | 'not_certified';
 }
 
 export interface User {
@@ -105,6 +106,7 @@ export function initUser(): User {
       verification_path: 'manual_review',
       affiliated_business_name: '',
       verification_reference: '',
+      certification_status: 'not_certified',
     },
 
     // Optional fields

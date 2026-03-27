@@ -1,7 +1,7 @@
 import { Component, inject, signal, computed } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
-import { Router, RouterLink } from '@angular/router';
+import { Router } from '@angular/router';
 import {
   LucideAngularModule,
   Mail, Lock, User as UserIcon, Phone,
@@ -16,266 +16,209 @@ import { AuthNavigationService } from '../../services/auth-navigation.service';
 type SignupRole = 'client' | 'service_provider';
 type ProviderType = 'independent' | 'salon' | 'training_center';
 type ProviderPricingTier = 'solo' | 'team' | 'academy';
+type CertificationStatus = 'certified' | 'not_certified';
 
 @Component({
   selector: 'app-signup',
   standalone: true,
-  imports: [CommonModule, FormsModule, LucideAngularModule, RouterLink],
+  imports: [CommonModule, FormsModule, LucideAngularModule],
   template: `
     <div>
 
-      <!-- ── Step indicator ── -->
       <div class="flex items-center gap-2 mb-6">
         @for (s of steps(); track s.n) {
           <div class="flex items-center gap-2">
             <div [class]="currentStep() >= s.n
                 ? 'bg-[#0e7975] text-white'
-                : 'bg-waasha-bg text-waasha-muted border border-white/10'"
+                : 'bg-[#f2e8d4] text-[#6f7b79] border border-[#e4d4b7]'"
                  class="w-6 h-6 rounded-full flex items-center justify-center text-[11px] font-bold transition-all">
               {{ s.n }}
             </div>
-            <span [class]="currentStep() >= s.n ? 'text-waasha-text' : 'text-waasha-muted'"
+            <span [class]="currentStep() >= s.n ? 'text-[#173634]' : 'text-[#6f7b79]'"
                   class="text-xs font-medium transition-all hidden sm:inline">{{ s.label }}</span>
           </div>
           @if (!$last) {
-            <div class="flex-1 h-px bg-white/10 mx-1"></div>
+            <div class="flex-1 h-px bg-[#e9dcc4] mx-1"></div>
           }
         }
       </div>
 
-      <!-- ── Error / Success ── -->
       @if (errorMessage()) {
-        <div class="bg-red-900/20 border border-red-500/30 text-red-400 px-4 py-3 rounded-xl text-sm mb-4">
+        <div class="bg-[#fff2f2] border border-[#ef4444]/35 text-[#b42318] px-4 py-3 rounded-xl text-sm mb-4">
           {{ errorMessage() }}
         </div>
       }
       @if (successMessage()) {
-        <div class="bg-emerald-900/20 border border-emerald-500/30 text-emerald-400 px-4 py-3 rounded-xl text-sm mb-4">
+        <div class="bg-[#ecfbf3] border border-[#22c55e]/35 text-[#117a45] px-4 py-3 rounded-xl text-sm mb-4">
           {{ successMessage() }}
         </div>
       }
 
-      <!-- ══════════════════════════════════
-           STEP 1 — Choose your role
-      ══════════════════════════════════ -->
       @if (currentStep() === 1) {
         <div class="space-y-4">
-          <p class="text-sm font-medium text-waasha-muted">I want to join as…</p>
+          <p class="text-sm font-semibold text-[#2b4a47]">Choose account type</p>
 
-          <div class="grid grid-cols-2 gap-3">
-            <!-- Client -->
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
             <button type="button"
               (click)="selectedRole = 'client'"
               [class]="selectedRole === 'client'
-                ? 'border-[#0e7975] bg-[#0e7975]/8 ring-1 ring-[#0e7975]/40'
-                : 'border-waasha-border hover:border-white/25'"
-              class="flex flex-col items-center gap-3 rounded-2xl border p-5 transition text-center"
+                ? 'border-[#0e7975] bg-[#e9f6f3] ring-1 ring-[#0e7975]/30'
+                : 'border-[#e5d7bf] bg-[#fffdfa] hover:border-[#0e7975]/35'"
+              class="flex flex-col items-center gap-3 rounded-2xl border p-4 transition text-center"
             >
-              <div [class]="selectedRole === 'client' ? 'bg-[#0e7975]/15 text-[#0e7975]' : 'bg-waasha-bg text-waasha-muted'"
-                   class="w-12 h-12 rounded-xl flex items-center justify-center transition">
-                <lucide-icon [img]="ShoppingBag" [size]="22"></lucide-icon>
+              <div [class]="selectedRole === 'client' ? 'bg-[#d6efea] text-[#0e7975]' : 'bg-[#f3e9d7] text-[#6f7b79]'"
+                   class="w-11 h-11 rounded-xl flex items-center justify-center transition">
+                <lucide-icon [img]="ShoppingBag" [size]="21"></lucide-icon>
               </div>
               <div>
-                <p [class]="selectedRole === 'client' ? 'text-waasha-text' : 'text-waasha-muted'"
-                   class="font-semibold text-sm">Client</p>
-                <p class="text-waasha-dim text-xs mt-0.5">Book services</p>
+                <p class="font-semibold text-sm text-[#173634]">Client</p>
+                <p class="text-[#6f7b79] text-xs mt-0.5">Book trusted services</p>
               </div>
             </button>
 
-            <!-- Provider -->
             <button type="button"
               (click)="selectedRole = 'service_provider'"
               [class]="selectedRole === 'service_provider'
-                ? 'border-[#D4AF37] bg-[#D4AF37]/8 ring-1 ring-[#D4AF37]/40'
-                : 'border-waasha-border hover:border-white/25'"
-              class="flex flex-col items-center gap-3 rounded-2xl border p-5 transition text-center"
+                ? 'border-[#c9980a] bg-[#fff2cc] ring-1 ring-[#c9980a]/45'
+                : 'border-[#e5d7bf] bg-[#fffdfa] hover:border-[#c9980a]/45'"
+              class="flex flex-col items-center gap-3 rounded-2xl border p-4 transition text-center"
             >
-              <div [class]="selectedRole === 'service_provider' ? 'bg-[#D4AF37]/15 text-[#D4AF37]' : 'bg-waasha-bg text-waasha-muted'"
-                   class="w-12 h-12 rounded-xl flex items-center justify-center transition">
-                <lucide-icon [img]="Briefcase" [size]="22"></lucide-icon>
+              <div [class]="selectedRole === 'service_provider' ? 'bg-[#f4d67f] text-[#8b6606]' : 'bg-[#f3e9d7] text-[#6f7b79]'"
+                   class="w-11 h-11 rounded-xl flex items-center justify-center transition">
+                <lucide-icon [img]="Briefcase" [size]="21"></lucide-icon>
               </div>
               <div>
-                <p [class]="selectedRole === 'service_provider' ? 'text-waasha-text' : 'text-waasha-muted'"
-                   class="font-semibold text-sm">Provider</p>
-                <p class="text-waasha-dim text-xs mt-0.5">Offer services</p>
+                <p class="font-semibold text-sm text-[#173634]">Provider</p>
+                <p class="text-[#6f7b79] text-xs mt-0.5">Offer and manage services</p>
               </div>
             </button>
           </div>
 
+          @if (selectedRole === 'service_provider') {
+            <div class="rounded-2xl border border-[#e8d7b9] bg-[#fffaf0] p-4 space-y-4">
+              <p class="text-xs font-semibold tracking-wide uppercase text-[#886f2c]">Provider setup</p>
+
+              <div>
+                <label class="block text-sm font-medium text-[#2b4a47] mb-1.5">Provider Type</label>
+                <select
+                  [ngModel]="providerType"
+                  (ngModelChange)="setProviderType($event)"
+                  class="w-full bg-[#fffdfa] border border-[#decfb6] rounded-xl px-4 py-3
+                         text-[#173634] text-sm focus:outline-none focus:border-[#0e7975] focus:ring-2 focus:ring-[#0e7975]/20 transition"
+                >
+                  <option value="independent">Independent registration</option>
+                  <option value="salon">Registered business</option>
+                  <option value="training_center">Training center or academy</option>
+                </select>
+                <p class="text-xs text-[#6f7b79] mt-1.5">Your plan is assigned dynamically based on the selected provider type.</p>
+              </div>
+
+              @if (providerType !== 'independent') {
+                <div>
+                  <label class="block text-sm font-medium text-[#2b4a47] mb-1.5">
+                    {{ providerType === 'training_center' ? 'Training Center Name' : 'Business Name' }}
+                  </label>
+                  <input
+                    type="text"
+                    [(ngModel)]="affiliatedBusinessName"
+                    [placeholder]="providerType === 'training_center' ? 'e.g. Elite Beauty Academy' : 'e.g. Luxe Grooming Group'"
+                    class="w-full bg-[#fffdfa] border border-[#decfb6] rounded-xl px-4 py-3
+                           text-[#173634] text-sm placeholder-[#8f9795]
+                           focus:outline-none focus:border-[#0e7975] focus:ring-2 focus:ring-[#0e7975]/20 transition"
+                  />
+                </div>
+              }
+
+              @if (providerType === 'independent') {
+                <div>
+                <label class="block text-sm font-medium text-[#2b4a47] mb-1.5">
+                  Certification Status
+                </label>
+                <select
+                  [(ngModel)]="certificationStatus"
+                  class="w-full bg-[#fffdfa] border border-[#decfb6] rounded-xl px-4 py-3
+                         text-[#173634] text-sm focus:outline-none focus:border-[#0e7975] focus:ring-2 focus:ring-[#0e7975]/20 transition"
+                >
+                  <option value="certified">Certified</option>
+                  <option value="not_certified">Not certified</option>
+                </select>
+                <p class="text-xs text-[#6f7b79] mt-1.5">This helps us understand provider readiness and future training support needs.</p>
+                </div>
+              }
+            </div>
+          }
+
           <button type="button" (click)="nextStep()"
-            class="w-full bg-[#0e7975] hover:bg-[#0a5f5b] text-white font-semibold py-3 rounded-xl
-                   transition text-sm flex items-center justify-center gap-2">
-            Continue
+            class="w-full bg-[#0e7975] hover:bg-[#0a5f5b] text-white font-semibold py-3.5 rounded-xl
+                   transition text-sm flex items-center justify-center gap-2 shadow-[0_12px_22px_rgba(14,121,117,0.22)]">
+            Continue to details
             <lucide-icon [img]="ChevronRight" [size]="16"></lucide-icon>
           </button>
         </div>
       }
 
-      <!-- ══════════════════════════════════
-           STEP 2 (Provider) — Setup details
-      ══════════════════════════════════ -->
-      @if (currentStep() === 2 && selectedRole === 'service_provider') {
+      @if (currentStep() === 2) {
         <div class="space-y-4">
 
-          <!-- Provider Type -->
           <div>
-            <label class="block text-sm font-medium text-waasha-muted mb-1.5">Provider Type</label>
-            <select
-              [(ngModel)]="providerType"
-              class="w-full bg-waasha-bg border border-waasha-border rounded-xl px-4 py-3
-                     text-waasha-text text-sm focus:outline-none focus:border-[#0e7975] transition"
-            >
-              <option value="independent">Independent – Solo professional</option>
-              <option value="salon">Salon / Business – Manage a team</option>
-              <option value="training_center">Training Center – Partner academy</option>
-            </select>
-            @if (providerType === 'training_center') {
-              <p class="text-xs text-emerald-400 mt-1.5">Training center applications are fast-tracked for instant approval.</p>
-            } @else {
-              <p class="text-xs text-waasha-dim mt-1.5">Independent and salon profiles go through manual review.</p>
-            }
-          </div>
-
-          <!-- Business / Center Name (if not independent) -->
-          @if (providerType !== 'independent') {
-            <div>
-              <label class="block text-sm font-medium text-waasha-muted mb-1.5">
-                {{ providerType === 'training_center' ? 'Training Center Name' : 'Business Name' }}
-              </label>
-              <input
-                type="text"
-                [(ngModel)]="affiliatedBusinessName"
-                [placeholder]="providerType === 'training_center' ? 'e.g. Elite Beauty Academy' : 'e.g. Luxe Hair Studio'"
-                class="w-full bg-waasha-bg border border-waasha-border rounded-xl px-4 py-3
-                       text-waasha-text text-sm placeholder-waasha-dim
-                       focus:outline-none focus:border-[#0e7975] transition"
-              />
-            </div>
-          }
-
-          <!-- Pricing Tier -->
-          <div>
-            <label class="block text-sm font-medium text-waasha-muted mb-1.5">
-              Pricing Tier
-              <a routerLink="/pricing" target="_blank"
-                 class="text-[#0e7975] hover:text-[#0a5f5b] font-normal ml-2 text-xs">
-                Compare plans →
-              </a>
-            </label>
-            <select
-              [(ngModel)]="providerPricingTier"
-              class="w-full bg-waasha-bg border border-waasha-border rounded-xl px-4 py-3
-                     text-waasha-text text-sm focus:outline-none focus:border-[#0e7975] transition"
-            >
-              <option value="solo">Solo – 12% per completed booking</option>
-              <option value="team">Team – 10% per completed booking</option>
-              <option value="academy">Academy – 8% per completed booking</option>
-            </select>
-            <p class="text-xs text-waasha-dim mt-1.5">Pay-per-transaction only. No monthly subscription.</p>
-          </div>
-
-          <!-- Verification ref (optional) -->
-          <div>
-            <label class="block text-sm font-medium text-waasha-muted mb-1.5">
-              Verification Reference <span class="font-normal opacity-60">(optional)</span>
-            </label>
-            <input
-              type="text"
-              [(ngModel)]="verificationReference"
-              placeholder="Certificate ID, partner code, or registration no."
-              class="w-full bg-waasha-bg border border-waasha-border rounded-xl px-4 py-3
-                     text-waasha-text text-sm placeholder-waasha-dim
-                     focus:outline-none focus:border-[#0e7975] transition"
-            />
-          </div>
-
-          <div class="flex gap-3 pt-1">
-            <button type="button" (click)="prevStep()"
-              class="flex items-center gap-1.5 px-5 py-3 rounded-xl border border-waasha-border
-                     text-waasha-muted hover:text-waasha-text hover:border-white/25 transition text-sm">
-              <lucide-icon [img]="ChevronLeft" [size]="15"></lucide-icon>
-              Back
-            </button>
-            <button type="button" (click)="nextStep()"
-              class="flex-1 bg-[#0e7975] hover:bg-[#0a5f5b] text-white font-semibold py-3 rounded-xl
-                     transition text-sm flex items-center justify-center gap-2">
-              Continue
-              <lucide-icon [img]="ChevronRight" [size]="16"></lucide-icon>
-            </button>
-          </div>
-        </div>
-      }
-
-      <!-- ══════════════════════════════════
-           STEP 2 (Client) / STEP 3 (Provider) — Account info
-      ══════════════════════════════════ -->
-      @if (currentStep() === accountInfoStep()) {
-        <div class="space-y-4">
-
-          <!-- Full Name -->
-          <div>
-            <label class="block text-sm font-medium text-waasha-muted mb-1.5">Full Name</label>
+            <label class="block text-sm font-medium text-[#2b4a47] mb-1.5">Full Name</label>
             <div class="relative">
               <lucide-icon [img]="UserIcon" [size]="16"
-                class="absolute left-3.5 top-1/2 -translate-y-1/2 text-waasha-dim pointer-events-none">
+                class="absolute left-3.5 top-1/2 -translate-y-1/2 text-[#7a8886] pointer-events-none">
               </lucide-icon>
               <input type="text" [(ngModel)]="fullName" placeholder="Your full name"
-                class="w-full bg-waasha-bg border border-waasha-border rounded-xl pl-10 pr-4 py-3
-                       text-waasha-text text-sm placeholder-waasha-dim
-                       focus:outline-none focus:border-[#0e7975] transition"/>
+                class="w-full bg-[#fffdfa] border border-[#decfb6] rounded-xl pl-10 pr-4 py-3
+                       text-[#173634] text-sm placeholder-[#8f9795]
+                       focus:outline-none focus:border-[#0e7975] focus:ring-2 focus:ring-[#0e7975]/20 transition"/>
             </div>
           </div>
 
-          <!-- Email -->
           <div>
-            <label class="block text-sm font-medium text-waasha-muted mb-1.5">Email Address</label>
+            <label class="block text-sm font-medium text-[#2b4a47] mb-1.5">Email Address</label>
             <div class="relative">
               <lucide-icon [img]="Mail" [size]="16"
-                class="absolute left-3.5 top-1/2 -translate-y-1/2 text-waasha-dim pointer-events-none">
+                class="absolute left-3.5 top-1/2 -translate-y-1/2 text-[#7a8886] pointer-events-none">
               </lucide-icon>
               <input type="email" [(ngModel)]="email" placeholder="you@example.com"
-                class="w-full bg-waasha-bg border border-waasha-border rounded-xl pl-10 pr-4 py-3
-                       text-waasha-text text-sm placeholder-waasha-dim
-                       focus:outline-none focus:border-[#0e7975] transition"/>
+                class="w-full bg-[#fffdfa] border border-[#decfb6] rounded-xl pl-10 pr-4 py-3
+                       text-[#173634] text-sm placeholder-[#8f9795]
+                       focus:outline-none focus:border-[#0e7975] focus:ring-2 focus:ring-[#0e7975]/20 transition"/>
             </div>
           </div>
 
-          <!-- Phone -->
           <div>
-            <label class="block text-sm font-medium text-waasha-muted mb-1.5">Phone Number</label>
+            <label class="block text-sm font-medium text-[#2b4a47] mb-1.5">Phone Number</label>
             <div class="relative">
               <lucide-icon [img]="Phone" [size]="16"
-                class="absolute left-3.5 top-1/2 -translate-y-1/2 text-waasha-dim pointer-events-none">
+                class="absolute left-3.5 top-1/2 -translate-y-1/2 text-[#7a8886] pointer-events-none">
               </lucide-icon>
               <input type="tel" [(ngModel)]="phone" placeholder="+27 83 234 7160"
-                class="w-full bg-waasha-bg border border-waasha-border rounded-xl pl-10 pr-4 py-3
-                       text-waasha-text text-sm placeholder-waasha-dim
-                       focus:outline-none focus:border-[#0e7975] transition"/>
+                class="w-full bg-[#fffdfa] border border-[#decfb6] rounded-xl pl-10 pr-4 py-3
+                       text-[#173634] text-sm placeholder-[#8f9795]
+                       focus:outline-none focus:border-[#0e7975] focus:ring-2 focus:ring-[#0e7975]/20 transition"/>
             </div>
           </div>
 
-          <!-- Password -->
           <div>
-            <label class="block text-sm font-medium text-waasha-muted mb-1.5">Password</label>
+            <label class="block text-sm font-medium text-[#2b4a47] mb-1.5">Password</label>
             <div class="relative">
               <lucide-icon [img]="Lock" [size]="16"
-                class="absolute left-3.5 top-1/2 -translate-y-1/2 text-waasha-dim pointer-events-none">
+                class="absolute left-3.5 top-1/2 -translate-y-1/2 text-[#7a8886] pointer-events-none">
               </lucide-icon>
               <input [type]="showPassword ? 'text' : 'password'" [(ngModel)]="password" placeholder="••••••••"
-                class="w-full bg-waasha-bg border border-waasha-border rounded-xl pl-10 pr-11 py-3
-                       text-waasha-text text-sm placeholder-waasha-dim
-                       focus:outline-none focus:border-[#0e7975] transition"/>
+                class="w-full bg-[#fffdfa] border border-[#decfb6] rounded-xl pl-10 pr-11 py-3
+                       text-[#173634] text-sm placeholder-[#8f9795]
+                       focus:outline-none focus:border-[#0e7975] focus:ring-2 focus:ring-[#0e7975]/20 transition"/>
               <button type="button" (click)="showPassword = !showPassword"
-                class="absolute right-3.5 top-1/2 -translate-y-1/2 text-waasha-dim hover:text-waasha-muted transition">
+                class="absolute right-3.5 top-1/2 -translate-y-1/2 text-[#7a8886] hover:text-[#1f3f3c] transition">
                 <lucide-icon [img]="showPassword ? EyeOff : Eye" [size]="15"></lucide-icon>
               </button>
             </div>
           </div>
 
-          <!-- Terms -->
           <div class="flex items-start gap-2.5">
             <input type="checkbox" [(ngModel)]="agreedToTerms" id="terms" class="mt-0.5 accent-[#0e7975]"/>
-            <label for="terms" class="text-sm text-waasha-muted leading-relaxed">
+            <label for="terms" class="text-sm text-[#5f6d6c] leading-relaxed">
               I agree to the
               <a href="#" class="text-[#0e7975] hover:text-[#0a5f5b] transition">Terms of Service</a>
               and
@@ -283,10 +226,10 @@ type ProviderPricingTier = 'solo' | 'team' | 'academy';
             </label>
           </div>
 
-          <div class="flex gap-3 pt-1">
+          <div class="flex flex-col sm:flex-row gap-3 pt-1">
             <button type="button" (click)="prevStep()"
-              class="flex items-center gap-1.5 px-5 py-3 rounded-xl border border-waasha-border
-                     text-waasha-muted hover:text-waasha-text hover:border-white/25 transition text-sm">
+              class="sm:w-auto w-full flex items-center justify-center gap-1.5 px-5 py-3 rounded-xl border border-[#decfb6]
+                     text-[#5f6d6c] hover:text-[#173634] hover:border-[#cdb792] transition text-sm bg-[#fffdfa]">
               <lucide-icon [img]="ChevronLeft" [size]="15"></lucide-icon>
               Back
             </button>
@@ -294,10 +237,10 @@ type ProviderPricingTier = 'solo' | 'team' | 'academy';
               (click)="onSignup()"
               [disabled]="!agreedToTerms || !fullName || !email || !password || !phone || isLoading()"
               [class]="selectedRole === 'service_provider'
-                ? 'bg-[#D4AF37] hover:bg-[#b58508]'
+                ? 'bg-[#c9980a] hover:bg-[#a97e08]'
                 : 'bg-[#0e7975] hover:bg-[#0a5f5b]'"
               class="flex-1 disabled:opacity-40 disabled:cursor-not-allowed
-                     text-white font-semibold py-3 rounded-xl transition text-sm"
+                     text-white font-semibold py-3.5 rounded-xl transition text-sm shadow-[0_12px_22px_rgba(41,66,63,0.18)]"
             >
               @if (isLoading()) { Creating Account… }
               @else if (selectedRole === 'service_provider') { Join as Provider }
@@ -338,7 +281,7 @@ export class SignupComponent {
   providerType: ProviderType = 'independent';
   providerPricingTier: ProviderPricingTier = 'solo';
   affiliatedBusinessName = '';
-  verificationReference = '';
+  certificationStatus: CertificationStatus = 'not_certified';
 
   isLoading = signal(false);
   errorMessage = signal('');
@@ -346,22 +289,31 @@ export class SignupComponent {
 
   currentStep = signal(1);
 
-  /** Total steps per role */
-  totalSteps = computed(() => this.selectedRole === 'service_provider' ? 3 : 2);
-
-  /** Step at which account info is shown */
-  accountInfoStep = computed(() => this.selectedRole === 'service_provider' ? 3 : 2);
+  /** Signup now uses a cleaner two-step flow for all roles */
+  totalSteps = computed(() => 2);
 
   /** Step labels for the indicator */
   steps = computed(() =>
-    this.selectedRole === 'service_provider'
-      ? [{ n: 1, label: 'Account type' }, { n: 2, label: 'Provider setup' }, { n: 3, label: 'Your details' }]
-      : [{ n: 1, label: 'Account type' }, { n: 2, label: 'Your details' }]
+    [{ n: 1, label: 'Account setup' }, { n: 2, label: 'Your details' }]
   );
+
+  private getTierForProviderType(providerType: ProviderType): ProviderPricingTier {
+    if (providerType === 'training_center') return 'academy';
+    if (providerType === 'salon') return 'team';
+    return 'solo';
+  }
+
+  setProviderType(providerType: ProviderType) {
+    this.providerType = providerType;
+    this.providerPricingTier = this.getTierForProviderType(providerType);
+    if (providerType !== 'independent') {
+      this.certificationStatus = 'not_certified';
+    }
+  }
 
   nextStep() {
     this.errorMessage.set('');
-    if (this.currentStep() === 2 && this.selectedRole === 'service_provider') {
+    if (this.currentStep() === 1 && this.selectedRole === 'service_provider') {
       if (this.providerType !== 'independent' && !this.affiliatedBusinessName.trim()) {
         this.errorMessage.set('Please enter your business or training center name.');
         return;
@@ -380,6 +332,8 @@ export class SignupComponent {
   }
 
   onSignup() {
+    this.providerPricingTier = this.getTierForProviderType(this.providerType);
+
     if (!this.fullName || !this.email || !this.phone || !this.password) {
       this.errorMessage.set('Please fill in all required fields');
       return;
@@ -401,10 +355,6 @@ export class SignupComponent {
       return;
     }
 
-    this.isLoading.set(true);
-    this.errorMessage.set('');
-    this.successMessage.set('');
-
     if (
       this.selectedRole === Constants.Roles.Provider &&
       this.providerType !== 'independent' &&
@@ -413,6 +363,10 @@ export class SignupComponent {
       this.errorMessage.set('Please provide your business or training center name.');
       return;
     }
+
+    this.isLoading.set(true);
+    this.errorMessage.set('');
+    this.successMessage.set('');
 
     const providerFastTrack =
       this.selectedRole === Constants.Roles.Provider &&
@@ -435,7 +389,7 @@ export class SignupComponent {
         provider_pricing_tier: this.providerPricingTier,
         verification_path: providerFastTrack ? 'partner_fast_track' : 'manual_review',
         affiliated_business_name: this.affiliatedBusinessName.trim(),
-        verification_reference: this.verificationReference.trim(),
+        certification_status: this.providerType === 'independent' ? this.certificationStatus : undefined,
       };
       if (this.providerType !== 'independent') {
         newUser.metadata.business_name = this.affiliatedBusinessName.trim();

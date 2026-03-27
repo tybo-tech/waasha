@@ -35,26 +35,26 @@ import { BookingCardComponent } from '../../../../shared/components/booking-card
       </div>
 
       <!-- Info grid -->
-      <div class="rounded-2xl border border-white/5 divide-y divide-white/5" style="background-color:#0B0F14">
+      <div class="rounded-2xl border border-[#eadfca] divide-y divide-[#efe5d3]" style="background-color:#fbf8f1">
         <div class="flex items-center justify-between px-4 py-3">
-          <span class="text-white/40 text-xs">Service</span>
-          <span class="text-white/80 text-sm font-medium">{{ selected.data.service_title ?? '—' }}</span>
+          <span class="text-[#708381] text-xs">Service</span>
+          <span class="text-[#173634] text-sm font-medium">{{ selected.data.service_title ?? '—' }}</span>
         </div>
         <div class="flex items-center justify-between px-4 py-3">
-          <span class="text-white/40 text-xs">Customer</span>
-          <span class="text-white/80 text-sm font-medium">{{ selected.data.customer_name ?? '#' + selected.data.customer_id }}</span>
+          <span class="text-[#708381] text-xs">Customer</span>
+          <span class="text-[#173634] text-sm font-medium">{{ selected.data.customer_name ?? '#' + selected.data.customer_id }}</span>
         </div>
         <div class="flex items-center justify-between px-4 py-3">
-          <span class="text-white/40 text-xs">Date & Time</span>
-          <span class="text-white/80 text-sm font-medium">{{ selected.data.booking_date }} at {{ selected.data.booking_time }}</span>
+          <span class="text-[#708381] text-xs">Date & Time</span>
+          <span class="text-[#173634] text-sm font-medium">{{ selected.data.booking_date }} at {{ selected.data.booking_time }}</span>
         </div>
         <div class="flex items-center justify-between px-4 py-3">
-          <span class="text-white/40 text-xs">Duration</span>
-          <span class="text-white/80 text-sm font-medium">{{ selected.data.duration_minutes }} min</span>
+          <span class="text-[#708381] text-xs">Duration</span>
+          <span class="text-[#173634] text-sm font-medium">{{ selected.data.duration_minutes }} min</span>
         </div>
         <div class="flex items-center justify-between px-4 py-3">
-          <span class="text-white/40 text-xs">Total Price</span>
-          <span class="text-[#14F1C6] font-bold text-base">R {{ selected.data.total_price | number:'1.0-0' }}</span>
+          <span class="text-[#708381] text-xs">Total Price</span>
+          <span class="text-[#0e7975] font-bold text-base">R {{ selected.data.total_price | number:'1.0-0' }}</span>
         </div>
       </div>
 
@@ -80,8 +80,8 @@ import { BookingCardComponent } from '../../../../shared/components/booking-card
         <div class="px-4 py-3 space-y-2">
           @if (selected.data.payment_method) {
             <div class="flex items-center justify-between text-xs">
-              <span class="text-white/40">Payment Method</span>
-              <span class="text-white/80 font-medium">
+              <span class="text-[#708381]">Payment Method</span>
+              <span class="text-[#173634] font-medium">
                 @if (selected.data.payment_method === 'payfast') { PayFast }
                 @else if (selected.data.payment_method === 'cash_on_delivery') { Cash on Delivery }
                 @else if (selected.data.payment_method === 'card_on_delivery') { Card on Delivery }
@@ -91,55 +91,55 @@ import { BookingCardComponent } from '../../../../shared/components/booking-card
           }
           @if (selected.data.payfast_payment_id) {
             <div class="flex items-center justify-between text-xs">
-              <span class="text-white/40">Payment Reference</span>
-              <span class="text-white/80 font-mono text-[10px]">{{ selected.data.payfast_payment_id }}</span>
+              <span class="text-[#708381]">Payment Reference</span>
+              <span class="text-[#173634] font-mono text-[10px]">{{ selected.data.payfast_payment_id }}</span>
             </div>
           }
           @if (selected.data.payment_status) {
             <div class="flex items-center justify-between text-xs">
-              <span class="text-white/40">PayFast Status</span>
-              <span class="text-white/80 uppercase text-[10px]">{{ selected.data.payment_status }}</span>
+              <span class="text-[#708381]">PayFast Status</span>
+              <span class="text-[#173634] uppercase text-[10px]">{{ selected.data.payment_status }}</span>
             </div>
           }
           @if (selected.data.payment_confirmed_at) {
             <div class="flex items-center justify-between text-xs">
-              <span class="text-white/40">Confirmed At</span>
-              <span class="text-white/80">{{ selected.data.payment_confirmed_at | date:'short' }}</span>
+              <span class="text-[#708381]">Confirmed At</span>
+              <span class="text-[#173634]">{{ selected.data.payment_confirmed_at | date:'short' }}</span>
             </div>
           }
           @if (selected.data.payment_cancelled_at) {
             <div class="flex items-center justify-between text-xs">
-              <span class="text-white/40">Payment Cancelled</span>
+              <span class="text-[#708381]">Payment Cancelled</span>
               <span class="text-red-400">{{ selected.data.payment_cancelled_at | date:'short' }}</span>
             </div>
           }
           @if (!selected.data.payment_confirmed_at && !selected.data.payment_method) {
-            <p class="text-white/40 text-xs">Awaiting payment</p>
+            <p class="text-[#708381] text-xs">Awaiting payment</p>
           }
         </div>
       </div>
 
       <!-- Customer notes -->
       @if (selected.data.customer_notes) {
-        <div class="rounded-xl bg-white/3 border border-white/5 px-4 py-3">
-          <p class="text-white/30 text-xs mb-1.5 uppercase tracking-wider font-medium">Customer Notes</p>
-          <p class="text-white/60 text-sm leading-relaxed">{{ selected.data.customer_notes }}</p>
+        <div class="rounded-xl bg-[#f8f2e6] border border-[#eadfca] px-4 py-3">
+          <p class="text-[#849390] text-xs mb-1.5 uppercase tracking-wider font-medium">Customer Notes</p>
+          <p class="text-[#526664] text-sm leading-relaxed">{{ selected.data.customer_notes }}</p>
         </div>
       }
 
       <!-- Provider notes -->
       <div class="space-y-2">
-        <label class="text-white/50 text-xs font-medium uppercase tracking-wider">Your Notes (optional)</label>
+        <label class="text-[#5f6d6c] text-xs font-medium uppercase tracking-wider">Your Notes (optional)</label>
         <textarea [(ngModel)]="providerNote" rows="3"
                   placeholder="Note anything you want to record about this booking…"
-                  class="w-full px-4 py-2.5 rounded-xl border border-white/8 text-white/80 text-sm focus:outline-none focus:border-[#14F1C6]/40 transition placeholder-white/20 resize-none"
-                  style="background-color:#0B0F14"></textarea>
+                  class="w-full px-4 py-2.5 rounded-xl border border-[#eadfca] text-[#173634] text-sm focus:outline-none focus:border-[#0e7975]/40 transition placeholder-[#95a2a0] resize-none"
+                  style="background-color:#fbf8f1"></textarea>
       </div>
 
       <!-- Action buttons -->
       <div class="space-y-2.5">
         @if (nextActions(selected.data.status).length) {
-          <p class="text-white/30 text-xs uppercase tracking-wider font-medium">Actions</p>
+          <p class="text-[#849390] text-xs uppercase tracking-wider font-medium">Actions</p>
         }
         @for (action of nextActions(selected.data.status); track action.status) {
           <button (click)="changeStatus(selected!, action.status)"
@@ -172,16 +172,16 @@ import { BookingCardComponent } from '../../../../shared/components/booking-card
   <!-- Header + filter -->
   <div class="flex flex-col sm:flex-row sm:items-center gap-3">
     <div class="flex-1 min-w-0">
-      <h2 class="text-white/80 font-semibold">My Bookings</h2>
-      <p class="text-white/30 text-xs mt-0.5">{{ filtered().length }} booking{{ filtered().length === 1 ? '' : 's' }}</p>
+      <h2 class="text-[#173634] font-semibold">My Bookings</h2>
+      <p class="text-[#849390] text-xs mt-0.5">{{ filtered().length }} booking{{ filtered().length === 1 ? '' : 's' }}</p>
     </div>
     <div class="flex items-center gap-1.5 flex-wrap">
       @for (f of filterStates; track f.value) {
         <button (click)="activeFilter.set(f.value)"
                 class="px-2.5 py-1.5 rounded-lg text-xs border transition cursor-pointer"
                 [ngClass]="activeFilter() === f.value
-                  ? 'border-[#14F1C6]/40 bg-[#14F1C6]/10 text-[#14F1C6]'
-                  : 'border-white/8 text-white/40 hover:bg-white/5 hover:text-white/60'">
+                  ? 'border-[#0e7975]/40 bg-[#0e7975]/10 text-[#0e7975]'
+                  : 'border-[#eadfca] text-[#708381] hover:bg-[#f8f2e6] hover:text-[#526664]'">
           {{ f.label }}
         </button>
       }
@@ -195,12 +195,12 @@ import { BookingCardComponent } from '../../../../shared/components/booking-card
   }
 
   @if (!loading() && filtered().length === 0) {
-    <div class="rounded-2xl border border-white/5 p-10 text-center" style="background-color:#121821">
-      <div class="w-14 h-14 rounded-2xl bg-[#14F1C6]/10 flex items-center justify-center mx-auto mb-4">
-        <lucide-icon [img]="Calendar" [size]="24" class="text-[#14F1C6]"></lucide-icon>
+    <div class="rounded-2xl border border-[#eadfca] p-10 text-center" style="background-color:#ffffff">
+      <div class="w-14 h-14 rounded-2xl bg-[#0e7975]/10 flex items-center justify-center mx-auto mb-4">
+        <lucide-icon [img]="Calendar" [size]="24" class="text-[#0e7975]"></lucide-icon>
       </div>
-      <p class="text-white/60 font-medium mb-1">No bookings yet</p>
-      <p class="text-white/30 text-sm">Bookings from customers will appear here</p>
+      <p class="text-[#526664] font-medium mb-1">No bookings yet</p>
+      <p class="text-[#849390] text-sm">Bookings from customers will appear here</p>
     </div>
   }
 

@@ -1,57 +1,46 @@
 <div class="bg-waasha-bg min-h-screen font-inter">
-
   <app-nav />
 
-  <!-- ═══════════════ HERO ═══════════════ -->
   <section class="relative min-h-screen flex items-center overflow-hidden pt-16">
-
-    <!-- Background solid color only (no gradient) -->
-    <div class="absolute inset-0" style="background: #0e7975;"></div>
-
-    <!-- Clean look - glows removed -->
+    <div class="absolute inset-0" style="background: linear-gradient(135deg, #0e7975 0%, #0b5d5a 55%, #073f3d 100%);"></div>
+    <div class="absolute -top-20 -right-28 w-96 h-96 rounded-full bg-[#D4AF37]/15 blur-[100px]"></div>
+    <div class="absolute -bottom-20 -left-20 w-80 h-80 rounded-full bg-white/10 blur-[100px]"></div>
 
     <div class="relative z-10 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-24 w-full">
-
-      <!-- Badge -->
       <div class="flex justify-center sm:justify-start mb-8">
-        <div class="inline-flex items-center gap-2 bg-white/10 border border-white/20 rounded-full px-4 py-2">
-          <span class="w-2 h-2 rounded-full bg-green-400 animate-pulse"></span>
+        <div class="inline-flex items-center gap-2 bg-white/10 border border-white/25 rounded-full px-4 py-2">
+          <span class="w-2 h-2 rounded-full bg-[#D4AF37] animate-pulse"></span>
           <span class="text-white text-sm font-medium">{{ s().hero_badge_label }}</span>
         </div>
       </div>
 
-      <!-- Headline -->
-      <h1 class="text-5xl sm:text-6xl lg:text-7xl font-bold text-white leading-[1.1] mb-6 max-w-4xl text-center sm:text-left"
+      <h1 class="text-5xl sm:text-6xl lg:text-7xl font-bold text-white leading-[1.06] mb-6 max-w-4xl text-center sm:text-left"
           style="font-family:'Sora',sans-serif">
         {{ s().hero_headline_line1 }}<br>
-        <span class="text-[#D4AF37]">
-          {{ s().hero_headline_line2 }}
-        </span>
+        <span class="text-[#D4AF37]">{{ s().hero_headline_line2 }}</span>
       </h1>
 
-      <!-- Sub-headline -->
-      <p class="text-white text-xl max-w-2xl mb-10 leading-relaxed text-center sm:text-left mx-auto sm:mx-0">
+      <p class="text-white/95 text-lg sm:text-xl max-w-2xl mb-10 leading-relaxed text-center sm:text-left mx-auto sm:mx-0">
         {{ s().hero_subheadline }}
       </p>
 
-      <!-- Search bar -->
-      <div class="flex flex-col sm:flex-row gap-3 max-w-2xl mb-14 mx-auto sm:mx-0">
-        <div class="relative flex-1">
-          <lucide-icon [img]="MapPin" [size]="17" class="absolute left-4 top-1/2 -translate-y-1/2 text-white/70 pointer-events-none"></lucide-icon>
+      <div class="grid grid-cols-1 md:grid-cols-[1fr_1fr_auto] gap-3 max-w-4xl mb-6 mx-auto sm:mx-0">
+        <div class="relative">
+          <lucide-icon [img]="MapPin" [size]="18" class="absolute left-4 top-1/2 -translate-y-1/2 text-white/70 pointer-events-none"></lucide-icon>
           <input
             type="text"
             [(ngModel)]="locationQuery"
-            placeholder="Your location…"
-            class="w-full bg-white/10 border border-white/20 rounded-xl pl-10 pr-4 py-3.5 text-white text-sm focus:outline-none focus:border-white/40 transition placeholder:text-white"
+            placeholder="Enter your city or allow location"
+            class="w-full bg-white/10 border border-white/30 rounded-xl pl-10 pr-4 py-3.5 text-white text-sm focus:outline-none focus:border-white/60 transition placeholder:text-white/90"
           >
         </div>
-        <div class="relative flex-1">
-          <lucide-icon [img]="Search" [size]="17" class="absolute left-4 top-1/2 -translate-y-1/2 text-white/70 pointer-events-none"></lucide-icon>
+        <div class="relative">
+          <lucide-icon [img]="Search" [size]="18" class="absolute left-4 top-1/2 -translate-y-1/2 text-white/70 pointer-events-none"></lucide-icon>
           <input
             type="text"
             [(ngModel)]="serviceQuery"
-            placeholder="Which service?"
-            class="w-full bg-white/10 border border-white/20 rounded-xl pl-10 pr-4 py-3.5 text-white text-sm focus:outline-none focus:border-white/40 transition placeholder:text-white"
+            placeholder="Service type"
+            class="w-full bg-white/10 border border-white/30 rounded-xl pl-10 pr-4 py-3.5 text-white text-sm focus:outline-none focus:border-white/60 transition placeholder:text-white/90"
           >
         </div>
         <button
@@ -62,323 +51,226 @@
         </button>
       </div>
 
-      <!-- Stats row -->
-      <div class="flex flex-wrap items-center gap-x-10 gap-y-4 justify-center sm:justify-start">
-        @for (stat of stats(); track stat.label; let last = $last) {
-          <div>
-            <p class="text-3xl font-bold text-white leading-none" style="font-family:'Sora',sans-serif">{{ stat.value }}</p>
-            <p class="text-white/80 text-sm mt-1">{{ stat.label }}</p>
-          </div>
-          @if (!last) {
-            <div class="hidden sm:block w-px h-10 bg-white/20"></div>
-          }
-        }
+      <div class="flex flex-wrap gap-3 justify-center sm:justify-start">
+        <button class="px-5 py-2.5 rounded-xl border border-white/35 text-white text-sm font-medium hover:bg-white/10 transition" (click)="goBook()">
+          I'm a Customer
+        </button>
+        <button class="px-5 py-2.5 rounded-xl border border-white/35 text-white text-sm font-medium hover:bg-white/10 transition" (click)="goAuth()">
+          I'm a Provider
+        </button>
       </div>
-
     </div>
   </section>
 
-  <!-- ═══════════════ SERVICES GRID ═══════════════ -->
-  <section id="services" class="py-24 px-4 sm:px-6 lg:px-8 bg-gray-50">
-    <div class="max-w-7xl mx-auto">
+  <section class="px-4 sm:px-6 lg:px-8 -mt-8 relative z-20">
+    <div class="max-w-7xl mx-auto bg-white rounded-2xl border border-gray-200 shadow-sm px-6 py-4">
+      <div class="flex flex-wrap items-center justify-center gap-4 sm:gap-6">
+        @for (signal of trustSignals; track signal; let last = $last) {
+          <span class="text-xs sm:text-sm font-semibold text-[#0e7975]">{{ signal }}</span>
+          @if (!last) {
+            <span class="hidden sm:block text-gray-300">|</span>
+          }
+        }
+      </div>
+    </div>
+  </section>
 
-      <!-- Heading -->
+  <section id="how-it-works" class="py-24 px-4 sm:px-6 lg:px-8 bg-gray-50">
+    <div class="max-w-7xl mx-auto">
       <div class="text-center mb-14">
-        <span class="text-black text-sm font-semibold tracking-widest uppercase mb-3 block">{{ s().services_section_label }}</span>
+        <span class="text-[#0e7975] text-sm font-semibold tracking-widest uppercase mb-3 block">How It Works</span>
+        <h2 class="text-3xl sm:text-4xl font-bold text-black mb-4" style="font-family:'Sora',sans-serif">
+          Search. Compare. Book.
+        </h2>
+        <p class="text-gray-600 text-lg max-w-2xl mx-auto">
+          A fast 3-step flow designed for first-time and repeat users.
+        </p>
+      </div>
+
+      <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+        @for (step of steps; track step.number) {
+          <div class="bg-white border border-gray-200 rounded-2xl p-8 flex flex-col items-center text-center shadow-sm hover:shadow-md transition">
+            <div class="w-16 h-16 rounded-2xl flex items-center justify-center mb-5" [style.background]="step.bg">
+              <lucide-icon [img]="step.icon" [size]="28" [style.color]="step.color"></lucide-icon>
+            </div>
+            <h3 class="text-black font-semibold text-lg mb-3" style="font-family:'Sora',sans-serif">{{ step.title }}</h3>
+            <p class="text-gray-600 text-sm leading-relaxed">{{ step.description }}</p>
+          </div>
+        }
+      </div>
+    </div>
+  </section>
+
+  <section id="services" class="py-24 px-4 sm:px-6 lg:px-8 bg-white">
+    <div class="max-w-7xl mx-auto">
+      <div class="text-center mb-14">
+        <span class="text-[#0e7975] text-sm font-semibold tracking-widest uppercase mb-3 block">{{ s().services_section_label }}</span>
         <h2 class="text-3xl sm:text-4xl font-bold text-black mb-4" style="font-family:'Sora',sans-serif">
           {{ s().services_section_title }}
         </h2>
-        <p class="text-black text-lg max-w-xl mx-auto">
+        <p class="text-gray-600 text-lg max-w-2xl mx-auto">
           {{ s().services_section_subtitle }}
         </p>
       </div>
 
-      <!-- Grid -->
       <div class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-4">
         @for (service of services; track service.name) {
-          <div class="group bg-waasha-surface border border-white/5 rounded-2xl p-5 flex flex-col items-center gap-3
-                      hover:border-waasha-blue/30 hover:scale-[1.03] transition-all duration-200 cursor-pointer">
-            <div class="w-12 h-12 rounded-xl flex items-center justify-center transition"
-                 [style.background]="service.bg">
-              <lucide-icon [img]="service.icon" [size]="21" class="transition" [style.color]="service.color"></lucide-icon>
+          <div class="group bg-gray-50 border border-gray-200 rounded-2xl p-5 flex flex-col items-center gap-3 hover:border-[#0e7975]/40 hover:scale-[1.02] transition-all duration-200 cursor-pointer">
+            <div class="w-12 h-12 rounded-xl flex items-center justify-center" [style.background]="service.bg">
+              <lucide-icon [img]="service.icon" [size]="21" [style.color]="service.color"></lucide-icon>
             </div>
             <span class="text-black text-xs font-medium text-center leading-snug">{{ service.name }}</span>
           </div>
         }
       </div>
 
-      <!-- View all -->
       <div class="text-center mt-10">
-        <button class="btn-secondary px-6 py-3 text-sm font-medium"
-                (click)="goToServices()">
+        <button class="btn-secondary px-6 py-3 text-sm font-medium" (click)="goToServices()">
           Browse All Services
           <lucide-icon [img]="ChevronRight" [size]="15"></lucide-icon>
         </button>
       </div>
-
     </div>
   </section>
 
-  <!-- ═══════════════ FEATURED SERVICES ═══════════════ -->
   @if (featuredLoading() || featuredServices().length > 0) {
-    <section class="py-24 px-4 sm:px-6 lg:px-8 bg-waasha-surface/20">
+    <section class="py-24 px-4 sm:px-6 lg:px-8 bg-gray-50">
       <div class="max-w-7xl mx-auto">
-
-        <!-- Heading -->
         <div class="text-center mb-14">
-          <span class="text-amber-400 text-sm font-semibold tracking-widest uppercase mb-3 block flex items-center justify-center gap-1.5">
-            <lucide-icon [img]="Star" [size]="13" class="fill-amber-400 text-amber-400"></lucide-icon>
-            Editor's Picks
-          </span>
-          <h2 class="text-3xl sm:text-4xl font-bold text-waasha-text mb-4" style="font-family:'Sora',sans-serif">
-            Featured Services
+          <span class="text-[#0e7975] text-sm font-semibold tracking-widest uppercase mb-3 block">Featured Near You</span>
+          <h2 class="text-3xl sm:text-4xl font-bold text-black mb-4" style="font-family:'Sora',sans-serif">
+            Top-Rated Providers
           </h2>
-          <p class="text-waasha-muted text-lg max-w-xl mx-auto">
-            Handpicked top-rated services from the best providers on Waasha.
+          <p class="text-gray-600 text-lg max-w-2xl mx-auto">
+            Explore a few of the professionals customers book most often on Waasha.
           </p>
         </div>
 
-        <!-- Loading shimmer -->
         @if (featuredLoading()) {
           <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-5">
             @for (_ of [1,2,3,4]; track $index) {
-              <div class="rounded-2xl overflow-hidden bg-waasha-surface border border-white/5 animate-pulse">
-                <div class="aspect-[3/2.8] bg-white/5"></div>
+              <div class="rounded-2xl overflow-hidden bg-white border border-gray-200 animate-pulse">
+                <div class="aspect-[3/2.8] bg-gray-100"></div>
                 <div class="p-4 space-y-2">
-                  <div class="h-3 bg-white/5 rounded w-3/4"></div>
-                  <div class="h-3 bg-white/5 rounded w-1/2"></div>
+                  <div class="h-3 bg-gray-100 rounded w-3/4"></div>
+                  <div class="h-3 bg-gray-100 rounded w-1/2"></div>
                 </div>
               </div>
             }
           </div>
-        }
-
-        <!-- Featured service cards -->
-        @else {
+        } @else {
           <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-5">
             @for (svc of featuredServices(); track svc.id) {
-              <div class="group bg-waasha-surface border border-amber-400/15 rounded-2xl overflow-hidden hover:border-amber-400/35 transition-all duration-200 cursor-pointer flex flex-col"
+              <div class="group bg-white border border-gray-200 rounded-2xl overflow-hidden hover:border-[#0e7975]/35 transition-all duration-200 cursor-pointer flex flex-col"
                    (click)="goBook()">
-
-                <!-- Image area -->
                 <div class="relative overflow-hidden flex-shrink-0" style="aspect-ratio:3/2.8">
                   @if (svc.data.image_url) {
                     <img [src]="svc.data.image_url" [alt]="svc.data.title"
                          class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300">
                   } @else {
-                    <div class="w-full h-full flex items-center justify-center"
-                         style="background:linear-gradient(135deg,rgba(124,92,255,0.15),rgba(59,130,246,0.10))">
-                      <lucide-icon [img]="Scissors" [size]="36" class="text-white/10"></lucide-icon>
+                    <div class="w-full h-full flex items-center justify-center bg-gray-100">
+                      <lucide-icon [img]="Scissors" [size]="34" class="text-gray-300"></lucide-icon>
                     </div>
                   }
 
-                  <!-- Bottom fade -->
-                  <div class="absolute inset-x-0 bottom-0 h-10 pointer-events-none"
-                       style="background:linear-gradient(transparent,rgba(18,24,33,0.75))"></div>
-
-                  <!-- Featured badge -->
-                  <span class="absolute top-2.5 left-2.5 flex items-center gap-1 bg-amber-400/90 text-black text-[9px] font-bold px-2 py-0.5 rounded-full pointer-events-none">
-                    <lucide-icon [img]="Star" [size]="8" class="fill-black text-black"></lucide-icon>
-                    Featured
+                  <span class="absolute top-2.5 left-2.5 bg-[#0e7975] text-white text-[10px] font-bold px-2 py-0.5 rounded-full">
+                    Verified
                   </span>
 
-                  <!-- Tag -->
-                  @if (svc.data.tags?.length) {
-                    <span class="absolute top-2.5 right-2.5 text-[10px] font-semibold px-2 py-0.5 rounded-full pointer-events-none"
-                          style="background:rgba(0,0,0,0.52);backdrop-filter:blur(6px);color:rgba(255,255,255,0.80)">
-                      {{ svc.data.tags![0] }}
-                    </span>
-                  }
+                  <span class="absolute top-2.5 right-2.5 text-[10px] font-semibold px-2 py-0.5 rounded-full text-white bg-black/65">
+                    {{ svc.data.tags?.[0] || 'Top Provider' }}
+                  </span>
                 </div>
 
-                <!-- Info -->
                 <div class="p-4 flex flex-col gap-2 flex-1">
-                  <p class="text-waasha-text font-semibold text-sm leading-snug line-clamp-2">{{ svc.data.title }}</p>
+                  <p class="text-black font-semibold text-sm leading-snug line-clamp-2">{{ svc.data.title }}</p>
+                  <p class="text-gray-600 text-xs leading-relaxed line-clamp-2 flex-1">{{ svc.data.description }}</p>
 
-                  <p class="text-waasha-dim text-xs leading-relaxed line-clamp-2 flex-1">{{ svc.data.description }}</p>
-
-                  <div class="flex items-center justify-between pt-2 border-t border-white/5 mt-auto">
+                  <div class="flex items-center justify-between pt-2 border-t border-gray-200 mt-auto">
                     <p class="text-black font-bold text-sm leading-none">
                       {{ svc.data.pricing_model === 'starting_at' ? 'From ' : '' }}R {{ svc.data.price | number:'1.0-0' }}
                     </p>
-                    <span class="flex items-center gap-1 text-waasha-dim text-[10px]">
+                    <span class="flex items-center gap-1 text-gray-500 text-[10px]">
                       <lucide-icon [img]="Clock" [size]="10"></lucide-icon>
                       {{ svc.data.duration_minutes }} min
                     </span>
                   </div>
 
-                  <button class="w-full mt-1 py-2.5 rounded-xl text-white text-xs font-semibold transition cursor-pointer"
-                          style="background: linear-gradient(135deg, #10B981, #059669)"
+                  <button class="w-full mt-1 py-2.5 rounded-xl text-white text-xs font-semibold transition cursor-pointer bg-[#0e7975] hover:bg-[#0a5f5b]"
                           (click)="$event.stopPropagation(); goBook()">
                     Book Now
                   </button>
                 </div>
-
               </div>
             }
           </div>
         }
-
       </div>
     </section>
   }
 
-  <!-- ═══════════════ HOW IT WORKS ═══════════════ -->
-  <section id="how-it-works" class="py-24 px-4 sm:px-6 lg:px-8 bg-gray-100">
+  <section id="why-waasha" class="py-24 px-4 sm:px-6 lg:px-8 bg-white">
     <div class="max-w-7xl mx-auto">
-
       <div class="text-center mb-14">
-        <span class="text-waasha-blue text-sm font-semibold tracking-widest uppercase mb-3 block">Simple Process</span>
-        <h2 class="text-3xl sm:text-4xl font-bold text-waasha-text mb-4" style="font-family:'Sora',sans-serif">
-          Book in Three Steps
-        </h2>
-        <p class="text-waasha-muted text-lg max-w-xl mx-auto">
-          From discovery to doorstep — it takes less than 60 seconds.
-        </p>
+        <span class="text-[#0e7975] text-sm font-semibold tracking-widest uppercase mb-3 block">{{ s().value_section_label }}</span>
+        <h2 class="text-3xl sm:text-4xl font-bold text-black mb-4" style="font-family:'Sora',sans-serif">{{ s().value_section_title }}</h2>
+        <p class="text-gray-600 text-lg max-w-3xl mx-auto">{{ s().value_section_description }}</p>
       </div>
 
-      <div class="grid grid-cols-1 md:grid-cols-3 gap-6 relative">
-        <!-- Connecting line on desktop -->
-        <div class="hidden md:block absolute top-14 left-[calc(16.66%+2rem)] right-[calc(16.66%+2rem)] h-px bg-gradient-to-r from-waasha-blue/30 via-waasha-teal/30 to-waasha-purple/30"></div>
-
-        @for (step of steps; track step.number) {
-          <div class="bg-waasha-surface border border-white/8 rounded-2xl p-8 flex flex-col items-center text-center relative">
-            <!-- Step number badge -->
-            <div class="absolute -top-4 left-1/2 -translate-x-1/2 bg-waasha-bg border border-white/10 rounded-full w-8 h-8 flex items-center justify-center">
-              <span class="text-waasha-dim text-xs font-bold">{{ step.number }}</span>
-            </div>
-            <!-- Icon -->
-            <div class="w-16 h-16 rounded-2xl flex items-center justify-center mb-5 mt-4"
-                 [style.background]="step.bg">
-              <lucide-icon [img]="step.icon" [size]="28" [style.color]="step.color"></lucide-icon>
-            </div>
-            <h3 class="text-waasha-text font-semibold text-lg mb-3" style="font-family:'Sora',sans-serif">{{ step.title }}</h3>
-            <p class="text-waasha-muted text-sm leading-relaxed">{{ step.description }}</p>
-          </div>
-        }
-      </div>
-
-    </div>
-  </section>
-
-  <!-- ═══════════════ VALUE / FEATURES ═══════════════ -->
-  <section id="why-waasha" class="relative py-28 px-4 sm:px-6 lg:px-8 overflow-hidden"
-           style="background:linear-gradient(135deg,#f5faf9 0%,#e9f6f3 45%,#fdf9ee 100%)">
-    <div class="absolute top-1/2 right-0 -translate-y-1/2 w-[500px] h-[500px] bg-[#0e7975]/10 rounded-full blur-[120px] pointer-events-none"></div>
-
-    <div class="relative z-10 max-w-7xl mx-auto">
-      <div class="grid grid-cols-1 lg:grid-cols-2 gap-16 items-center">
-
-        <!-- Left: copy -->
-        <div class="text-center lg:text-left">
-          <span class="text-waasha-teal text-sm font-semibold tracking-widest uppercase mb-4 block">{{ s().value_section_label }}</span>
-          <h2 class="text-3xl sm:text-4xl font-bold text-waasha-text mb-6 leading-tight" style="font-family:'Sora',sans-serif">
-            {{ s().value_section_title }}
-          </h2>
-          <p class="text-waasha-muted text-lg leading-relaxed mb-8">
-            {{ s().value_section_description }}
-          </p>
-          <ul class="space-y-3 mb-10 text-left inline-block w-full">
-            @for (item of ['Background-checked professionals', 'Transparent pricing — no hidden fees', 'Live GPS tracking & arrival alerts', 'Money-back guarantee on every booking']; track item) {
-              <li class="flex items-center gap-3 text-waasha-muted text-sm">
-                <lucide-icon [img]="CheckCircle" [size]="16" class="text-waasha-teal flex-shrink-0"></lucide-icon>
+      <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+        <div class="bg-gray-50 border border-gray-200 rounded-2xl p-8">
+          <h3 class="text-black text-xl font-bold mb-5" style="font-family:'Sora',sans-serif">For Customers</h3>
+          <ul class="space-y-3">
+            @for (item of customerBenefits; track item) {
+              <li class="flex items-center gap-3 text-gray-700 text-sm">
+                <lucide-icon [img]="CheckCircle" [size]="16" class="text-[#0e7975] flex-shrink-0"></lucide-icon>
                 {{ item }}
               </li>
             }
           </ul>
-          <div class="flex justify-center lg:justify-start">
-            <button class="btn-primary px-7 py-3.5 text-sm text-white" (click)="goAuth()">
-              Get Started Free
-              <lucide-icon [img]="ArrowRight" [size]="15"></lucide-icon>
-            </button>
-          </div>
         </div>
 
-        <!-- Right: feature cards 2×2 -->
-        <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
-          @for (feat of features; track feat.title) {
-            <div class="bg-waasha-surface border border-white/8 rounded-2xl p-6 hover:border-waasha-blue/20 transition">
-              <div class="w-11 h-11 rounded-xl flex items-center justify-center mb-4" [style.background]="feat.bg">
-                <lucide-icon [img]="feat.icon" [size]="20" [style.color]="feat.color"></lucide-icon>
-              </div>
-              <h3 class="text-waasha-text font-semibold mb-2 text-sm">{{ feat.title }}</h3>
-              <p class="text-waasha-muted text-xs leading-relaxed mb-4">{{ feat.description }}</p>
-              <button class="w-full py-2.5 rounded-lg text-white text-xs font-medium transition"
-                      style="background: linear-gradient(135deg, #10B981, #059669)">
-                Learn More
-              </button>
-            </div>
-          }
+        <div class="bg-gray-50 border border-gray-200 rounded-2xl p-8">
+          <h3 class="text-black text-xl font-bold mb-5" style="font-family:'Sora',sans-serif">For Providers</h3>
+          <ul class="space-y-3">
+            @for (item of providerBenefits; track item) {
+              <li class="flex items-center gap-3 text-gray-700 text-sm">
+                <lucide-icon [img]="CheckCircle" [size]="16" class="text-[#0e7975] flex-shrink-0"></lucide-icon>
+                {{ item }}
+              </li>
+            }
+          </ul>
         </div>
-
-      </div>
-    </div>
-  </section>
-
-  <!-- ═══════════════ TESTIMONIALS ═══════════════ -->
-  <section class="py-24 px-4 sm:px-6 lg:px-8 bg-waasha-surface/20">
-    <div class="max-w-7xl mx-auto">
-
-      <div class="text-center mb-14">
-        <span class="text-waasha-purple text-sm font-semibold tracking-widest uppercase mb-3 block">Real Reviews</span>
-        <h2 class="text-3xl sm:text-4xl font-bold text-waasha-text mb-4" style="font-family:'Sora',sans-serif">
-          Loved by Thousands
-        </h2>
-        <p class="text-waasha-muted text-lg max-w-xl mx-auto">
-          From homeowners to business owners — here's what our community says.
-        </p>
       </div>
 
-      <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
-        @for (t of testimonials; track t.name) {
-          <div class="bg-waasha-surface border border-white/8 rounded-2xl p-7 flex flex-col hover:border-waasha-purple/20 transition">
-            <!-- Stars -->
-            <div class="flex gap-1 mb-5">
-              @for (s of ratingArray; track s) {
-                <lucide-icon [img]="Star" [size]="14" class="text-amber-400 fill-amber-400"></lucide-icon>
-              }
+      <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 mt-8">
+        @for (feat of features; track feat.title) {
+          <div class="bg-white border border-gray-200 rounded-2xl p-6 hover:border-[#0e7975]/30 transition">
+            <div class="w-11 h-11 rounded-xl flex items-center justify-center mb-4" [style.background]="feat.bg">
+              <lucide-icon [img]="feat.icon" [size]="20" [style.color]="feat.color"></lucide-icon>
             </div>
-            <p class="text-waasha-muted text-sm leading-relaxed flex-1 mb-6">"{{ t.text }}"</p>
-            <!-- Avatar + name -->
-            <div class="flex items-center gap-3">
-              <div class="w-10 h-10 rounded-full bg-gradient-to-br flex items-center justify-center text-white text-sm font-bold flex-shrink-0"
-                   [ngClass]="t.avatarColor">
-                {{ t.avatar }}
-              </div>
-              <div>
-                <p class="text-waasha-text text-sm font-semibold leading-none">{{ t.name }}</p>
-                <p class="text-waasha-dim text-xs mt-1">{{ t.role }}</p>
-              </div>
-            </div>
+            <h3 class="text-black font-semibold mb-2 text-sm">{{ feat.title }}</h3>
+            <p class="text-gray-600 text-xs leading-relaxed">{{ feat.description }}</p>
           </div>
         }
       </div>
-
     </div>
   </section>
 
-  <!-- ═══════════════ FOR BUSINESS ═══════════════ -->
-  <section id="for-business" class="py-24 px-4 sm:px-6 lg:px-8">
+  <section id="for-business" class="py-24 px-4 sm:px-6 lg:px-8 bg-[#0f2d2b]">
     <div class="max-w-7xl mx-auto">
-      <div class="relative bg-gradient-to-br from-waasha-surface via-waasha-surface-2 to-[#0D1526] border border-white/8 rounded-3xl overflow-hidden px-8 sm:px-14 py-14">
-
-        <!-- Decorative elements removed for cleaner look -->
-
-        <div class="relative z-10 grid grid-cols-1 lg:grid-cols-2 gap-12 items-center">
+      <div class="bg-[#0e7975] rounded-3xl overflow-hidden px-8 sm:px-14 py-14 text-white border border-white/15">
+        <div class="grid grid-cols-1 lg:grid-cols-2 gap-12 items-center">
           <div class="text-center lg:text-left">
-            <span class="text-waasha-blue text-sm font-semibold tracking-widest uppercase mb-4 block">{{ s().business_section_label }}</span>
-            <h2 class="text-3xl sm:text-4xl font-bold text-waasha-text mb-5 leading-tight" style="font-family:'Sora',sans-serif">
-              {{ s().business_section_title }}
-            </h2>
-            <p class="text-waasha-muted text-lg leading-relaxed mb-8">
-              {{ s().business_section_description }}
-            </p>
+            <span class="text-[#D4AF37] text-sm font-semibold tracking-widest uppercase mb-4 block">{{ s().business_section_label }}</span>
+            <h2 class="text-3xl sm:text-4xl font-bold mb-5 leading-tight" style="font-family:'Sora',sans-serif">{{ s().business_section_title }}</h2>
+            <p class="text-white/90 text-lg leading-relaxed mb-8">{{ s().business_section_description }}</p>
             <div class="flex flex-wrap gap-3 justify-center lg:justify-start">
               <button class="btn-primary px-7 py-3.5 text-sm text-white" (click)="goAuth()">
                 {{ s().business_cta_label }}
                 <lucide-icon [img]="ArrowRight" [size]="15"></lucide-icon>
               </button>
-              <button class="btn-secondary px-7 py-3.5 text-sm" (click)="goToHowItWorks()">
+              <button class="px-7 py-3.5 rounded-xl border border-white/35 text-sm font-semibold hover:bg-white/10 transition" (click)="goToHowItWorks()">
                 <lucide-icon [img]="Play" [size]="13"></lucide-icon>
                 How It Works
               </button>
@@ -387,87 +279,76 @@
 
           <div class="grid grid-cols-2 gap-4">
             @for (item of [
-              { icon: Users,    color: '#3B82F6', bg: 'rgba(59,130,246,0.1)',  label: 'New Customers',   value: '+40%' },
-              { icon: Building2,color: '#14F1C6', bg: 'rgba(20,241,198,0.1)', label: 'Revenue Growth',   value: '2×'   },
-              { icon: Star,     color: '#7C5CFF', bg: 'rgba(124,92,255,0.1)', label: 'Avg Rating',       value: '4.9'  },
-              { icon: Clock,    color: '#F59E0B', bg: 'rgba(245,158,11,0.1)', label: 'Time Saved/Week',  value: '6 hrs'}
+              { icon: Users, value: '500+', label: 'Active Pros' },
+              { icon: Star, value: '4.9', label: 'Avg Rating' },
+              { icon: BadgeCheck, value: '100%', label: 'Verified Process' },
+              { icon: CalendarCheck, value: '24/7', label: 'Booking Access' }
             ]; track item.label) {
-              <div class="bg-waasha-bg/60 border border-white/8 rounded-2xl p-5">
-                <div class="w-10 h-10 rounded-xl flex items-center justify-center mb-3" [style.background]="item.bg">
-                  <lucide-icon [img]="item.icon" [size]="18" [style.color]="item.color"></lucide-icon>
+              <div class="bg-white/10 border border-white/20 rounded-2xl p-5">
+                <div class="w-10 h-10 rounded-xl bg-white/15 flex items-center justify-center mb-3">
+                  <lucide-icon [img]="item.icon" [size]="18" class="text-white"></lucide-icon>
                 </div>
-                <p class="text-waasha-text font-bold text-2xl leading-none mb-1" style="font-family:'Sora',sans-serif">{{ item.value }}</p>
-                <p class="text-waasha-dim text-xs">{{ item.label }}</p>
+                <p class="font-bold text-2xl leading-none mb-1" style="font-family:'Sora',sans-serif">{{ item.value }}</p>
+                <p class="text-white/85 text-xs">{{ item.label }}</p>
               </div>
             }
           </div>
         </div>
-
       </div>
     </div>
   </section>
 
-  <!-- ═══════════════ TRUST / PAYMENT ═══════════════ -->
-  <section class="py-16 px-4 sm:px-6 lg:px-8 border-y border-white/5">
-    <div class="max-w-7xl mx-auto flex flex-col sm:flex-row items-center justify-between gap-8">
-      <div class="text-center sm:text-left">
-        <p class="text-waasha-muted text-sm font-medium mb-1">Secure &amp; trusted payments</p>
-        <p class="text-waasha-dim text-xs">All transactions are encrypted and protected</p>
+  <section class="py-24 px-4 sm:px-6 lg:px-8 bg-gray-50">
+    <div class="max-w-7xl mx-auto">
+      <div class="text-center mb-14">
+        <span class="text-[#0e7975] text-sm font-semibold tracking-widest uppercase mb-3 block">Trust and Social Proof</span>
+        <h2 class="text-3xl sm:text-4xl font-bold text-black mb-4" style="font-family:'Sora',sans-serif">What people say about Waasha</h2>
+        <p class="text-gray-600 text-lg max-w-2xl mx-auto">Real stories from customers and service professionals using the platform.</p>
       </div>
-      <img src="/images/payment-methods.png" alt="Accepted payment methods" class="h-8 object-contain opacity-60 hover:opacity-100 transition">
-      <div class="flex flex-wrap items-center gap-6 justify-center sm:justify-end">
-        <div class="flex items-center gap-2 text-waasha-muted text-sm">
-          <lucide-icon [img]="Shield" [size]="16" class="text-waasha-teal"></lucide-icon>
-          SSL Secured
-        </div>
-        <div class="flex items-center gap-2 text-waasha-muted text-sm">
-          <lucide-icon [img]="BadgeCheck" [size]="16" class="text-waasha-blue"></lucide-icon>
-          Verified Platform
-        </div>
-        <div class="flex items-center gap-2 text-waasha-muted text-sm">
-          <lucide-icon [img]="Smartphone" [size]="16" class="text-waasha-purple"></lucide-icon>
-          App Available
-        </div>
+
+      <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+        @for (t of testimonials; track t.name) {
+          <div class="bg-white border border-gray-200 rounded-2xl p-7 flex flex-col shadow-sm hover:shadow-md transition">
+            <div class="flex gap-1 mb-5">
+              @for (s of ratingArray; track s) {
+                <lucide-icon [img]="Star" [size]="14" class="text-[#D4AF37] fill-[#D4AF37]"></lucide-icon>
+              }
+            </div>
+            <p class="text-gray-700 text-sm leading-relaxed flex-1 mb-6">"{{ t.text }}"</p>
+            <div class="flex items-center gap-3">
+              <div class="w-10 h-10 rounded-full bg-[#0e7975] flex items-center justify-center text-white text-sm font-bold flex-shrink-0">
+                {{ t.avatar }}
+              </div>
+              <div>
+                <p class="text-black text-sm font-semibold leading-none">{{ t.name }}</p>
+                <p class="text-gray-500 text-xs mt-1">{{ t.role }}</p>
+              </div>
+            </div>
+          </div>
+        }
       </div>
     </div>
   </section>
 
-  <!-- ═══════════════ NEWSLETTER CTA ═══════════════ -->
-  <section class="py-24 px-4 sm:px-6 lg:px-8">
-    <div class="max-w-3xl mx-auto text-center">
-      <div class="inline-flex items-center gap-2 bg-waasha-surface border border-waasha-teal/20 rounded-full px-4 py-2 mb-8">
-        <span class="w-2 h-2 rounded-full bg-waasha-teal animate-pulse"></span>
-        <span class="text-waasha-teal text-sm font-medium">{{ s().newsletter_badge_label }}</span>
-      </div>
-      <h2 class="text-3xl sm:text-4xl font-bold text-waasha-text mb-5 leading-tight" style="font-family:'Sora',sans-serif">
-        {{ s().newsletter_title }}
-      </h2>
-      <p class="text-waasha-muted text-lg mb-10">
-        {{ s().newsletter_subtitle }}
-      </p>
-      <form
-        (ngSubmit)="onNewsletter()"
-        class="flex flex-col sm:flex-row gap-3 max-w-md mx-auto"
-      >
-        <input
-          type="email"
-          [(ngModel)]="newsletterEmail"
-          name="email"
-          placeholder="your@email.com"
-          required
-          class="flex-1 bg-waasha-surface border border-white/10 rounded-xl px-5 py-3.5 text-waasha-text text-sm focus:outline-none focus:border-waasha-blue transition"
-        >
-        <button
-          type="submit"
-          class="btn-primary px-8 py-3.5 text-sm whitespace-nowrap text-white"
-        >
-          Notify Me
+  <section class="py-20 px-4 sm:px-6 lg:px-8 bg-white border-t border-gray-200 border-b border-gray-200">
+    <div class="max-w-5xl mx-auto text-center">
+      <h2 class="text-3xl sm:text-4xl font-bold text-black mb-4" style="font-family:'Sora',sans-serif">Ready to get started on Waasha?</h2>
+      <p class="text-gray-600 text-lg mb-8">Whether you are booking a service or growing your business, Waasha gives you a structured, trusted path forward.</p>
+      <div class="flex flex-col sm:flex-row items-center justify-center gap-3">
+        <button class="btn-primary px-8 py-3.5 text-sm text-white" (click)="goBook()">
+          Find a Stylist Now
+          <lucide-icon [img]="ArrowRight" [size]="15"></lucide-icon>
         </button>
-      </form>
-      <p class="text-waasha-dim text-xs mt-4">No spam. Unsubscribe at any time.</p>
+        <button class="btn-secondary px-8 py-3.5 text-sm" (click)="goAuth()">
+          List Your Services
+          <lucide-icon [img]="ChevronRight" [size]="15"></lucide-icon>
+        </button>
+      </div>
+      <button class="mt-5 text-[#0e7975] text-sm font-semibold hover:underline" (click)="goPricing()">
+        View pricing plans
+      </button>
     </div>
   </section>
 
   <app-footer />
-
 </div>

@@ -100,13 +100,13 @@ const ICON_MAP: Record<string, any> = {
 <div class="flex flex-col h-full">
 
   <!-- Header -->
-  <div class="flex items-center justify-between px-5 py-4 border-b border-white/5 flex-shrink-0">
+  <div class="flex items-center justify-between px-5 py-4 border-b border-[#eadfca] flex-shrink-0">
     <div>
-      <p class="text-white/80 font-semibold text-sm">Quick Pick</p>
-      <p class="text-white/30 text-xs mt-0.5">Tap a service to fill the form instantly</p>
+      <p class="text-[#173634] font-semibold text-sm">Quick Pick</p>
+      <p class="text-[#849390] text-xs mt-0.5">Tap a service to fill the form instantly</p>
     </div>
     <button (click)="closed.emit()"
-            class="p-1.5 rounded-lg text-white/30 hover:text-white/60 hover:bg-white/5 transition cursor-pointer">
+            class="p-1.5 rounded-lg text-[#849390] hover:text-[#526664] hover:bg-[#f8f2e6] transition cursor-pointer">
       <lucide-icon [img]="X" [size]="16"></lucide-icon>
     </button>
   </div>
@@ -115,13 +115,13 @@ const ICON_MAP: Record<string, any> = {
   <div class="flex-1 overflow-y-auto px-4 py-4 space-y-5">
     @for (group of groups; track group.group) {
       <div>
-        <p class="text-white/20 text-[10px] font-semibold uppercase tracking-widest mb-2 px-1">
+        <p class="text-[#aab5b3] text-[10px] font-semibold uppercase tracking-widest mb-2 px-1">
           {{ group.group }}
         </p>
         <div class="space-y-1.5">
           @for (item of group.items; track item.title) {
             <button type="button" (click)="pick(item)"
-                    class="w-full flex items-center gap-3 px-3.5 py-3 rounded-xl border border-white/5 hover:border-white/12 hover:bg-white/3 transition-all text-left cursor-pointer group">
+                    class="w-full flex items-center gap-3 px-3.5 py-3 rounded-xl border border-[#eadfca] hover:border-[#e7dcc7] hover:bg-[#f8f2e6] transition-all text-left cursor-pointer group">
 
               <!-- icon -->
               <div class="w-9 h-9 rounded-lg flex items-center justify-center flex-shrink-0"
@@ -131,15 +131,15 @@ const ICON_MAP: Record<string, any> = {
 
               <!-- text -->
               <div class="flex-1 min-w-0">
-                <p class="text-white/75 text-sm font-medium group-hover:text-white/90 transition-colors truncate">
+                <p class="text-[#244b48] text-sm font-medium group-hover:text-white/90 transition-colors truncate">
                   {{ item.title }}
                 </p>
                 <div class="flex items-center gap-3 mt-0.5">
-                  <span class="text-white/25 text-xs flex items-center gap-1">
+                  <span class="text-[#95a2a0] text-xs flex items-center gap-1">
                     <lucide-icon [img]="DollarSign" [size]="10"></lucide-icon>
                     R {{ item.price | number:'1.0-0' }}
                   </span>
-                  <span class="text-white/25 text-xs flex items-center gap-1">
+                  <span class="text-[#95a2a0] text-xs flex items-center gap-1">
                     <lucide-icon [img]="Clock" [size]="10"></lucide-icon>
                     {{ item.duration_minutes }} min
                   </span>

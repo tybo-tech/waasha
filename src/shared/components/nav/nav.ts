@@ -1,7 +1,7 @@
 import { Component } from '@angular/core';
 import { RouterLink } from '@angular/router';
 import { CommonModule } from '@angular/common';
-import { LucideAngularModule, Menu, X } from 'lucide-angular';
+import { LucideAngularModule, Bell } from 'lucide-angular';
 
 @Component({
   selector: 'app-nav',
@@ -10,7 +10,5 @@ import { LucideAngularModule, Menu, X } from 'lucide-angular';
   styleUrl: './nav.scss',
 })
 export class Nav {
-  readonly Menu = Menu;
-  readonly X = X;
-  mobileOpen = false;
+  readonly Bell = Bell;
 }

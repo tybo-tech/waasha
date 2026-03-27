@@ -2,6 +2,7 @@ import { Component } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { RouterLink } from '@angular/router';
 import { LucideAngularModule, CheckCircle, ArrowRight } from 'lucide-angular';
+import { Nav } from '../../../shared/components/nav/nav';
 
 interface PricingTier {
   key: string;
@@ -18,31 +19,15 @@ interface PricingTier {
 @Component({
   selector: 'app-pricing',
   standalone: true,
-  imports: [CommonModule, RouterLink, LucideAngularModule],
+  imports: [CommonModule, RouterLink, LucideAngularModule, Nav],
   template: `
     <div class="min-h-screen bg-waasha-bg font-inter">
 
-      <!-- ── Nav bar ── -->
-      <header class="flex items-center justify-between px-6 py-5 max-w-6xl mx-auto">
-        <a routerLink="/">
-          <img src="/logo.png" alt="Waasha" class="h-8 w-auto object-contain">
-        </a>
-        <div class="flex items-center gap-3">
-          <a routerLink="/login"
-             class="text-sm text-waasha-muted hover:text-waasha-text transition px-4 py-2 rounded-lg border border-waasha-border hover:border-white/20">
-            Log In
-          </a>
-          <a routerLink="/signup"
-             class="text-sm font-semibold text-white px-4 py-2 rounded-lg transition"
-             style="background:#D4AF37">
-            Get Started
-          </a>
-        </div>
-      </header>
+      <app-nav />
 
       <!-- ── Hero ── -->
-      <section class="text-center px-6 pt-12 pb-10 max-w-2xl mx-auto">
-        <span class="inline-block text-xs font-semibold tracking-widest text-[#D4AF37] uppercase mb-4">Pricing</span>
+      <section class="text-center px-6 pt-28 pb-10 max-w-2xl mx-auto">
+        <span class="inline-block text-xs font-semibold tracking-widest text-[#c9980a] uppercase mb-4">Pricing</span>
         <h1 class="text-4xl sm:text-5xl font-bold text-waasha-text mb-4 leading-tight"
             style="font-family:'Sora',sans-serif">
           Simple, transparent pricing
@@ -59,13 +44,13 @@ interface PricingTier {
           @for (tier of tiers; track tier.key) {
             <div
               [class]="tier.highlight
-                ? 'border-[#D4AF37] ring-1 ring-[#D4AF37]/30 bg-waasha-surface'
+                ? 'border-[#c9980a] ring-1 ring-[#c9980a]/35 bg-waasha-surface'
                 : 'border-waasha-border bg-waasha-surface'"
               class="relative rounded-3xl border p-7 flex flex-col"
             >
               @if (tier.highlight) {
                 <div class="absolute -top-3 left-1/2 -translate-x-1/2">
-                  <span class="bg-[#D4AF37] text-white text-[11px] font-bold px-3 py-1 rounded-full uppercase tracking-wider">
+                  <span class="bg-[#c9980a] text-white text-[11px] font-bold px-3 py-1 rounded-full uppercase tracking-wider">
                     Most popular
                   </span>
                 </div>
@@ -86,7 +71,7 @@ interface PricingTier {
                 @for (feature of tier.features; track feature) {
                   <li class="flex items-start gap-2.5 text-sm text-waasha-muted">
                     <lucide-icon [img]="CheckCircle" [size]="15"
-                      [class]="tier.highlight ? 'text-[#D4AF37]' : 'text-[#0e7975]'"
+                      [class]="tier.highlight ? 'text-[#c9980a]' : 'text-[#0e7975]'"
                       class="flex-shrink-0 mt-0.5">
                     </lucide-icon>
                     {{ feature }}
@@ -96,7 +81,7 @@ interface PricingTier {
 
               <a routerLink="/signup"
                  [class]="tier.highlight
-                   ? 'bg-[#D4AF37] hover:bg-[#b58508] text-white'
+                   ? 'bg-[#c9980a] hover:bg-[#a97e08] text-white'
                    : 'bg-[#0e7975] hover:bg-[#0a5f5b] text-white'"
                  class="flex items-center justify-center gap-2 font-semibold py-3 rounded-xl transition text-sm">
                 {{ tier.cta }}
@@ -118,7 +103,7 @@ interface PricingTier {
               <tr class="border-b border-waasha-border">
                 <th class="text-left p-4 text-waasha-muted font-medium">Feature</th>
                 <th class="p-4 text-waasha-muted font-medium text-center">Solo</th>
-                <th class="p-4 text-[#D4AF37] font-semibold text-center">Team</th>
+                <th class="p-4 text-[#c9980a] font-semibold text-center">Team</th>
                 <th class="p-4 text-waasha-muted font-medium text-center">Academy</th>
               </tr>
             </thead>
@@ -161,7 +146,7 @@ interface PricingTier {
             Join Waasha today — it's free to sign up and you only pay on completed transactions.
           </p>
           <a routerLink="/signup"
-             class="inline-flex items-center gap-2 bg-[#D4AF37] hover:bg-[#b58508] text-white
+             class="inline-flex items-center gap-2 bg-[#c9980a] hover:bg-[#a97e08] text-white
                     font-semibold px-8 py-3 rounded-xl transition text-sm">
             Get Started Free
             <lucide-icon [img]="ArrowRight" [size]="16"></lucide-icon>
@@ -180,9 +165,9 @@ export class PricingComponent {
     {
       key: 'solo',
       name: 'Solo',
-      rate: '12%',
+      rate: '25%',
       rateNote: 'per completed booking',
-      tagline: 'Perfect for independent professionals starting out.',
+      tagline: 'For solo providers running their own business.',
       audience: 'Freelancers & independents',
       highlight: false,
       cta: 'Start as Solo',
@@ -198,9 +183,9 @@ export class PricingComponent {
     {
       key: 'team',
       name: 'Team',
-      rate: '10%',
+      rate: '23%',
       rateNote: 'per completed booking',
-      tagline: 'Built for salons and businesses managing a team.',
+      tagline: 'For teams, salons, and multi-staff operations.',
       audience: 'Salons & businesses',
       highlight: true,
       cta: 'Start as Team',
@@ -216,7 +201,7 @@ export class PricingComponent {
     {
       key: 'academy',
       name: 'Academy',
-      rate: '8%',
+      rate: '20%',
       rateNote: 'per completed booking',
       tagline: 'Partner program for training centers placing graduates.',
       audience: 'Training centers',
@@ -234,7 +219,7 @@ export class PricingComponent {
   ];
 
   comparisonRows = [
-    { feature: 'Commission rate', solo: '12%', team: '10%', academy: '8%' },
+    { feature: 'Commission rate', solo: '25%', team: '23%', academy: '20%' },
     { feature: 'Monthly subscription', solo: 'None', team: 'None', academy: 'None' },
     { feature: 'Provider profile', solo: '✓', team: '✓', academy: '✓' },
     { feature: 'Booking calendar', solo: '✓', team: '✓', academy: '✓' },

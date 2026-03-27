@@ -41,12 +41,12 @@ const EMPTY_FORM: ServiceFormValue = {
 
   <!-- Suggestions toggle -->
   <div class="flex items-center justify-between">
-    <p class="text-white/30 text-xs">Fill in the details below or use a quick pick</p>
+    <p class="text-[#849390] text-xs">Fill in the details below or use a quick pick</p>
     <button type="button" (click)="suggestionsOpen = !suggestionsOpen"
             class="flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-medium border transition cursor-pointer"
             [ngClass]="suggestionsOpen
-              ? 'border-[#14F1C6]/40 bg-[#14F1C6]/10 text-[#14F1C6]'
-              : 'border-white/10 text-white/40 hover:text-white/70 hover:bg-white/4'">
+              ? 'border-[#0e7975]/40 bg-[#0e7975]/10 text-[#0e7975]'
+              : 'border-[#e7dcc7] text-[#708381] hover:text-[#173634] hover:bg-[#f8f2e6]'">
       <lucide-icon [img]="Lightbulb" [size]="13"></lucide-icon>
       {{ suggestionsOpen ? 'Hide' : 'Suggestions' }}
     </button>
@@ -55,7 +55,7 @@ const EMPTY_FORM: ServiceFormValue = {
   <!-- Suggestions panel overlay -->
   @if (suggestionsOpen) {
     <div class="absolute inset-0 z-10 rounded-2xl overflow-hidden"
-         style="background-color:#121821">
+         style="background-color:#ffffff">
       <app-service-suggestions
         (closed)="suggestionsOpen = false"
         (picked)="applySuggestion($event)">
@@ -65,32 +65,32 @@ const EMPTY_FORM: ServiceFormValue = {
 
   <!-- Title -->
   <div>
-    <label class="block text-white/50 text-xs font-medium mb-1.5 uppercase tracking-wider">Service Title *</label>
+    <label class="block text-[#5f6d6c] text-xs font-medium mb-1.5 uppercase tracking-wider">Service Title *</label>
     <input type="text" [(ngModel)]="form.title" name="title" required
            placeholder="e.g. Women's Haircut & Style"
-           class="w-full bg-[#0B0F14] border border-white/10 rounded-xl px-4 py-3 text-white/80 text-sm placeholder-white/20 focus:outline-none focus:border-[#14F1C6]/50 transition" />
+           class="w-full bg-[#fbf8f1] border border-[#e7dcc7] rounded-xl px-4 py-3 text-[#173634] text-sm placeholder-[#95a2a0] focus:outline-none focus:border-[#0e7975]/50 transition" />
   </div>
 
   <!-- Description -->
   <div>
-    <label class="block text-white/50 text-xs font-medium mb-1.5 uppercase tracking-wider">Description *</label>
+    <label class="block text-[#5f6d6c] text-xs font-medium mb-1.5 uppercase tracking-wider">Description *</label>
     <textarea [(ngModel)]="form.description" name="description" rows="3" required
               placeholder="What does your service include?"
-              class="w-full bg-[#0B0F14] border border-white/10 rounded-xl px-4 py-3 text-white/80 text-sm placeholder-white/20 focus:outline-none focus:border-[#14F1C6]/50 transition resize-none"></textarea>
+              class="w-full bg-[#fbf8f1] border border-[#e7dcc7] rounded-xl px-4 py-3 text-[#173634] text-sm placeholder-[#95a2a0] focus:outline-none focus:border-[#0e7975]/50 transition resize-none"></textarea>
   </div>
 
   <!-- Service Image -->
   <div>
-    <label class="block text-white/50 text-xs font-medium mb-1.5 uppercase tracking-wider">
-      Service Image <span class="text-white/20 normal-case font-normal">(optional)</span>
+    <label class="block text-[#5f6d6c] text-xs font-medium mb-1.5 uppercase tracking-wider">
+      Service Image <span class="text-[#aab5b3] normal-case font-normal">(optional)</span>
     </label>
     <input type="file" #svcImg (change)="onImageChange(svcImg.files)" accept="image/*" class="hidden">
     @if (form.image_url) {
-      <div class="relative group w-full h-40 rounded-xl overflow-hidden border border-white/10">
+      <div class="relative group w-full h-40 rounded-xl overflow-hidden border border-[#e7dcc7]">
         <img [src]="form.image_url" class="w-full h-full object-cover" alt="Service image">
         <div class="absolute inset-0 bg-black/60 opacity-0 group-hover:opacity-100 transition flex items-center justify-center gap-3">
           <button type="button" (click)="svcImg.click()"
-                  class="px-3 py-1.5 rounded-lg bg-white/10 text-white/80 text-xs hover:bg-white/20 transition cursor-pointer">
+                  class="px-3 py-1.5 rounded-lg bg-[#f8f2e6] text-[#173634] text-xs hover:bg-white/20 transition cursor-pointer">
             Change
           </button>
           <button type="button" (click)="form.image_url = ''"
@@ -101,7 +101,7 @@ const EMPTY_FORM: ServiceFormValue = {
       </div>
     } @else {
       <button type="button" (click)="svcImg.click()"
-              class="w-full h-28 flex flex-col items-center justify-center gap-2 rounded-xl border border-dashed border-white/15 text-white/30 hover:border-[#14F1C6]/50 hover:text-white/50 transition cursor-pointer">
+              class="w-full h-28 flex flex-col items-center justify-center gap-2 rounded-xl border border-dashed border-white/15 text-[#849390] hover:border-[#14F1C6]/50 hover:text-[#5f6d6c] transition cursor-pointer">
         @if (imageUploading) {
           <div class="w-5 h-5 border-2 border-white/20 border-t-white/60 rounded-full animate-spin"></div>
           <span class="text-xs">Uploading…</span>
@@ -115,27 +115,27 @@ const EMPTY_FORM: ServiceFormValue = {
 
   <!-- Category dropdown -->
   <div>
-    <label class="block text-white/50 text-xs font-medium mb-1.5 uppercase tracking-wider">Category *</label>
+    <label class="block text-[#5f6d6c] text-xs font-medium mb-1.5 uppercase tracking-wider">Category *</label>
     @if (categoriesLoading) {
-      <div class="w-full bg-[#0B0F14] border border-white/10 rounded-xl px-4 py-3 text-white/25 text-sm flex items-center gap-2">
+      <div class="w-full bg-[#fbf8f1] border border-[#e7dcc7] rounded-xl px-4 py-3 text-[#95a2a0] text-sm flex items-center gap-2">
         <div class="w-3.5 h-3.5 border-2 border-white/20 border-t-white/50 rounded-full animate-spin"></div>
         Loading categories…
       </div>
     } @else if (categories.length === 0) {
-      <div class="w-full bg-[#0B0F14] border border-white/10 rounded-xl px-4 py-3 text-white/25 text-sm">
+      <div class="w-full bg-[#fbf8f1] border border-[#e7dcc7] rounded-xl px-4 py-3 text-[#95a2a0] text-sm">
         No categories yet — ask your admin to add some.
       </div>
     } @else {
       <div class="relative">
         <select [(ngModel)]="form.category_id" name="category_id"
-                class="w-full appearance-none bg-[#0B0F14] border border-white/10 rounded-xl px-4 py-3 text-white/80 text-sm focus:outline-none focus:border-[#14F1C6]/50 transition cursor-pointer pr-10">
+                class="w-full appearance-none bg-[#fbf8f1] border border-[#e7dcc7] rounded-xl px-4 py-3 text-[#173634] text-sm focus:outline-none focus:border-[#0e7975]/50 transition cursor-pointer pr-10">
           <option [ngValue]="null" disabled>Select a category</option>
           @for (cat of categories; track cat.id) {
             <option [ngValue]="cat.id">{{ cat.data.name }}</option>
           }
         </select>
         <lucide-icon [img]="Tag" [size]="14"
-                     class="absolute right-3.5 top-1/2 -translate-y-1/2 text-white/30 pointer-events-none"></lucide-icon>
+                     class="absolute right-3.5 top-1/2 -translate-y-1/2 text-[#849390] pointer-events-none"></lucide-icon>
       </div>
     }
   </div>
@@ -143,15 +143,15 @@ const EMPTY_FORM: ServiceFormValue = {
   <!-- Price + Pricing model -->
   <div class="grid grid-cols-2 gap-3">
     <div>
-      <label class="block text-white/50 text-xs font-medium mb-1.5 uppercase tracking-wider">Price (R) *</label>
+      <label class="block text-[#5f6d6c] text-xs font-medium mb-1.5 uppercase tracking-wider">Price (R) *</label>
       <input type="number" [(ngModel)]="form.price" name="price" min="0" required
              placeholder="0"
-             class="w-full bg-[#0B0F14] border border-white/10 rounded-xl px-4 py-3 text-white/80 text-sm placeholder-white/20 focus:outline-none focus:border-[#14F1C6]/50 transition" />
+             class="w-full bg-[#fbf8f1] border border-[#e7dcc7] rounded-xl px-4 py-3 text-[#173634] text-sm placeholder-[#95a2a0] focus:outline-none focus:border-[#0e7975]/50 transition" />
     </div>
     <div>
-      <label class="block text-white/50 text-xs font-medium mb-1.5 uppercase tracking-wider">Pricing</label>
+      <label class="block text-[#5f6d6c] text-xs font-medium mb-1.5 uppercase tracking-wider">Pricing</label>
       <select [(ngModel)]="form.pricing_model" name="pricing_model"
-              class="w-full appearance-none bg-[#0B0F14] border border-white/10 rounded-xl px-4 py-3 text-white/80 text-sm focus:outline-none focus:border-[#14F1C6]/50 transition cursor-pointer">
+              class="w-full appearance-none bg-[#fbf8f1] border border-[#e7dcc7] rounded-xl px-4 py-3 text-[#173634] text-sm focus:outline-none focus:border-[#0e7975]/50 transition cursor-pointer">
         <option value="fixed">Fixed Price</option>
         <option value="hourly">Per Hour</option>
         <option value="starting_at">Starting At</option>
@@ -162,25 +162,25 @@ const EMPTY_FORM: ServiceFormValue = {
   <!-- Duration + Radius -->
   <div class="grid grid-cols-2 gap-3">
     <div>
-      <label class="block text-white/50 text-xs font-medium mb-1.5 uppercase tracking-wider">Duration (min)</label>
+      <label class="block text-[#5f6d6c] text-xs font-medium mb-1.5 uppercase tracking-wider">Duration (min)</label>
       <input type="number" [(ngModel)]="form.duration_minutes" name="duration_minutes" min="5"
              placeholder="60"
-             class="w-full bg-[#0B0F14] border border-white/10 rounded-xl px-4 py-3 text-white/80 text-sm placeholder-white/20 focus:outline-none focus:border-[#14F1C6]/50 transition" />
+             class="w-full bg-[#fbf8f1] border border-[#e7dcc7] rounded-xl px-4 py-3 text-[#173634] text-sm placeholder-[#95a2a0] focus:outline-none focus:border-[#0e7975]/50 transition" />
     </div>
     <div>
-      <label class="block text-white/50 text-xs font-medium mb-1.5 uppercase tracking-wider">Travel Radius (km)</label>
+      <label class="block text-[#5f6d6c] text-xs font-medium mb-1.5 uppercase tracking-wider">Travel Radius (km)</label>
       <input type="number" [(ngModel)]="form.service_radius_km" name="service_radius_km" min="0"
              placeholder="10"
-             class="w-full bg-[#0B0F14] border border-white/10 rounded-xl px-4 py-3 text-white/80 text-sm placeholder-white/20 focus:outline-none focus:border-[#14F1C6]/50 transition" />
+             class="w-full bg-[#fbf8f1] border border-[#e7dcc7] rounded-xl px-4 py-3 text-[#173634] text-sm placeholder-[#95a2a0] focus:outline-none focus:border-[#0e7975]/50 transition" />
     </div>
   </div>
 
   <!-- Tags -->
   <div>
-    <label class="block text-white/50 text-xs font-medium mb-1.5 uppercase tracking-wider">Tags</label>
+    <label class="block text-[#5f6d6c] text-xs font-medium mb-1.5 uppercase tracking-wider">Tags</label>
     <input type="text" [(ngModel)]="form.tags_raw" name="tags_raw"
            placeholder="haircut, style, blowdry  (comma-separated)"
-           class="w-full bg-[#0B0F14] border border-white/10 rounded-xl px-4 py-3 text-white/80 text-sm placeholder-white/20 focus:outline-none focus:border-[#14F1C6]/50 transition" />
+           class="w-full bg-[#fbf8f1] border border-[#e7dcc7] rounded-xl px-4 py-3 text-[#173634] text-sm placeholder-[#95a2a0] focus:outline-none focus:border-[#0e7975]/50 transition" />
   </div>
 
   <!-- Active toggle -->
@@ -188,12 +188,12 @@ const EMPTY_FORM: ServiceFormValue = {
     <div class="relative">
       <input type="checkbox" [(ngModel)]="form.is_active" name="is_active" class="sr-only">
       <div class="w-10 h-6 rounded-full transition"
-           [ngClass]="form.is_active ? 'bg-[#14F1C6]/30' : 'bg-white/10'">
+           [ngClass]="form.is_active ? 'bg-[#14F1C6]/30' : 'bg-[#f8f2e6]'">
         <div class="absolute top-1 w-4 h-4 rounded-full transition-all"
-             [ngClass]="form.is_active ? 'left-5 bg-[#14F1C6]' : 'left-1 bg-white/40'"></div>
+             [ngClass]="form.is_active ? 'left-5 bg-[#14F1C6]' : 'left-1 bg-[#f8f2e6]0'"></div>
       </div>
     </div>
-    <span class="text-white/60 text-sm">List this service as active</span>
+    <span class="text-[#526664] text-sm">List this service as active</span>
   </label>
 
   <!-- Error -->
@@ -204,11 +204,11 @@ const EMPTY_FORM: ServiceFormValue = {
   <!-- Actions -->
   <div class="flex gap-3 pt-1">
     <button type="button" (click)="cancelled.emit()"
-            class="flex-1 py-2.5 rounded-xl border border-white/10 text-white/50 text-sm font-medium hover:bg-white/4 transition cursor-pointer">
+            class="flex-1 py-2.5 rounded-xl border border-[#e7dcc7] text-[#5f6d6c] text-sm font-medium hover:bg-[#f8f2e6] transition cursor-pointer">
       Cancel
     </button>
     <button type="submit" [disabled]="saving"
-            class="flex-1 py-2.5 rounded-xl bg-[#14F1C6]/15 border border-[#14F1C6]/25 text-[#14F1C6] text-sm font-semibold hover:bg-[#14F1C6]/25 transition disabled:opacity-40 cursor-pointer">
+            class="flex-1 py-2.5 rounded-xl bg-[#c9980a]/15 border border-[#c9980a]/35 text-[#0e7975] text-sm font-semibold hover:bg-[#c9980a]/25 transition disabled:opacity-40 cursor-pointer">
       {{ saving ? 'Saving…' : (editItem ? 'Save Changes' : 'Add Service') }}
     </button>
   </div>

@@ -33,11 +33,11 @@ import { ServiceCardComponent } from '../../../../shared/components/service-card
   <!-- Header + Actions -->
   <div class="flex flex-col sm:flex-row sm:items-center gap-3">
     <div class="flex-1 min-w-0">
-      <h2 class="text-white/80 font-semibold">My Services</h2>
-      <p class="text-white/30 text-xs mt-0.5">{{ services().length }} service{{ services().length === 1 ? '' : 's' }} listed</p>
+      <h2 class="text-[#173634] font-semibold">My Services</h2>
+      <p class="text-[#849390] text-xs mt-0.5">{{ services().length }} service{{ services().length === 1 ? '' : 's' }} listed</p>
     </div>
     <button (click)="openCreate()"
-            class="flex items-center gap-2 px-4 py-2.5 rounded-xl bg-[#14F1C6]/15 border border-[#14F1C6]/25 text-[#14F1C6] text-sm font-semibold hover:bg-[#14F1C6]/25 transition cursor-pointer self-start sm:self-auto">
+            class="flex items-center gap-2 px-4 py-2.5 rounded-xl bg-[#c9980a]/15 border border-[#c9980a]/35 text-[#0e7975] text-sm font-semibold hover:bg-[#c9980a]/25 transition cursor-pointer self-start sm:self-auto">
       <lucide-icon [img]="Plus" [size]="15"></lucide-icon>
       Add Service
     </button>
@@ -57,14 +57,14 @@ import { ServiceCardComponent } from '../../../../shared/components/service-card
 
   <!-- Empty state -->
   @if (!loading() && services().length === 0) {
-    <div class="rounded-2xl border border-white/5 p-10 text-center" style="background-color:#121821">
-      <div class="w-14 h-14 rounded-2xl bg-[#14F1C6]/10 flex items-center justify-center mx-auto mb-4">
-        <lucide-icon [img]="Briefcase" [size]="24" class="text-[#14F1C6]"></lucide-icon>
+    <div class="rounded-2xl border border-[#eadfca] p-10 text-center" style="background-color:#ffffff">
+      <div class="w-14 h-14 rounded-2xl bg-[#0e7975]/10 flex items-center justify-center mx-auto mb-4">
+        <lucide-icon [img]="Briefcase" [size]="24" class="text-[#0e7975]"></lucide-icon>
       </div>
-      <p class="text-white/60 font-medium mb-1">No services yet</p>
-      <p class="text-white/30 text-sm mb-5">Add your first service to start receiving bookings</p>
+      <p class="text-[#526664] font-medium mb-1">No services yet</p>
+      <p class="text-[#849390] text-sm mb-5">Add your first service to start receiving bookings</p>
       <button (click)="openCreate()"
-              class="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-[#14F1C6]/15 border border-[#14F1C6]/25 text-[#14F1C6] text-sm font-semibold hover:bg-[#14F1C6]/25 transition cursor-pointer">
+              class="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-[#c9980a]/15 border border-[#c9980a]/35 text-[#0e7975] text-sm font-semibold hover:bg-[#c9980a]/25 transition cursor-pointer">
         <lucide-icon [img]="Plus" [size]="15"></lucide-icon>
         Add Your First Service
       </button>

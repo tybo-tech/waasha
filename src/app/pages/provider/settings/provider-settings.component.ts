@@ -16,35 +16,35 @@ import { TravelMode } from '../../../../models/service.model';
 
   <!-- Header -->
   <div>
-    <h2 class="text-white/80 font-semibold">Provider Settings</h2>
-    <p class="text-white/30 text-xs mt-0.5">Configure your service area and business details</p>
+    <h2 class="text-[#173634] font-semibold">Provider Settings</h2>
+    <p class="text-[#849390] text-xs mt-0.5">Configure your service area and business details</p>
   </div>
 
   <!-- Profile -->
-    <div class="rounded-2xl border border-white/5 p-6 space-y-5" style="background-color:#121821">
-      <p class="text-white/50 text-xs font-semibold uppercase tracking-widest border-b border-white/5 pb-3">Profile</p>
+    <div class="rounded-2xl border border-[#eadfca] p-6 space-y-5" style="background-color:#ffffff">
+      <p class="text-[#5f6d6c] text-xs font-semibold uppercase tracking-widest border-b border-[#eadfca] pb-3">Profile</p>
       <input type="file" #picInput (change)="onProfilePicChange(picInput.files)" accept="image/*" class="hidden">
       <div class="flex items-center gap-5">
         <div class="relative w-20 h-20 flex-shrink-0">
           @if (form.profile_image_url) {
-            <img [src]="form.profile_image_url" class="w-20 h-20 rounded-2xl object-cover border border-white/10" alt="Profile">
+            <img [src]="form.profile_image_url" class="w-20 h-20 rounded-2xl object-cover border border-[#e7dcc7]" alt="Profile">
           } @else {
             <div class="w-20 h-20 rounded-2xl bg-gradient-to-br from-[#14F1C6] to-[#3B82F6] flex items-center justify-center text-2xl font-bold text-white">
               {{ initials }}
             </div>
           }
           <button type="button" (click)="picInput.click()"
-                  class="absolute -bottom-2 -right-2 w-7 h-7 rounded-full bg-[#14F1C6] flex items-center justify-center border-2 border-[#121821] cursor-pointer hover:opacity-80 transition">
+                  class="absolute -bottom-2 -right-2 w-7 h-7 rounded-full bg-[#14F1C6] flex items-center justify-center border-2 border-[#ffffff] cursor-pointer hover:opacity-80 transition">
             <lucide-icon [img]="UploadCloud" [size]="11" class="text-black"></lucide-icon>
           </button>
         </div>
         <div class="flex-1 min-w-0">
-          <p class="text-white/80 font-semibold truncate" style="font-family:'Sora',sans-serif">{{ form.name || 'Provider Name' }}</p>
-          <p class="text-white/30 text-xs mb-2">{{ form.business_name || 'Service Provider' }}</p>
+          <p class="text-[#173634] font-semibold truncate" style="font-family:'Sora',sans-serif">{{ form.name || 'Provider Name' }}</p>
+          <p class="text-[#849390] text-xs mb-2">{{ form.business_name || 'Service Provider' }}</p>
           @if (profileUploading) {
-            <p class="text-[#14F1C6] text-xs">Uploading…</p>
+            <p class="text-[#0e7975] text-xs">Uploading…</p>
           } @else {
-            <button type="button" (click)="picInput.click()" class="text-[#14F1C6] text-xs hover:opacity-70 transition cursor-pointer">
+            <button type="button" (click)="picInput.click()" class="text-[#0e7975] text-xs hover:opacity-70 transition cursor-pointer">
               {{ form.profile_image_url ? 'Change photo' : 'Upload photo' }}
             </button>
           }
@@ -52,49 +52,49 @@ import { TravelMode } from '../../../../models/service.model';
       </div>
       <div class="grid sm:grid-cols-2 gap-4 pt-1">
         <div>
-          <label class="text-white/40 text-xs font-medium block mb-1.5">Full Name</label>
+          <label class="text-[#708381] text-xs font-medium block mb-1.5">Full Name</label>
           <input type="text" [(ngModel)]="form.name" placeholder="Your full name"
-                 class="w-full px-4 py-2.5 rounded-xl border border-white/8 text-white/80 text-sm focus:outline-none focus:border-[#14F1C6]/40 transition placeholder-white/20"
-                 style="background-color:#0B0F14">
+                 class="w-full px-4 py-2.5 rounded-xl border border-[#eadfca] text-[#173634] text-sm focus:outline-none focus:border-[#0e7975]/40 transition placeholder-[#95a2a0]"
+                 style="background-color:#fbf8f1">
         </div>
         <div>
-          <label class="text-white/40 text-xs font-medium block mb-1.5">Phone</label>
+          <label class="text-[#708381] text-xs font-medium block mb-1.5">Phone</label>
           <input type="tel" [(ngModel)]="form.phone" placeholder="+27 XX XXX XXXX"
-                 class="w-full px-4 py-2.5 rounded-xl border border-white/8 text-white/80 text-sm focus:outline-none focus:border-[#14F1C6]/40 transition placeholder-white/20"
-                 style="background-color:#0B0F14">
+                 class="w-full px-4 py-2.5 rounded-xl border border-[#eadfca] text-[#173634] text-sm focus:outline-none focus:border-[#0e7975]/40 transition placeholder-[#95a2a0]"
+                 style="background-color:#fbf8f1">
         </div>
       </div>
     </div>
-    <div class="rounded-2xl border border-white/5 p-6 space-y-5" style="background-color:#121821">
-      <div class="flex items-center gap-3 border-b border-white/5 pb-4">
-        <div class="w-9 h-9 rounded-xl bg-[#14F1C6]/10 flex items-center justify-center flex-shrink-0">
-          <lucide-icon [img]="MapPin" [size]="17" class="text-[#14F1C6]"></lucide-icon>
+    <div class="rounded-2xl border border-[#eadfca] p-6 space-y-5" style="background-color:#ffffff">
+      <div class="flex items-center gap-3 border-b border-[#eadfca] pb-4">
+        <div class="w-9 h-9 rounded-xl bg-[#0e7975]/10 flex items-center justify-center flex-shrink-0">
+          <lucide-icon [img]="MapPin" [size]="17" class="text-[#0e7975]"></lucide-icon>
         </div>
         <div>
-          <p class="text-white/80 font-semibold text-sm">Service Area</p>
-          <p class="text-white/30 text-xs">How far will you travel to customers?</p>
+          <p class="text-[#173634] font-semibold text-sm">Service Area</p>
+          <p class="text-[#849390] text-xs">How far will you travel to customers?</p>
         </div>
       </div>
 
       <!-- Base address -->
       <div class="grid sm:grid-cols-2 gap-4">
         <div class="sm:col-span-2">
-          <label class="text-white/40 text-xs font-medium block mb-1.5">Base Address</label>
+          <label class="text-[#708381] text-xs font-medium block mb-1.5">Base Address</label>
           <input type="text" [(ngModel)]="form.address" placeholder="Your operating address"
-                 class="w-full px-4 py-2.5 rounded-xl border border-white/8 text-white/80 text-sm focus:outline-none focus:border-[#14F1C6]/40 transition placeholder-white/20"
-                 style="background-color:#0B0F14">
+                 class="w-full px-4 py-2.5 rounded-xl border border-[#eadfca] text-[#173634] text-sm focus:outline-none focus:border-[#0e7975]/40 transition placeholder-[#95a2a0]"
+                 style="background-color:#fbf8f1">
         </div>
         <div>
-          <label class="text-white/40 text-xs font-medium block mb-1.5">City</label>
+          <label class="text-[#708381] text-xs font-medium block mb-1.5">City</label>
           <input type="text" [(ngModel)]="form.city" placeholder="Johannesburg"
-                 class="w-full px-4 py-2.5 rounded-xl border border-white/8 text-white/80 text-sm focus:outline-none focus:border-[#14F1C6]/40 transition placeholder-white/20"
-                 style="background-color:#0B0F14">
+                 class="w-full px-4 py-2.5 rounded-xl border border-[#eadfca] text-[#173634] text-sm focus:outline-none focus:border-[#0e7975]/40 transition placeholder-[#95a2a0]"
+                 style="background-color:#fbf8f1">
         </div>
         <div>
-          <label class="text-white/40 text-xs font-medium block mb-1.5">Province</label>
+          <label class="text-[#708381] text-xs font-medium block mb-1.5">Province</label>
           <select [(ngModel)]="form.province"
-                  class="w-full px-4 py-2.5 rounded-xl border border-white/8 text-white/80 text-sm focus:outline-none focus:border-[#14F1C6]/40 transition cursor-pointer"
-                  style="background-color:#0B0F14">
+                  class="w-full px-4 py-2.5 rounded-xl border border-[#eadfca] text-[#173634] text-sm focus:outline-none focus:border-[#0e7975]/40 transition cursor-pointer"
+                  style="background-color:#fbf8f1">
             <option value="">Select province</option>
             <option>Gauteng</option>
             <option>Western Cape</option>
@@ -111,15 +111,15 @@ import { TravelMode } from '../../../../models/service.model';
 
       <!-- Travel mode -->
       <div class="space-y-2">
-        <label class="text-white/50 text-xs font-medium uppercase tracking-wider">Service Mode</label>
+        <label class="text-[#5f6d6c] text-xs font-medium uppercase tracking-wider">Service Mode</label>
         <div class="grid sm:grid-cols-3 gap-3">
           @for (mode of travelModes; track mode.value) {
             <button type="button"
                     (click)="form.travel_mode = mode.value"
                     class="flex items-start gap-3 p-3.5 rounded-xl border text-left transition cursor-pointer"
                     [ngClass]="form.travel_mode === mode.value
-                      ? 'border-[#14F1C6]/40 bg-[#14F1C6]/8 text-[#14F1C6]'
-                      : 'border-white/8 text-white/40 hover:bg-white/4 hover:text-white/60'">
+                      ? 'border-[#0e7975]/40 bg-[#14F1C6]/8 text-[#0e7975]'
+                      : 'border-[#eadfca] text-[#708381] hover:bg-[#f8f2e6] hover:text-[#526664]'">
               <lucide-icon [img]="mode.icon" [size]="16" class="mt-0.5 flex-shrink-0"></lucide-icon>
               <div>
                 <p class="text-xs font-semibold">{{ mode.label }}</p>
@@ -134,14 +134,14 @@ import { TravelMode } from '../../../../models/service.model';
       @if (form.travel_mode !== 'customer_comes_to_provider') {
         <div class="space-y-3">
           <div class="flex items-center justify-between">
-            <label class="text-white/50 text-xs font-medium uppercase tracking-wider">Travel Radius</label>
-            <span class="text-[#14F1C6] font-bold text-sm">{{ form.service_radius_km }} km</span>
+            <label class="text-[#5f6d6c] text-xs font-medium uppercase tracking-wider">Travel Radius</label>
+            <span class="text-[#0e7975] font-bold text-sm">{{ form.service_radius_km }} km</span>
           </div>
           <input type="range" min="1" max="100" step="1"
                  [(ngModel)]="form.service_radius_km"
                  class="w-full h-1.5 rounded-full appearance-none cursor-pointer accent-[#14F1C6]"
                  style="background: linear-gradient(to right, #14F1C6 {{ (form.service_radius_km / 100) * 100 }}%, rgba(255,255,255,0.1) {{ (form.service_radius_km / 100) * 100 }}%)">
-          <div class="flex justify-between text-white/20 text-[10px]">
+          <div class="flex justify-between text-[#aab5b3] text-[10px]">
             <span>1 km</span><span>25 km</span><span>50 km</span><span>100 km</span>
           </div>
         </div>
@@ -150,44 +150,44 @@ import { TravelMode } from '../../../../models/service.model';
       <!-- Callout fee -->
       @if (form.travel_mode !== 'customer_comes_to_provider') {
         <div class="space-y-2">
-          <label class="text-white/50 text-xs font-medium uppercase tracking-wider">Base Callout Fee (optional)</label>
+          <label class="text-[#5f6d6c] text-xs font-medium uppercase tracking-wider">Base Callout Fee (optional)</label>
           <div class="relative">
-            <span class="absolute left-3.5 top-1/2 -translate-y-1/2 text-white/30 text-sm font-medium">R</span>
+            <span class="absolute left-3.5 top-1/2 -translate-y-1/2 text-[#849390] text-sm font-medium">R</span>
             <input type="number" min="0" step="10"
                    [(ngModel)]="form.base_callout_fee"
                    placeholder="0"
-                   class="w-full pl-8 pr-4 py-2.5 rounded-xl border border-white/8 text-white/80 text-sm focus:outline-none focus:border-[#14F1C6]/40 transition"
-                   style="background-color:#0B0F14">
+                   class="w-full pl-8 pr-4 py-2.5 rounded-xl border border-[#eadfca] text-[#173634] text-sm focus:outline-none focus:border-[#0e7975]/40 transition"
+                   style="background-color:#fbf8f1">
           </div>
-          <p class="text-white/25 text-xs">A fixed travel fee added per booking (leave 0 if included in service price)</p>
+          <p class="text-[#95a2a0] text-xs">A fixed travel fee added per booking (leave 0 if included in service price)</p>
         </div>
       }
     </div>
 
     <!-- Business Profile -->
-    <div class="rounded-2xl border border-white/5 p-6 space-y-5" style="background-color:#121821">
-      <div class="flex items-center gap-3 border-b border-white/5 pb-4">
+    <div class="rounded-2xl border border-[#eadfca] p-6 space-y-5" style="background-color:#ffffff">
+      <div class="flex items-center gap-3 border-b border-[#eadfca] pb-4">
         <div class="w-9 h-9 rounded-xl bg-[#3B82F6]/10 flex items-center justify-center flex-shrink-0">
           <lucide-icon [img]="Briefcase" [size]="17" class="text-[#3B82F6]"></lucide-icon>
         </div>
         <div>
-          <p class="text-white/80 font-semibold text-sm">Business Profile</p>
-          <p class="text-white/30 text-xs">Visible to customers when they view your services</p>
+          <p class="text-[#173634] font-semibold text-sm">Business Profile</p>
+          <p class="text-[#849390] text-xs">Visible to customers when they view your services</p>
         </div>
       </div>
 
       <div class="space-y-2">
-        <label class="text-white/50 text-xs font-medium uppercase tracking-wider">Business / Trade Name</label>
+        <label class="text-[#5f6d6c] text-xs font-medium uppercase tracking-wider">Business / Trade Name</label>
         <input type="text" [(ngModel)]="form.business_name" placeholder="e.g. Elite Barbers Sandton"
-               class="w-full px-4 py-2.5 rounded-xl border border-white/8 text-white/80 text-sm focus:outline-none focus:border-[#14F1C6]/40 transition placeholder-white/20"
-               style="background-color:#0B0F14">
+               class="w-full px-4 py-2.5 rounded-xl border border-[#eadfca] text-[#173634] text-sm focus:outline-none focus:border-[#0e7975]/40 transition placeholder-[#95a2a0]"
+               style="background-color:#fbf8f1">
       </div>
 
       <div class="space-y-2">
-        <label class="text-white/50 text-xs font-medium uppercase tracking-wider">Bio / About</label>
+        <label class="text-[#5f6d6c] text-xs font-medium uppercase tracking-wider">Bio / About</label>
         <textarea [(ngModel)]="form.bio" rows="3" placeholder="Describe your experience, specialities, and what makes you great…"
-                  class="w-full px-4 py-2.5 rounded-xl border border-white/8 text-white/80 text-sm focus:outline-none focus:border-[#14F1C6]/40 transition placeholder-white/20 resize-none"
-                  style="background-color:#0B0F14"></textarea>
+                  class="w-full px-4 py-2.5 rounded-xl border border-[#eadfca] text-[#173634] text-sm focus:outline-none focus:border-[#0e7975]/40 transition placeholder-[#95a2a0] resize-none"
+                  style="background-color:#fbf8f1"></textarea>
       </div>
     </div>
 
@@ -205,7 +205,7 @@ import { TravelMode } from '../../../../models/service.model';
     <div class="flex justify-end">
       <button (click)="save()"
               [disabled]="saving()"
-              class="flex items-center gap-2 px-6 py-2.5 rounded-xl bg-[#14F1C6]/15 border border-[#14F1C6]/25 text-[#14F1C6] text-sm font-semibold hover:bg-[#14F1C6]/25 transition cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed">
+              class="flex items-center gap-2 px-6 py-2.5 rounded-xl bg-[#c9980a]/15 border border-[#c9980a]/35 text-[#0e7975] text-sm font-semibold hover:bg-[#c9980a]/25 transition cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed">
         @if (saving()) {
           <div class="w-4 h-4 border-2 border-[#14F1C6]/30 border-t-[#14F1C6] rounded-full animate-spin"></div>
         } @else {

@@ -4,10 +4,9 @@ import { FormsModule } from '@angular/forms';
 import { Router } from '@angular/router';
 import {
   LucideAngularModule,
-  MapPin, Search, Scissors, Wrench, Sparkles, Dumbbell, Car, Home,
-  Zap, Camera, Shirt, UtensilsCrossed, BookOpen, Truck,
+  MapPin, Search, Scissors, Sparkles, Camera, BookOpen, Truck,
   Shield, Clock, CreditCard, Bell, Star, CheckCircle,
-  ArrowRight, ChevronRight, Building2, Users, BadgeCheck, Smartphone,
+  ArrowRight, ChevronRight, Users, BadgeCheck,
   CalendarCheck, Play,
 } from 'lucide-angular';
 import { Nav } from '../../../shared/components/nav/nav';
@@ -19,30 +18,30 @@ import { WebsiteSettingsData } from '../../../models/website-settings.model';
 
 const SITE_DEFAULTS: Required<WebsiteSettingsData> = {
   hero_bg_image: '/images/hero-bg.png',
-  hero_badge_label: 'Book trusted local professionals',
-  hero_headline_line1: 'Beauty & Care,',
-  hero_headline_line2: 'On Demand',
+  hero_badge_label: 'South Africa\'s structured service marketplace',
+  hero_headline_line1: 'The Future of Service,',
+  hero_headline_line2: 'Today.',
   hero_headline_line3: '',
-  hero_subheadline: 'Connect with top-rated barbers, stylists, nail artists and more in your area. Book appointments instantly.',
-  hero_cta_label: 'Search',
-  stat1_value: '120+', stat1_label: 'Providers',
-  stat2_value: '4.9★',   stat2_label: 'Average Rating',
-  stat3_value: '5',    stat3_label: 'Categories',
-  stat4_value: '99%',   stat4_label: 'Satisfaction',
+  hero_subheadline: 'Book verified barbers, hair salons, hairstylists, car washes, and beauty academies near you with secure, instant scheduling.',
+  hero_cta_label: 'Find Stylists',
+  stat1_value: '500+', stat1_label: 'Verified Providers',
+  stat2_value: '20+',  stat2_label: 'Cities Covered',
+  stat3_value: '10,000+', stat3_label: 'Bookings Completed',
+  stat4_value: '24/7', stat4_label: 'Booking Access',
   services_section_label: 'Browse by Category',
-  services_section_title: 'Find services',
-  services_section_subtitle: 'Quickly discover nearby pros in beauty, wellness, and auto care.',
+  services_section_title: 'Explore popular service categories',
+  services_section_subtitle: 'Tap any category to discover trusted providers nearby.',
   value_bg_image: '/images/value-bg.jpg',
-  value_section_label: 'How It Works',
-  value_section_title: 'Book your next appointment in 3 easy steps',
-  value_section_description: 'Whether you are a customer or a provider, Waasha makes local service discovery and booking fast, safe, and fair.',
-  business_section_label: 'Join Waasha Today',
-  business_section_title: 'For Customers and Professionals',
-  business_section_description: 'Find and book verified services or grow your business by joining our partner network.',
-  business_cta_label: 'Get Started Free',
+  value_section_label: 'Why Waasha',
+  value_section_title: 'Built for trust, speed, and business growth',
+  value_section_description: 'Waasha gives customers safe, structured booking while giving providers the tools to run and grow professional service businesses.',
+  business_section_label: 'For Service Providers',
+  business_section_title: 'Are you a stylist or beauty professional?',
+  business_section_description: 'Create your profile, list your services, upload your portfolio, set your availability, and start receiving quality bookings.',
+  business_cta_label: 'Join as a Pro',
   newsletter_badge_label: 'Early Access',
-  newsletter_title: 'Be the First to Know When We Launch Near You',
-  newsletter_subtitle: "Drop your email and we'll notify you the moment Waasha goes live in your area.",
+  newsletter_title: 'Get marketplace updates',
+  newsletter_subtitle: 'Stay informed as Waasha expands into new cities and service categories.',
   site_name: 'Waasha',
   logo_url: '/logo.png',
   primary_color: '#0F766E',
@@ -56,10 +55,10 @@ const LEGACY_HERO_COPY = {
 } as const;
 
 const UPDATED_HERO_COPY = {
-  badge: 'Book trusted local professionals',
-  line1: 'Beauty & Care,',
-  line2: 'On Demand',
-  subheadline: 'Connect with top-rated barbers, stylists, nail artists and more in your area. Book appointments instantly.',
+  badge: 'South Africa\'s structured service marketplace',
+  line1: 'The Future of Service,',
+  line2: 'Today.',
+  subheadline: 'Book verified barbers, hair salons, hairstylists, car washes, and beauty academies near you with secure, instant scheduling.',
 } as const;
 
 @Component({
@@ -83,11 +82,13 @@ export class LandingComponent implements OnInit {
   readonly Clock = Clock;
   readonly CreditCard = CreditCard;
   readonly Bell = Bell;
-  readonly Building2 = Building2;
   readonly Users = Users;
   readonly BadgeCheck = BadgeCheck;
-  readonly Smartphone = Smartphone;
   readonly Scissors = Scissors;
+  readonly Sparkles = Sparkles;
+  readonly Camera = Camera;
+  readonly Truck = Truck;
+  readonly BookOpen = BookOpen;
 
   // Form state
   locationQuery = '';
@@ -108,34 +109,35 @@ export class LandingComponent implements OnInit {
 
   // Data — static (categories/icons are handled dynamically in discover)
   services = [
-    { name: 'Barbers',        icon: Scissors,      color: '#D4AF37', bg: 'rgba(212,175,55,0.18)' },
-    { name: 'Hair Salons',    icon: Sparkles,      color: '#D4AF37', bg: 'rgba(212,175,55,0.18)' },
-    { name: 'Nail Technicians', icon: Camera,      color: '#D4AF37', bg: 'rgba(212,175,55,0.18)' },
-    { name: 'Beauty Services', icon: Wrench,       color: '#D4AF37', bg: 'rgba(212,175,55,0.18)' },
-    { name: 'Car Wash',       icon: Truck,         color: '#D4AF37', bg: 'rgba(212,175,55,0.18)' },
+    { name: 'Barbershops', icon: Scissors, color: '#0F766E', bg: 'rgba(15,118,110,0.12)' },
+    { name: 'Hair Salons', icon: Sparkles, color: '#0F766E', bg: 'rgba(15,118,110,0.12)' },
+    { name: 'Freelance Stylists', icon: Camera, color: '#0F766E', bg: 'rgba(15,118,110,0.12)' },
+    { name: 'Car Washes', icon: Truck, color: '#0F766E', bg: 'rgba(15,118,110,0.12)' },
+    { name: 'Beauty Academies', icon: BookOpen, color: '#0F766E', bg: 'rgba(15,118,110,0.12)' },
+    { name: 'More Coming Soon', icon: ArrowRight, color: '#0F766E', bg: 'rgba(15,118,110,0.12)' },
   ];
 
   steps = [
     {
       number: '1',
-      title: 'Find a Provider',
-      description: 'Search for services near you. Browse ratings, reviews and portfolios.',
+      title: 'Search your area',
+      description: 'Choose a service and location to discover nearby verified professionals.',
       icon: Search,
       color: '#0F766E',
       bg: 'rgba(15,118,110,0.12)',
     },
     {
       number: '2',
-      title: 'Book Instantly',
-      description: 'Choose a convenient time slot and book your appointment in seconds.',
+      title: 'Browse trusted providers',
+      description: 'Compare profiles, service menus, ratings, and portfolio quality before booking.',
       icon: CalendarCheck,
       color: '#0F766E',
       bg: 'rgba(15,118,110,0.12)',
     },
     {
       number: '3',
-      title: 'Enjoy & Review',
-      description: 'Get the service you love and share your experience with others.',
+      title: 'Book instantly',
+      description: 'Select your preferred time slot, pay securely, and receive immediate confirmation.',
       icon: Star,
       color: '#0F766E',
       bg: 'rgba(15,118,110,0.12)',
@@ -148,55 +150,76 @@ export class LandingComponent implements OnInit {
       color: '#14F1C6',
       bg: 'rgba(20,241,198,0.1)',
       title: 'Verified Providers',
-      description: 'Every professional is background-checked, rated, and reviewed by real customers.',
+      description: 'Only trusted providers are listed, reducing random and unsafe bookings.',
     },
     {
       icon: Clock,
       color: '#3B82F6',
       bg: 'rgba(59,130,246,0.1)',
-      title: 'Real-Time Availability',
-      description: 'See live time slots and book instantly — no back-and-forth phone calls.',
+      title: 'Structured Scheduling',
+      description: 'Clear time slots, confirmations, and booking history for customers and providers.',
     },
     {
       icon: CreditCard,
       color: '#7C5CFF',
       bg: 'rgba(124,92,255,0.1)',
       title: 'Secure Payments',
-      description: 'Multiple payment options with end-to-end transaction protection built in.',
+      description: 'Protected payments and transparent records help both sides transact confidently.',
     },
     {
       icon: Bell,
       color: '#F59E0B',
       bg: 'rgba(245,158,11,0.1)',
-      title: 'Smart Notifications',
-      description: 'Live arrival tracking, reminders, and completion alerts right on your phone.',
+      title: 'Built-In Communication',
+      description: 'Stay connected with clear updates and reminders throughout the booking journey.',
     },
+  ];
+
+  customerBenefits = [
+    'Verified providers you can trust',
+    'Safe and structured booking process',
+    'Transparent pricing and service details',
+    'Real reviews from completed bookings',
+  ];
+
+  providerBenefits = [
+    'Consistent client visibility in your area',
+    'Digital profile with portfolio and pricing',
+    'Calendar and availability management',
+    'Tools to grow and professionalize your business',
+  ];
+
+  trustSignals = [
+    '500+ Verified Providers',
+    '20+ Cities Covered',
+    '10,000+ Completed Bookings',
+    'Secure and Structured Booking',
   ];
 
   testimonials = [
     {
       name: 'Sarah M.',
-      role: 'Regular Customer',
+      role: 'Customer · Johannesburg',
       avatar: 'SM',
       avatarColor: 'from-waasha-blue to-waasha-teal',
       rating: 5,
-      text: 'Found an amazing hairdresser 5 minutes from home. The booking process was so smooth — done in under a minute!',
+      text: 'Waasha made it easy to find a verified stylist nearby. Booking and payment felt safe and professional.',
     },
     {
-      name: 'James K.',
-      role: 'Business Owner',
-      avatar: 'JK',
+      name: 'Lerato K.',
+      role: 'Salon Owner · Pretoria',
+      avatar: 'LK',
       avatarColor: 'from-waasha-purple to-waasha-blue',
       rating: 5,
-      text: 'Waasha completely transformed how I attract new customers. My bookings doubled within the first month on the platform.',
+      text: 'Since joining Waasha, we receive steady bookings and clients trust our profile because everything is clearly structured.',
     },
     {
-      name: 'Priya D.',
-      role: 'Frequent User',
-      avatar: 'PD',
+      name: 'Thabo N.',
+      role: 'Barber · Cape Town',
+      avatar: 'TN',
       avatarColor: 'from-waasha-teal to-waasha-green',
       rating: 5,
-      text: 'Real-time tracking and instant confirmations make this so much better than calling around trying to find someone available.',
+      text: 'I moved from WhatsApp-only bookings to a full booking workflow. It saves time and helps me serve clients better.',
     },
   ];
 
@@ -262,6 +285,10 @@ export class LandingComponent implements OnInit {
 
   goAuth(): void {
     this.router.navigate(['/signup']);
+  }
+
+  goPricing(): void {
+    this.router.navigate(['/pricing']);
   }
 
   onNewsletter(): void {

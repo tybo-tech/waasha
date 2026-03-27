@@ -16,51 +16,51 @@ import { AuthNavigationService } from '../../services/auth-navigation.service';
 
       <!-- Error -->
       @if (errorMessage()) {
-        <div class="bg-[#200D0D] border border-red-500/30 text-red-400 px-4 py-3 rounded-xl text-sm">
+        <div class="bg-[#fff2f2] border border-[#ef4444]/35 text-[#b42318] px-4 py-3 rounded-xl text-sm">
           {{ errorMessage() }}
         </div>
       }
 
       <!-- Success -->
       @if (successMessage()) {
-        <div class="bg-[#0D2318] border border-emerald-500/30 text-emerald-400 px-4 py-3 rounded-xl text-sm">
+        <div class="bg-[#ecfbf3] border border-[#22c55e]/35 text-[#117a45] px-4 py-3 rounded-xl text-sm">
           {{ successMessage() }}
         </div>
       }
 
       <!-- Email -->
       <div>
-        <label class="block text-sm font-medium text-[#9CA3AF] mb-1.5">Email Address</label>
+        <label class="block text-sm font-medium text-[#2b4a47] mb-1.5">Email Address</label>
         <div class="relative">
           <lucide-icon [img]="Mail" [size]="16"
-            class="absolute left-3.5 top-1/2 -translate-y-1/2 text-[#6B7280] pointer-events-none">
+            class="absolute left-3.5 top-1/2 -translate-y-1/2 text-[#7a8886] pointer-events-none">
           </lucide-icon>
           <input
             type="email"
             [(ngModel)]="email"
             placeholder="you@example.com"
-            class="w-full bg-[#0B0F14] border border-white/10 rounded-xl pl-10 pr-4 py-3 text-[#F3F4F6] text-sm
-                   placeholder-[#6B7280] focus:outline-none focus:border-[#0e7975] transition"
+            class="w-full bg-[#fffdfa] border border-[#decfb6] rounded-xl pl-10 pr-4 py-3 text-[#173634] text-sm
+                   placeholder-[#8f9795] focus:outline-none focus:border-[#0e7975] focus:ring-2 focus:ring-[#0e7975]/20 transition"
           />
         </div>
       </div>
 
       <!-- Password -->
       <div>
-        <label class="block text-sm font-medium text-[#9CA3AF] mb-1.5">Password</label>
+        <label class="block text-sm font-medium text-[#2b4a47] mb-1.5">Password</label>
         <div class="relative">
           <lucide-icon [img]="Lock" [size]="16"
-            class="absolute left-3.5 top-1/2 -translate-y-1/2 text-[#6B7280] pointer-events-none">
+            class="absolute left-3.5 top-1/2 -translate-y-1/2 text-[#7a8886] pointer-events-none">
           </lucide-icon>
           <input
             [type]="showPassword ? 'text' : 'password'"
             [(ngModel)]="password"
             placeholder="••••••••"
-            class="w-full bg-[#0B0F14] border border-white/10 rounded-xl pl-10 pr-11 py-3 text-[#F3F4F6] text-sm
-                   placeholder-[#6B7280] focus:outline-none focus:border-[#0e7975] transition"
+            class="w-full bg-[#fffdfa] border border-[#decfb6] rounded-xl pl-10 pr-11 py-3 text-[#173634] text-sm
+                   placeholder-[#8f9795] focus:outline-none focus:border-[#0e7975] focus:ring-2 focus:ring-[#0e7975]/20 transition"
           />
           <button type="button" (click)="showPassword = !showPassword"
-            class="absolute right-3.5 top-1/2 -translate-y-1/2 text-[#6B7280] hover:text-[#9CA3AF] transition">
+            class="absolute right-3.5 top-1/2 -translate-y-1/2 text-[#7a8886] hover:text-[#1f3f3c] transition">
             <lucide-icon [img]="showPassword ? EyeOff : Eye" [size]="15"></lucide-icon>
           </button>
         </div>
@@ -68,7 +68,7 @@ import { AuthNavigationService } from '../../services/auth-navigation.service';
 
       <!-- Forgot -->
       <div class="text-right -mt-2">
-        <a href="#" class="text-sm text-[#0e7975] hover:text-[#0a5f5b] transition">Forgot password?</a>
+        <a href="#" class="text-sm text-[#0e7975] hover:text-[#0a5f5b] transition font-medium">Forgot password?</a>
       </div>
 
       <!-- Submit -->
@@ -76,7 +76,7 @@ import { AuthNavigationService } from '../../services/auth-navigation.service';
         (click)="onLogin()"
         [disabled]="isLoading() || !email || !password"
         class="w-full bg-[#D4AF37] hover:bg-[#b58508] disabled:opacity-40 disabled:cursor-not-allowed
-               text-white font-semibold py-3 rounded-xl transition text-sm"
+               text-white font-semibold py-3.5 rounded-xl transition text-sm shadow-[0_10px_18px_rgba(212,175,55,0.24)]"
       >
         @if (isLoading()) { Signing in… } @else { Sign In }
       </button>
